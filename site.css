@@ -137,3 +137,16 @@ a.float{text-decoration:none;color:inherit}a.float:hover{border-color:rgba(255,2
 .contact{background:radial-gradient(60% 80% at 15% 30%,#1a2f4c,transparent 70%)}.contact .ctas{margin-top:30px}
 .together{display:inline-flex;align-items:center;gap:14px;margin-top:18px;font:600 16px/1 Barlow;letter-spacing:8px;text-transform:uppercase;color:var(--mut)}.together::before,.together::after{content:"";width:40px;height:1px;background:currentColor;opacity:.6}
 .hero h1{font-size:clamp(58px,9.4vw,132px)}
+.story .sgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);margin-top:44px;align-items:start}
+.founder{padding:32px;border-radius:26px;border:1px solid var(--ln);background:linear-gradient(160deg,rgba(43,77,120,.25),rgba(13,27,46,.6))}
+.fhead{display:flex;align-items:center;gap:18px}.fhead b{display:block;font:700 34px/1 "Barlow Condensed";color:#fff}.fhead span{color:var(--mut);font-weight:600}
+.ava{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ff5a3c,#c2361d);font:700 34px "Barlow Condensed";letter-spacing:2px;color:#fff;flex:none;padding-top:4px}
+.tl{list-style:none;margin:28px 0 0;padding:0 0 0 22px;border-left:2px solid var(--ln);display:flex;flex-direction:column;gap:20px}
+.tl li{position:relative}.tl li::before{content:"";position:absolute;left:-30px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px var(--bg)}
+.tl b{display:block;font:700 24px/1.1 "Barlow Condensed";color:#fff}.tl b span{font:inherit}.tl li>span{color:var(--mut)}
+.founder blockquote{margin:30px 0 0;padding:22px 24px;border-radius:18px;background:rgba(255,90,60,.1);border-left:4px solid var(--acc);font:600 21px/1.45 Barlow;color:#fff}
+.whys{display:flex;flex-direction:column;gap:16px}
+.why{display:flex;gap:18px;align-items:flex-start;padding:22px;border-radius:22px;border:1px solid var(--ln);background:rgba(13,27,46,.6);text-decoration:none;color:inherit;transition:border-color .2s,transform .2s}
+.why:hover{border-color:rgba(255,255,255,.28);transform:translateY(-2px)}
+.why img{width:64px;height:64px;border-radius:17px;flex:none}.why b{display:block;font:700 25px/1.15 "Barlow Condensed";color:#fff}.why span{display:block;margin-top:6px;color:var(--mut)}
+@media (max-width:900px){.story .sgrid{grid-template-columns:minmax(0,1fr)}}
