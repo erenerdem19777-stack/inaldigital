@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>İNAL Digital</title>
-<meta name="description" content="İNAL Digital, gündelik işleri kolaylaştıran dijital asistan uygulamaları geliştirir: Coach Board Pro ve Tarım Dilekçem.">
+<meta name="description" content="İNAL Digital, gündelik işleri kolaylaştıran dijital asistan uygulamaları geliştirir: Quality Pro, Coach Board Pro ve Tarım Dilekçem.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="İNAL Digital">
 <meta property="og:title" content="İNAL Digital · Digital life puts time at your command.">
-<meta property="og:description" content="Dijitalleşen hayat, zamanı senin emrine verir. Coach Board Pro ve Tarım Dilekçem.">
+<meta property="og:description" content="Dijitalleşen hayat, zamanı senin emrine verir. Quality Pro, Coach Board Pro ve Tarım Dilekçem: sporda, tarımda ve gıdada dijital çözümler.">
 <meta property="og:image" content="https://inaldigital.com/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -56,7 +56,7 @@ img{display:block;max-width:100%}
 .hero h1 em{font-style:normal;color:var(--acc)}
 .hero .sub{color:var(--mut);font-size:clamp(17px,1.6vw,21px);max-width:60ch;margin:20px auto 0}
 .hero .ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:30px}
-.stage{position:relative;height:clamp(460px,56vw,640px);margin-top:46px}
+.stage{position:relative;height:clamp(460px,56vw,640px);margin-top:46px;overflow:hidden}
 .bigmark{position:absolute;left:50%;top:50%;width:min(720px,92vw);transform:translate(-50%,-50%);opacity:.14}
 .phone{position:absolute;left:50%;bottom:-120px;width:clamp(230px,24vw,300px);aspect-ratio:9/19;transform:translateX(-50%);border-radius:42px;padding:10px;background:linear-gradient(160deg,#2a4766,#0c1828);box-shadow:0 40px 90px rgba(0,0,0,.65),inset 0 0 0 1px rgba(255,255,255,.12)}
 .phone img{width:100%;height:100%;object-fit:cover;border-radius:33px}
@@ -67,6 +67,23 @@ img{display:block;max-width:100%}
 .float span{font-size:14px;color:var(--mut)}
 .f1{left:max(2vw,10px);top:22%}
 .f2{right:max(2vw,10px);top:44%;animation-delay:-3s}
+.f3{left:max(4vw,14px);top:62%;animation-delay:-1.5s}
+.chip.biz{background:rgba(255,90,60,.16);color:#ffb3a3}
+.launch{display:inline-flex;align-items:center;gap:10px;font:700 15px/1 Barlow;letter-spacing:5px;text-transform:uppercase;color:var(--acc);margin-bottom:18px}
+.launch::before,.launch::after{content:"";width:34px;height:2px;background:var(--acc);opacity:.6}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--ln);border:1px solid var(--ln);border-radius:22px;overflow:hidden;margin-top:30px}
+.stats div{background:var(--bg);padding:24px 20px;text-align:center}
+.stats b{display:block;font:700 clamp(34px,4vw,50px)/1 "Barlow Condensed";color:#fff}
+.stats span{display:block;margin-top:8px;color:var(--mut);font-size:15px;line-height:1.35}
+.sectors{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+.sectors span{padding:8px 16px;border-radius:999px;border:1px solid var(--ln);background:rgba(255,255,255,.03);font-weight:600;font-size:15px;color:#dbe6ef}
+.qart{position:relative;border-radius:24px;overflow:hidden;border:1px solid var(--ln);box-shadow:0 40px 90px rgba(0,0,0,.5)}
+.qart img{width:100%}
+.vids{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin-top:40px}
+.vids .vid{margin-top:0}
+.vids h3{font-size:28px;margin:18px 0 4px;display:flex;align-items:center;gap:12px}
+.vids h3 img{width:40px;height:40px;border-radius:11px}
+.vids p{margin:0;color:var(--mut)}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;margin-top:6px}
 .chip.ok{background:rgba(52,211,153,.14);color:#6ee7b7}.chip.soon{background:rgba(255,90,60,.16);color:#ffb3a3}.chip.beta{background:rgba(255,210,63,.14);color:#ffe08a}
 @keyframes bob{50%{transform:translateY(-12px)}}
@@ -123,8 +140,8 @@ footer .brand b{font-size:24px}footer .brand svg{width:34px;height:34px}
 .rv{opacity:0;transform:translateY(26px);transition:opacity .8s,transform .8s}
 .rv.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.float{animation:none}html{scroll-behavior:auto}}
-@media (max-width:900px){.prod,.prod.rev{grid-template-columns:minmax(0,1fr)}.prod.rev .ptext{order:0}.pillars{grid-template-columns:minmax(0,1fr)}.links{display:none}}
-@media (max-width:600px){.hero{padding-top:44px}.stage{height:520px}.f1{top:6%;left:10px}.f2{top:auto;bottom:40px;right:10px}.float{padding:10px 14px 10px 10px}.float img{width:48px;height:48px}.float b{font-size:18px}.phead h3{font-size:36px}.phead img{width:68px;height:68px}}
+@media (max-width:900px){.prod,.prod.rev{grid-template-columns:minmax(0,1fr)}.prod.rev .ptext{order:0}.pillars{grid-template-columns:minmax(0,1fr)}.links{display:none}.vids{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.hero{padding-top:44px}.stage{height:520px}.f1{top:6%;left:10px}.f2{top:auto;bottom:40px;right:10px}.f3{top:40%;left:auto;right:10px}.f2{right:auto;left:10px}.float{padding:10px 14px 10px 10px}.float img{width:48px;height:48px}.float b{font-size:18px}.phead h3{font-size:36px}.phead img{width:68px;height:68px}}
 </style>
 </head>
 <body>
@@ -141,21 +158,30 @@ footer .brand b{font-size:24px}footer .brand svg{width:34px;height:34px}
 
 <main id="top">
 <section class="hero"><div class="wrap">
-  <span class="kick"><i></i><span data-en="Coach Board Pro is live on the web">Coach Board Pro web’de yayında</span></span>
+  <div class="launch" data-en="World launch · 2026">Dünya lansmanı · 2026</div><br>
+  <span class="kick"><i></i><span data-en="New: Quality Pro for food businesses">Yeni: Gıda işletmeleri için Quality Pro</span></span>
   <h1 data-en-html="Digital life puts time <em>at your command.</em>">Dijitalleşen hayat, zamanı <em>senin emrine verir.</em></h1>
-  <p class="sub" data-en="İNAL Digital builds digital assistant apps that take everyday work off your hands, from the football pitch to the farm.">İNAL Digital, gündelik işleri senin yerine halleden dijital asistan uygulamaları geliştirir. Futbol sahasından tarlaya kadar.</p>
-  <div class="ctas"><a class="btn pri" href="#urunler" data-en="Explore our apps">Uygulamaları keşfet</a><a class="btn" href="#video"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg><span data-en="Watch the launch film">Lansman filmini izle</span></a></div>
+  <p class="sub" data-en="İNAL Digital builds digital assistant apps that take everyday work off your hands, from the football pitch to the farm, from the kitchen to the audit.">İNAL Digital, gündelik işleri senin yerine halleden dijital asistan uygulamaları geliştirir. Futbol sahasından tarlaya, mutfaktan denetime kadar.</p>
+  <div class="ctas"><a class="btn pri" href="#urunler" data-en="Explore our apps">Uygulamaları keşfet</a><a class="btn" href="#video"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg><span data-en="Watch the launch films">Lansman filmlerini izle</span></a></div>
   <div class="stage" aria-hidden="true">
     <svg class="bigmark"><use href="#mark"/></svg>
     <div class="phone"><img src="screen-phone.jpg" alt=""></div>
     <div class="float f1"><img src="coach-icon.png" alt=""><div><b>Coach Board Pro</b><span data-en="Tactics board for coaches">Antrenörler için taktik tahtası</span><br><span class="chip ok">● Web</span></div></div>
     <div class="float f2"><img src="tarim-icon.png" alt=""><div><b>Tarım Dilekçem</b><span data-en="Farm petitions, ready to print">Tarım dilekçeleri, çıktıya hazır</span><br><span class="chip beta">Google Play · Beta</span></div></div>
+    <div class="float f3"><img src="quality-icon.png" alt=""><div><b>Quality Pro</b><span data-en="HACCP, made digital">HACCP artık dijital</span><br><span class="chip biz" data-en="New · Business">Yeni · Kurumsal</span></div></div>
+  </div>
+  <div class="sectors" aria-label="Sektörler"><span data-en="⚽ Sports">⚽ Spor</span><span data-en="🌾 Agriculture">🌾 Tarım</span><span data-en="🛡 Food safety">🛡 Gıda güvenliği</span></div>
+  <div class="stats">
+    <div><b>3</b><span data-en="apps, three industries">uygulama, üç sektör</span></div>
+    <div><b>57</b><span data-en="narrated 3D tactics">sesli 3B taktik</span></div>
+    <div><b>116</b><span data-en="item HACCP audit checklist">maddelik HACCP denetim listesi</span></div>
+    <div><b>100+</b><span data-en="Google Play downloads">Google Play indirmesi</span></div>
   </div>
 </div></section>
 
 <section class="band" id="urunler"><div class="wrap">
   <div class="eyebrow" data-en="Our apps">Uygulamalarımız</div>
-  <h2 data-en="Two assistants, one promise: your time back.">İki asistan, tek söz: zamanını sana geri vermek.</h2>
+  <h2 data-en="Three assistants, one promise: your time back.">Üç asistan, tek söz: zamanını sana geri vermek.</h2>
 
   <article class="prod rv">
     <div class="ptext">
@@ -190,20 +216,38 @@ footer .brand b{font-size:24px}footer .brand svg{width:34px;height:34px}
     </div>
   </article>
 
+  <article class="prod rv">
+    <div class="ptext">
+      <div class="phead"><img src="quality-icon.png" alt="Quality Pro ikonu"><div><h3>Quality Pro</h3><span class="chip biz" data-en="New · For businesses">Yeni · İşletmelere özel</span> <span class="chip ok" data-en="HACCP · Food">HACCP · Gıda</span></div></div>
+      <p data-en="The digital quality system for food businesses. Temperatures, hygiene, critical control points and corrective actions recorded in one tap, so every day ends audit-ready.">Gıda işletmeleri için dijital kalite yönetim sistemi. Sıcaklıklar, hijyen, kritik kontrol noktaları ve düzeltici faaliyetler tek dokunuşla kayda geçer; her gün denetime hazır kapanır.</p>
+      <ul class="feats">
+        <li data-en="Daily temperature map and CCP tracking with lot numbers">Günlük sıcaklık haritası ve LOT numaralı kritik kontrol noktası takibi</li>
+        <li data-en="Out of limit? Instant alert and corrective action with root cause">Limit dışı mı? Anında uyarı, kök nedenli düzeltici faaliyet</li>
+        <li data-en="Receiving, hygiene, equipment and shipment records in one place">Mal kabul, hijyen, ekipman ve sevkiyat kayıtları tek yerde</li>
+        <li data-en="116-item audit checklist and one-tap PDF report">116 maddelik denetim listesi ve tek dokunuşla PDF rapor</li>
+      </ul>
+      <a class="btn pri" href="#video" data-en="Watch the Quality Pro film">Quality Pro filmini izle</a>
+    </div>
+    <div class="qart"><img src="screen-quality.jpg" alt="Quality Pro: günlük sıcaklık haritası ve %100 tamamlanmış denetim listesi ekranları" loading="lazy"></div>
+  </article>
+
   <div class="next rv"><div class="plus">+</div><div><h3 data-en="More assistants are on the way.">Yeni asistanlar yolda.</h3><p data-en="Every İNAL Digital app does one job and does it for you.">Her İNAL Digital uygulaması tek bir işi üstlenir ve senin yerine halleder.</p></div></div>
 </div></section>
 
 <section class="band" id="video"><div class="wrap">
-  <div class="eyebrow" data-en="Launch film">Lansman filmi</div>
-  <h2 data-en="Watch Coach Board Pro in 54 seconds.">Coach Board Pro’yu 54 saniyede izle.</h2>
-  <div class="vid rv"><video controls playsinline preload="metadata" poster="video-poster.jpg"><source src="launch.mp4" type="video/mp4"></video></div>
+  <div class="eyebrow" data-en="Launch films">Lansman filmleri</div>
+  <h2 data-en="See our apps in action.">Uygulamalarımızı iş başında izle.</h2>
+  <div class="vids">
+    <div class="rv"><div class="vid"><video controls playsinline preload="metadata" poster="poster_q.jpg"><source src="quality-launch.mp4" type="video/mp4"></video></div><h3><img src="quality-icon.png" alt="">Quality Pro</h3><p data-en="Food safety, made digital · 34 seconds">Gıda güvenliği artık dijital · 34 saniye</p></div>
+    <div class="rv"><div class="vid"><video controls playsinline preload="metadata" poster="video-poster.jpg"><source src="launch.mp4" type="video/mp4"></video></div><h3><img src="coach-icon.png" alt="">Coach Board Pro</h3><p data-en="The tactics board for coaches · 54 seconds">Antrenörler için taktik tahtası · 54 saniye</p></div>
+  </div>
 </div></section>
 
 <section class="band vision" id="vizyon"><div class="wrap">
   <div class="eyebrow" data-en="Our vision">Vizyonumuz</div>
   <p class="quote rv" data-en-html="Technology should give you time, <em>not take it.</em>">Teknoloji zaman almamalı, <em>zaman kazandırmalı.</em></p>
   <div class="pillars">
-    <div class="pill rv"><div class="n"><svg viewBox="0 0 24 24" fill="none" stroke="#ff5a3c" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h3 data-en="It saves time">Zaman kazandırır</h3><p data-en="Work that takes hours becomes minutes: a tactic, a training plan, a petition.">Saatler süren işler dakikalara iner: bir taktik, bir antrenman planı, bir dilekçe.</p></div>
+    <div class="pill rv"><div class="n"><svg viewBox="0 0 24 24" fill="none" stroke="#ff5a3c" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h3 data-en="It saves time">Zaman kazandırır</h3><p data-en="Work that takes hours becomes minutes: a tactic, a training plan, a petition, a HACCP record.">Saatler süren işler dakikalara iner: bir taktik, bir antrenman planı, bir dilekçe, bir HACCP kaydı.</p></div>
     <div class="pill rv"><div class="n"><svg viewBox="0 0 24 24" fill="none" stroke="#ff5a3c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div><h3 data-en="Easy for everyone">Herkes için kolay</h3><p data-en="No manuals. If you can use a phone, you can use our apps.">Kılavuz gerekmez. Telefon kullanan herkes uygulamalarımızı kullanabilir.</p></div>
     <div class="pill rv"><div class="n"><svg viewBox="0 0 24 24" fill="none" stroke="#ff5a3c" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg></div><h3 data-en="From Türkiye to the world">Türkiye’den dünyaya</h3><p data-en="Built in Türkiye, made for people everywhere.">Türkiye’de geliştirildi, her yerdeki insanlar için tasarlandı.</p></div>
   </div>
