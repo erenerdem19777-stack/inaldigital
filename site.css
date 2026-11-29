@@ -134,3 +134,4 @@ footer .brand b{font-size:24px}footer .brand svg{width:34px;height:34px}
 footer nav{display:flex;gap:18px;flex-wrap:wrap}footer nav a{color:var(--mut);text-decoration:none;font-weight:600}footer nav a:hover{color:#fff}
 .crumb{display:inline-flex;gap:8px;color:var(--mut);text-decoration:none;font-weight:600;margin-bottom:22px}.crumb:hover{color:#fff}
 a.float{text-decoration:none;color:inherit}a.float:hover{border-color:rgba(255,255,255,.3)}
+.contact{background:radial-gradient(60% 80% at 15% 30%,#1a2f4c,transparent 70%)}.contact .ctas{margin-top:30px}
