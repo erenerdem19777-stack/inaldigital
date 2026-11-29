@@ -135,3 +135,5 @@ footer nav{display:flex;gap:18px;flex-wrap:wrap}footer nav a{color:var(--mut);te
 .crumb{display:inline-flex;gap:8px;color:var(--mut);text-decoration:none;font-weight:600;margin-bottom:22px}.crumb:hover{color:#fff}
 a.float{text-decoration:none;color:inherit}a.float:hover{border-color:rgba(255,255,255,.3)}
 .contact{background:radial-gradient(60% 80% at 15% 30%,#1a2f4c,transparent 70%)}.contact .ctas{margin-top:30px}
+.together{display:inline-flex;align-items:center;gap:14px;margin-top:18px;font:600 16px/1 Barlow;letter-spacing:8px;text-transform:uppercase;color:var(--mut)}.together::before,.together::after{content:"";width:40px;height:1px;background:currentColor;opacity:.6}
+.hero h1{font-size:clamp(58px,9.4vw,132px)}
