@@ -618,12 +618,8 @@ body:not(.shop-mode) .gtop .lang { display: none; }
         <div><h3 data-i18n="visionH">Vizyon</h3><p data-i18n="visionP">Mahalledeki ustanın, dünyanın en büyük zincirleriyle aynı yapay zekâ vitrininde yer aldığı bir pazar.</p></div>
         <div><h3 data-i18n="missionH">Misyon</h3><p data-i18n="missionP">Küçük işletmeleri, yapay zekâ asistanlarının bulabildiği, anlayabildiği ve iş verebildiği hale getirmek; bunu teknik bilgi gerektirmeden, iki dakikada yapmak.</p></div>
       </div>
-      <form class="waitlist" id="waitlist" novalidate>
-        <label class="sr" for="wlPhone" data-i18n="wlLabel">Telefon veya e-posta</label>
-        <input type="text" id="wlPhone" data-i18n-ph="wlPh" placeholder="Telefon veya e-posta" />
-        <button type="submit" class="btn btn-sign" data-i18n="wlBtn">Erken erişime katıl</button>
-      </form>
-      <p class="wl-msg" id="wlMsg" aria-live="polite" style="color:var(--tabela)"></p>
+      <div class="waitlist"><a class="btn btn-sign" href="mailto:inaldigitaltr@gmail.com?subject=Ajanda%20erken%20eri%C5%9Fim" data-i18n="wlBtn">Erken erişim için bize yaz</a></div>
+      <p class="wl-msg" data-i18n="wlNote" style="color:#DDE4F5;font-weight:500">Bu demo hiçbir bilgi toplamaz; e-postan yalnızca sen gönderirsen bize ulaşır.</p>
     </div>
   </section>
 </main>
@@ -975,7 +971,7 @@ const I18N = {
     manH: "In the age of AI, no small business should be invisible.",
     visionH: "Vision", visionP: "A market where the neighbourhood craftsman sits in the same AI storefront as the world's largest chains.",
     missionH: "Mission", missionP: "Make small businesses findable, understandable and bookable by AI assistants, with no technical skill, in two minutes.",
-    wlLabel: "Phone or email", wlPh: "Phone or email", wlBtn: "Join early access",
+    wlLabel: "Phone or email", wlPh: "Phone or email", wlBtn: "Write to us for early access", wlNote: "This demo collects no data; we only get your email if you send it.",
     footNote: "Ajanda is a working name. This page is a product demo.",
     yes: "Yes", no: "No",
     v1: "Assistants can recommend you", v2: "Assistants find you, but hesitate", v3: "Assistants mostly skip you",
@@ -1378,15 +1374,6 @@ function renderTrace(play) {
 $("playSim").addEventListener("click", () => renderTrace(true));
 
 /* ---------- Waitlist ---------- */
-$("waitlist").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const v = $("wlPhone").value.trim();
-  const valid = /\S+@\S+\.\S+/.test(v) || v.replace(/\D/g, "").length >= 10;
-  if (!valid) { $("wlMsg").textContent = t("wlErr"); $("wlPhone").focus(); return; }
-  // BACKEND: fetch("/api/waitlist", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ contact: v, lang }) })
-  $("wlMsg").textContent = t("wlOk");
-  $("wlPhone").value = "";
-});
 
 /* ---------- Language ---------- */
 function setLang(l) {

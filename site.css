@@ -179,3 +179,4 @@ a.kick{text-decoration:none;color:var(--mut)}a.kick:hover{border-color:rgba(255,
 .narr{margin-top:12px;min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--ln);background:rgba(255,255,255,.04);color:var(--mut);font:600 15px Barlow;cursor:pointer}
 .narr:hover{color:#fff;background:rgba(255,255,255,.08)}
 .narr[aria-pressed=true]{color:#fff}
+.narrg{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}.narrg span{color:var(--mut);font:600 15px Barlow;margin-right:4px}.narrg .narr{margin-top:0}.narrg .narr[aria-pressed=true]{border-color:var(--acc);background:rgba(255,90,60,.14);color:#fff}

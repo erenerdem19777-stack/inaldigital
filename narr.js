@@ -56,25 +56,38 @@ function say(text,l,v){
 document.querySelectorAll('video[data-narr]').forEach(v=>{
   const set=CUES[v.dataset.narr];if(!set||!ok)return;
   const opt=v.hasAttribute('data-narr-opt');           // filmin kendi sesi var, Türkçe anlatım seçmeli
-  const key='inal.narr.'+(opt?'tr':'auto');
-  let on=opt?store(key)==='1':store(key)!=='0';
-  let last=-1;
-  const lang=()=>opt?'tr':(set[siteLang()]?siteLang():'tr');
   const box=v.closest('.vid');
-  const b=document.createElement('button');b.type='button';b.className='narr';
-  const lab=()=>{const en=siteLang()==='en';
-    b.textContent=opt?((on?'🇹🇷 ':'🔈 ')+(en?(on?'Turkish narration: on':'Turkish narration'):(on?'Türkçe anlatım: açık':'Türkçe anlatım'))):
-      ((on?'🔊 ':'🔇 ')+(en?(on?'Voice narration: on':'Voice narration: off'):(on?'Sesli anlatım: açık':'Sesli anlatım: kapalı')));
-    b.setAttribute('aria-pressed',on)};
+  let last=-1, on, mode;
   const base=()=>v.dataset.vol?+v.dataset.vol:(v.dataset.vol=v.volume,v.volume);
-  const applyAudio=()=>{if(opt){v.muted=on}else{v.volume=on?Math.min(base(),.45):base()}};
-  b.onclick=()=>{on=!on;store(key,on?'1':'0');if(!on){try{speechSynthesis.cancel()}catch(e){}}
-    else if(!v.paused){last=-1}applyAudio();lab()};
-  lab();(box||v).insertAdjacentElement('afterend',b);
-  const lb=document.getElementById('lang');if(lb)lb.addEventListener('click',()=>setTimeout(lab,0));
+  let applyAudio, lang;
+  if(opt){
+    const key='inal.narr.tr'; on=store(key)==='1';
+    lang=()=>'tr';
+    applyAudio=()=>{v.muted=on};
+    const b=document.createElement('button');b.type='button';b.className='narr';
+    const lab=()=>{const en=siteLang()==='en';b.textContent=(on?'🇹🇷 ':'🔈 ')+(en?(on?'Turkish narration: on':'Turkish narration'):(on?'Türkçe anlatım: açık':'Türkçe anlatım'));b.setAttribute('aria-pressed',on)};
+    b.onclick=()=>{on=!on;store(key,on?'1':'0');if(!on){try{speechSynthesis.cancel()}catch(e){}}else last=-1;applyAudio();lab()};
+    lab();(box||v).insertAdjacentElement('afterend',b);
+    const lb=document.getElementById('lang');if(lb)lb.addEventListener('click',()=>setTimeout(lab,0));
+  }else{
+    // Ajanda: anlatım dili seçilebilir (Türkçe / English / kapalı)
+    const key='inal.narr.'+v.dataset.narr; mode=store(key)||'auto';
+    lang=()=>mode==='en'||mode==='tr'?mode:siteLang();
+    applyAudio=()=>{v.volume=mode!=='off'?Math.min(base(),.45):base()};
+    const g=document.createElement('div');g.className='narrg';g.setAttribute('role','group');
+    const opts=[['tr','🇹🇷 Türkçe','🇹🇷 Turkish'],['en','🇬🇧 English','🇬🇧 English'],['off','🔇 Kapalı','🔇 Off']];
+    const render=()=>{const en=siteLang()==='en';const cur=mode==='auto'?siteLang():mode;
+      g.setAttribute('aria-label',en?'Narration':'Anlatım');
+      g.innerHTML='<span>'+(en?'Narration':'Anlatım')+'</span>'+opts.map(o=>`<button type="button" class="narr" data-m="${o[0]}" aria-pressed="${cur===o[0]}">${en?o[2]:o[1]}</button>`).join('')};
+    g.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;store(key,mode);
+      try{speechSynthesis.cancel()}catch(x){}last=-1;applyAudio();render()});
+    render();(box||v).insertAdjacentElement('afterend',g);
+    const lb=document.getElementById('lang');if(lb)lb.addEventListener('click',()=>setTimeout(render,0));
+  }
+  const active=()=>opt?on:mode!=='off';
   v.addEventListener('play',()=>{document.querySelectorAll('video').forEach(o=>{if(o!==v&&!o.paused)o.pause()});applyAudio()});
   v.addEventListener('timeupdate',()=>{
-    if(!on||v.paused)return;
+    if(!active()||v.paused)return;
     const cues=set[lang()],t=v.currentTime;
     let k=-1;cues.forEach((c,i)=>{if(t>=c[0])k=i});
     if(k!==last){last=k;if(k>=0&&t-cues[k][0]<0.8)say(cues[k][1],lang(),v)}
