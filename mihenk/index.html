@@ -62,6 +62,10 @@ ol.ask{padding-left:22px;margin:6px 0}
 .src{font-size:13px;color:var(--mut);margin-top:14px;border-top:1px dashed var(--ln);padding-top:10px}
 footer{padding:10px 0 40px;font-size:13px;color:var(--mut)}
 [hidden]{display:none!important}
+.up{display:flex;flex-direction:row;align-items:center;gap:14px;padding:16px;border:2px dashed rgba(255,90,60,.55);border-radius:14px;background:rgba(255,90,60,.07);color:var(--ink);cursor:pointer;min-height:72px}
+.up svg{color:var(--acc);flex:none}.up b{display:block;font:700 21px "Barlow Condensed"}.up small{color:var(--mut);font-size:14px}
+.up.drag{background:rgba(255,90,60,.16)}
+.bar{height:6px;border-radius:3px;background:var(--bg3);margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);width:0}
 </style>
 </head>
 <body>
@@ -75,8 +79,11 @@ footer{padding:10px 0 40px;font-size:13px;color:var(--mut)}
   <div>
    <section class="card">
     <h2><span class="n">1</span>İlan metni</h2>
+    <label class="up" id="upL"><input type="file" id="up" accept="image/*" multiple hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg><span><b>İlanın ekran görüntüsünü yükle</b><small>Birden fazla seçebilirsin: başlık, bilgiler ve açıklama</small></span></label>
+    <div id="ocrS" class="note" aria-live="polite"></div>
+    <p class="note" style="margin:10px 0 6px">ya da metni yapıştır:</p>
     <textarea id="ad" placeholder="İlanın açıklamasını buraya yapıştır. Fiyat, m² ve katı da ekle."></textarea>
-    <p class="note">İlan sitelerinin sayfaları güvenlik ve kullanım şartları gereği otomatik okunamaz; metni kopyala-yapıştır yeterli.</p>
+    <p class="note">Ekran görüntüsü telefonunda okunur, hiçbir yere gönderilmez. Telefon numaraları metinden otomatik silinir.</p>
     <div id="found" class="note"></div>
    </section>
    <section class="card">
@@ -134,7 +141,8 @@ const FAC={0:"kuzey",45:"kuzeydoğu",90:"doğu",135:"güneydoğu",180:"güney",2
 const OVERPASS=["https://overpass-api.de/api/interpreter","https://overpass.private.coffee/api/interpreter"];
 
 /* ---------- ilan okuyucu ---------- */
-function parse(t){const lo=t.toLocaleLowerCase('tr'),c=[];const S=t.split(/(?<!\d)[.!?\n](?!\d)/).map(s=>s.trim()).filter(Boolean);
+const YEAR=new Date().getFullYear();
+function parse(t){const lo=t.toLocaleLowerCase('tr'),c=[];const S=t.replace(/\n(?=[a-zçğıöşü0-9])/g,' ').split(/(?<!\d)[.!?\n](?!\d)/).map(s=>s.trim()).filter(Boolean);
  const sn=re=>S.find(s=>re.test(s.toLocaleLowerCase('tr')))||'';let m;
  if(/güneş|güney cephe|aydınlık|ışık alan/.test(lo))c.push({type:"sun",quote:sn(/güneş|aydınlık|ışık/)||sn(/güney/)});
  if(m=lo.match(/(metro|tramvay|marmaray|istasyon|raylı|banliyö)[^.!\n]*?(\d+)\s*(dk|dak)/)||lo.match(/(\d+)\s*(dk|dak)[^.!\n]*?(metro|tramvay|marmaray|istasyon|raylı|banliyö)/))
@@ -142,18 +150,41 @@ function parse(t){const lo=t.toLocaleLowerCase('tr'),c=[];const S=t.split(/(?<!\
  else if(/metroya (yakın|yürüme)|metro dibi|istasyona yakın/.test(lo))c.push({type:"walk",minutes:5,mode:"rail",quote:sn(/metro|istasyon/)});
  if(/deniz manzara|deniz gör|boğaz manzara|denize nazır|deniz man/.test(lo))c.push({type:"view",quote:sn(/deniz|boğaz/)});
  if(/sessiz|sakin|huzurlu|gürültüsüz/.test(lo))c.push({type:"noise",quote:sn(/sessiz|sakin|huzurlu|gürültü/)});
- if(/deprem|yönetmelik|yapımı|yeni bina|sıfır bina|binanın yaşı/.test(lo)){const y=(lo.match(/\b(19[5-9]\d|20[0-3]\d)\b/)||[])[0];c.push({type:"quake",year:y?+y:null,quote:sn(/deprem|yönetmelik|yapımı|yeni bina|sıfır/)})}
+ const ag=lo.match(/bina\s*yaşı\s*[:\-]?\s*(\d{1,3})/);const y0=(lo.match(/\b(19[5-9]\d|20[0-3]\d)\s*(yapımı|yılında|model)/)||[])[1];
+ const yr=y0?+y0:ag?YEAR-(+ag[1]):null;
+ if(/deprem|yönetmelik|yapımı|yeni bina|sıfır bina/.test(lo)||yr)c.push({type:"quake",year:yr,approx:!y0&&!!ag,quote:sn(/deprem|yönetmelik|yapımı|yeni bina|sıfır/)||(ag?`Bina yaşı ${ag[1]}`:'')});
  const p=lo.match(/(\d{1,3}(?:[.,]\d{3})+|\d{6,})\s*(tl|₺)/)||lo.match(/(?:tl|₺)\s*(\d{1,3}(?:[.,]\d{3})+|\d{6,})/);
- const a=lo.match(/(\d{2,4})\s*(?:m²|m2|metrekare|㎡)/);
+ const a=(m=lo.match(/m\S?\s*\(\s*net\s*\)\s*[:\-]?\s*(\d{2,4})/))?m:(m=lo.match(/m\S?\s*\(\s*brüt\s*\)\s*[:\-]?\s*(\d{2,4})/))?m:lo.match(/(\d{2,4})\s*(?:m²|m2|metrekare|㎡)/);
  if(/uygun fiyat|kelepir|fırsat|ucuz|piyasa altı|acil satılık/.test(lo))c.push({type:"price",price:p?+p[1].replace(/[.,]/g,''):null,area:a?+a[1]:null,quote:sn(/uygun fiyat|kelepir|fırsat|ucuz|piyasa|acil/)});
- const fl=lo.match(/(\d{1,2})\s*\.?\s*kat(?!\s*sayı)/)||lo.match(/kat\s*[:\-]?\s*(\d{1,2})/),fc=lo.match(/(kuzeydoğu|kuzeybatı|güneydoğu|güneybatı|kuzey|güney|doğu|batı)\s*(cephe|yön)/);
- return{claims:c,floor:fl?+fl[1]:null,facade:fc?fc[1]:null,price:p?+p[1].replace(/[.,]/g,''):null,area:a?+a[1]:null}}
+ const fb=lo.match(/bulunduğu\s*kat\s*[:\-]?\s*(\d{1,2}|zemin|giriş|yüksek giriş|bahçe|kot|bodrum)/);
+ const fl=fb?[0,/^\d/.test(fb[1])?fb[1]:'0']:(lo.match(/(\d{1,2})\s*\.\s*kat(?!\s*sayı)/)||lo.match(/(\d{1,2})\s+kat(?!\s*sayı)(?:ta|da|ında)?\b/)),fc=lo.match(/(kuzeydoğu|kuzeybatı|güneydoğu|güneybatı|kuzey|güney|doğu|batı)\s*(cephe|yön)/);
+ const loc=t.match(/([A-ZÇĞİÖŞÜ][\wçğıöşüÇĞİÖŞÜ]+)\s*\/\s*([A-ZÇĞİÖŞÜ][\wçğıöşüÇĞİÖŞÜ ]+?)\s*\/\s*([A-ZÇĞİÖŞÜ0-9][\wçğıöşüÇĞİÖŞÜ. ]+?)\s*(?:mh\.?|mah\.?|mahallesi)/i);
+ return{claims:c,floor:fl?+fl[1]:null,facade:fc?fc[1]:null,price:p?+p[1].replace(/[.,]/g,''):null,area:a?+a[1]:null,loc:loc?`${loc[3].trim()} Mahallesi, ${loc[2].trim()}, ${loc[1]}`:null}}
+const scrub=t=>t.replace(/(\+?90[\s.-]?)?\(?0?\s?5\d{2}\)?[\s.-]?\d{3}[\s.-]?\d{2}[\s.-]?\d{2}/g,'[telefon silindi]').replace(/(\+?90[\s.-]?)?\(?0?\s?[234]\d{2}\)?[\s.-]?\d{3}[\s.-]?\d{2}[\s.-]?\d{2}/g,'[telefon silindi]');
 let ad={claims:[]};
 const NAMES={sun:"Güneş",walk:"Metro / raylı sistem",view:"Deniz manzarası",noise:"Sessizlik",quake:"Deprem",price:"Uygun fiyat"};
 $('ad').addEventListener('input',()=>{ad=parse($('ad').value);
  if(ad.floor!=null)$('fl').value=ad.floor;
  if(ad.facade){const k=Object.entries(FAC).find(([,v])=>v==ad.facade);if(k)$('fac').value=k[0]}
- $('found').textContent=ad.claims.length?"Bulunan iddialar: "+ad.claims.map(c=>NAMES[c.type]).join(", "):"";});
+ $('found').textContent=ad.claims.length?"Bulunan iddialar: "+ad.claims.map(c=>NAMES[c.type]).join(", "):"";
+ if(ad.loc&&!$('sq').value){$('sq').value=ad.loc;$('sf').requestSubmit()}});
+
+/* ---------- ekran görüntüsü okuma (cihazda) ---------- */
+let tessP=null;const loadTess=()=>tessP||(tessP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';s.onload=ok;s.onerror=()=>{tessP=null;no(new Error('load'))};document.head.appendChild(s)}));
+async function ocrFiles(files){files=[...files].filter(f=>/^image\//.test(f.type));if(!files.length)return;
+ const S=$('ocrS');S.innerHTML='Okuyucu hazırlanıyor (ilk seferde ~10 MB indirilir)…<div class="bar"><i id="ocrB"></i></div>';
+ let w;try{await loadTess();w=await Tesseract.createWorker('tur',1,{logger:m=>{const b=$('ocrB');if(b&&m.progress!=null)b.style.width=Math.round(m.progress*100)+'%'}})}
+ catch(e){S.textContent='Okuyucu yüklenemedi. İnternet bağlantını kontrol et ya da metni yapıştır.';return}
+ let all=[];for(let i=0;i<files.length;i++){S.firstChild.textContent=`Görüntü ${i+1}/${files.length} okunuyor…`;try{const r=await w.recognize(files[i]);all.push(r.data.text)}catch(e){}}
+ await w.terminate();const txt=scrub(all.join('\n').replace(/[ \t]+/g,' ').replace(/\n{2,}/g,'\n'));
+ $('ad').value=($('ad').value?$('ad').value+'\n':'')+txt;$('ad').dispatchEvent(new Event('input'));
+ S.textContent=txt.trim()?'Okundu. Metni kontrol et; yanlış okunan bir şey varsa düzeltebilirsin.':'Görüntüde yazı bulunamadı. Daha net bir ekran görüntüsü dene.';}
+$('up').addEventListener('change',e=>{ocrFiles(e.target.files);e.target.value=''});
+const upL=$('upL');['dragover','dragenter'].forEach(ev=>upL.addEventListener(ev,e=>{e.preventDefault();upL.classList.add('drag')}));
+['dragleave','drop'].forEach(ev=>upL.addEventListener(ev,e=>{e.preventDefault();upL.classList.remove('drag')}));
+upL.addEventListener('drop',e=>ocrFiles(e.dataTransfer.files));
+$('ad').addEventListener('paste',e=>{const im=[...(e.clipboardData?.items||[])].filter(i=>i.type.startsWith('image/')).map(i=>i.getAsFile());if(im.length){e.preventDefault();ocrFiles(im)}});
+$('ad').addEventListener('blur',()=>{const s=scrub($('ad').value);if(s!==$('ad').value){$('ad').value=s;$('ad').dispatchEvent(new Event('input'))}});
 
 /* ---------- harita ---------- */
 const map=L.map('map',{zoomControl:true}).setView([41.015,28.98],11);
@@ -260,7 +291,7 @@ function judge(c){
   if(w){v=w.over>6?V('bad','YANLIŞ'):V('warn','KISMEN');msg+=`Görüş hattını ${nf(w.d)} m ötede ${w.what} ${nf(w.over)} m kesiyor.`}else{v=dir?V('ok','DOĞRU'):V('warn','KISMEN');msg+='Görüş hattı açık.'+(dir?'':' Ama deniz seçtiğin cepheye bakmıyor.')}
   return{...v,msg,ask:'Deniz hangi odadan, ayakta mı oturarak mı görünüyor? Önüne yeni inşaat izni var mı?'}}
  if(c.type=='noise'){const L=M.noise.L;return{...(L<53?V('ok','DOĞRU'):L<63?V('warn','ABARTILI'):V('bad','YANLIŞ')),msg:M.noise.d!=null?`En yakın ana yol ${M.noise.name?M.noise.name+', ':''}${nf(M.noise.d)} m: cephede tahmini ${Math.round(L)} dB (WHO önerisi 53 dB).`:'400 m içinde ana yol yok; trafik gürültüsü düşük.',ask:'Yatak odaları ana yola mı arka cepheye mi bakıyor? Pencereler ses yalıtımlı mı?'}}
- if(c.type=='quake'){const y=c.year;return{...V('ask','BELGE İSTE'),msg:y?(y>=2019?`${y} yapımı: 1 Ocak 2019 sonrası ruhsatlı binalarda Türkiye Bina Deprem Yönetmeliği uygulanır. Yine de ruhsat tarihi ve zemin etüdü görülmeli.`:`${y} yapımı: 2019 öncesi yönetmeliklere göre yapılmış. Deprem performans analizi istenmeli.`):'Yapım yılı yok. Uygunluk ancak belgeyle doğrulanır.',ask:'Yapı ruhsatı tarihi, iskân ve zemin etüdü raporunu görebilir miyim?'}}
+ if(c.type=='quake'){const y=c.year;return{...V('ask','BELGE İSTE'),msg:y?(y>=2019?`${c.approx?'Yaklaşık ':''}${y} yapımı: 1 Ocak 2019 sonrası ruhsatlı binalarda Türkiye Bina Deprem Yönetmeliği uygulanır. Yine de ruhsat tarihi ve zemin etüdü görülmeli.`:`${c.approx?'Yaklaşık ':''}${y} yapımı: 2019 öncesi yönetmeliklere göre yapılmış. Deprem performans analizi istenmeli.`):'Yapım yılı yok. Uygunluk ancak belgeyle doğrulanır.',ask:'Yapı ruhsatı tarihi, iskân ve zemin etüdü raporunu görebilir miyim?'}}
  if(c.type=='price'){const p=c.price||ad.price,a=c.area||ad.area,avg=+$('pm').value;if(!p||!a)return{...V('ask','EKSİK'),msg:'İlanda fiyat veya m² bulunamadı.',ask:'Net m² ve son fiyat nedir?'};if(!avg)return{...V('ask','ORTALAMA GİR'),msg:`m² fiyatı ${nf(p/a)} TL. Karşılaştırmak için bölge ortalamasını gir.`,ask:'Bölgede son satılan benzer daireler ne kadara gitti?'};
   const r=p/a/avg;return{...(r<=.95?V('ok','DOĞRU'):r<=1.1?V('warn','ABARTILI'):V('bad','YANLIŞ')),msg:`m² fiyatı ${nf(p/a)} TL, bölge ortalamasının %${Math.round(r*100)}'i.`,ask:'m² brüt mü net mi? Pazarlık payı var mı?'}}
 }
