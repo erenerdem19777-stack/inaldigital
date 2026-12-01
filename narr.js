@@ -1,24 +1,24 @@
 /* Lansman filmleri için sesli anlatım.
    Coach Board Pro ile aynı yöntem: cihazın kendi sesi konuşur (speechSynthesis).
-   - data-narr="ajanda": filmde konuşma yok; anlatım her zaman açık (TR/EN, sitenin diline göre).
+   - data-narr="oncu": filmde konuşma yok; anlatım her zaman açık (TR/EN, sitenin diline göre).
    - data-narr="quality|tarim|coach" + data-narr-opt: filmin kendi seslendirmesi var;
      "Türkçe anlatım" seçeneği açılınca film sesi kısılır, Türkçe anlatım okunur. */
 {
 const END_TR="İNAL Digital. Dijital hayat, özgür zaman.";
 const CUES={
-  ajanda:{
-    tr:[[3.2,"Ajanda. Yapay zekâ seni bulsun."],
+  oncu:{
+    tr:[[3.2,"Öncü AI. Yapay zekâ çağına bugünden hazır ol."],
         [6.9,"Müşteriler artık yapay zekâya soruyor. Ama yapay zekâ menünü okuyamazsa, seni atlıyor."],
-        [13.5,"Ajanda ile işletmeni yapay zekâya tanıt. Menünü, fiyatlarını ve saatlerini iki dakikada gir."],
-        [20.3,"Artık yapay zekâ seni öneriyor. Sipariş, tutarıyla birlikte WhatsApp’ına düşüyor."],
-        [27.7,"Üstelik müşteriler sitemizde de yazarak sipariş verebiliyor. Üyelik gerekmiyor."],
-        [34.6,"Ajanda. "+END_TR]],
-    en:[[3.2,"Ajanda. Let AI find you."],
+        [13.5,"Öncü AI, işletmeni Google’a, Bing’e ve web sitene sade adımlarla ekletir. Yazacağın her şey hazır."],
+        [20.3,"Artık yapay zekâ seni öneriyor. Müşteri seni buluyor ve sana ulaşıyor."],
+        [27.7,"Yakın gelecekte yapay zekâ sipariş de verecek. Bugünden hazır ol, öncü ol."],
+        [34.6,"Öncü AI. "+END_TR]],
+    en:[[3.2,"Öncü AI. Get ready for the AI era today."],
         [6.9,"Customers now ask AI. But if it can't read your menu, it skips you."],
-        [13.5,"With Ajanda, introduce your business to AI. Add your menu, prices and hours in two minutes."],
-        [20.3,"Now AI recommends you, and every order lands in your WhatsApp."],
-        [27.7,"Customers can also order on our site, just by typing. No sign-up needed."],
-        [34.6,"Ajanda, by İNAL Digital. Free your time."]]
+        [13.5,"Öncü AI walks you through adding your business to Google, Bing and your website, in plain steps."],
+        [20.3,"Now AI recommends you, and customers find you and get in touch."],
+        [27.7,"Soon, AI will place orders too. Be ready today. Be a pioneer."],
+        [34.6,"Öncü AI, by İNAL Digital. Free your time."]]
   },
   quality:{tr:[[0.8,"İNAL Digital sunar."],
         [3.6,"Quality Pro. Gıda güvenliği artık dijital."],

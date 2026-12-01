@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Öncü AI · İşletmeni yapay zekâya tanıt | İNAL Digital</title>
+<meta name="description" content="Öncü AI: işletmeni Google, Bing ve yapay zekâ asistanlarına adım adım tanıt. Ücretsiz, veri toplamaz." />
+<link rel="canonical" href="https://inaldigital.com/oncu/app/" />
+<link rel="icon" type="image/png" href="../../oncu-icon.png" />
+<meta name="theme-color" content="#07111d" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #172033;
+    --ink-soft: #4A5568;
+    --paper: #EDF0F3;
+    --card: #FFFFFF;
+    --line: #CBD3DC;
+    --cini: #2747A6;
+    --cini-deep: #1B3276;
+    --tabela: #F4C430;
+    --acik: #17885C;
+    --kapali: #C4372C;
+    --code-bg: #1A2238;
+    --display: "Bricolage Grotesque", "Figtree", system-ui, sans-serif;
+    --body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+  body {
+    font-family: var(--body);
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--ink);
+    background: var(--paper);
+  }
+  a { color: var(--cini); }
+  :focus-visible { outline: 3px solid var(--tabela); outline-offset: 2px; border-radius: 4px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+  /* Header */
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
+  .logo { font-family: var(--display); font-weight: 800; font-size: 1.55rem; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; }
+  .lockup { display: inline-flex; flex-direction: column; line-height: .9; }
+  .lockup small { font: 700 .62rem var(--body); letter-spacing: .32em; color: var(--ink-soft); margin-top: 2px; }
+  .logo-mark { width: 30px; height: 30px; border-radius: 8px; background: var(--cini); position: relative; }
+  .logo-mark::after { content: ""; position: absolute; inset: 8px 8px auto 8px; height: 14px; border-radius: 3px; background: var(--tabela); }
+  .nav { display: flex; gap: 18px; align-items: center; }
+  .nav a { text-decoration: none; color: var(--ink-soft); font-weight: 500; font-size: 0.95rem; }
+  .nav a:hover { color: var(--ink); }
+  .lang { display: inline-flex; border: 1.5px solid var(--ink); border-radius: 999px; overflow: hidden; }
+  .lang button { background: none; border: 0; padding: 5px 11px; font: 600 0.8rem var(--body); cursor: pointer; color: var(--ink); }
+  .lang button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  @media (max-width: 720px) { .nav a { display: none; } }
+
+  /* Hero */
+  .hero { padding-top: 40px; padding-bottom: 64px; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: start; }
+  @media (max-width: 900px) { .hero { grid-template-columns: 1fr; gap: 32px; padding-top: 16px; } }
+  .hero h1 {
+    font-family: var(--display); font-weight: 800;
+    font-size: clamp(2.4rem, 5.6vw, 4.4rem); line-height: 0.98; letter-spacing: -0.035em;
+    max-width: 13ch;
+  }
+  .hero .lede { margin-top: 22px; font-size: 1.15rem; color: var(--ink-soft); max-width: 46ch; }
+  .prompt-strip {
+    margin-top: 30px; background: var(--ink); color: #E6EAF2; border-radius: 18px 18px 18px 4px;
+    padding: 16px 18px; max-width: 520px; font-size: 1rem; position: relative;
+  }
+  .prompt-strip small { display: block; color: #9AA6BD; font-size: 0.8rem; margin-bottom: 4px; }
+  .prompt-strip .typed::after { content: "▍"; color: var(--tabela); animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* Check panel */
+  .panel { background: var(--card); border: 1.5px solid var(--line); border-radius: 20px; padding: 24px; }
+  .panel h2 { font-family: var(--display); font-weight: 700; font-size: 1.45rem; letter-spacing: -0.01em; line-height: 1.15; }
+  .panel .sub { color: var(--ink-soft); font-size: 0.95rem; margin-top: 6px; }
+  label.f { display: block; font-weight: 600; font-size: 0.88rem; margin: 14px 0 6px; }
+  input[type="text"], input[type="tel"], input[type="time"], input[type="number"], input[type="email"], select {
+    width: 100%; border: 1.5px solid var(--line); border-radius: 10px; padding: 11px 12px;
+    font: 500 1rem var(--body); color: var(--ink); background: #fff;
+  }
+  input:focus, select:focus { border-color: var(--cini); outline: none; box-shadow: 0 0 0 3px rgba(39,71,166,0.18); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .qs { margin-top: 16px; border-top: 1.5px dashed var(--line); padding-top: 6px; }
+  .q { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; font-size: 0.95rem; }
+  .yn { display: inline-flex; border: 1.5px solid var(--line); border-radius: 999px; overflow: hidden; flex-shrink: 0; }
+  .yn button { border: 0; background: #fff; padding: 6px 13px; font: 600 0.85rem var(--body); cursor: pointer; color: var(--ink-soft); }
+  .yn button[aria-pressed="true"].y { background: var(--acik); color: #fff; }
+  .yn button[aria-pressed="true"].n { background: var(--kapali); color: #fff; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    border: 0; border-radius: 12px; padding: 13px 20px; font: 700 1rem var(--body); cursor: pointer;
+    text-decoration: none;
+  }
+  .btn-main { background: var(--cini); color: #fff; }
+  .btn-main:hover { background: var(--cini-deep); }
+  .btn-sign { background: var(--tabela); color: var(--ink); }
+  .btn-ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--ink); }
+  .btn-sm { padding: 8px 13px; font-size: 0.85rem; border-radius: 9px; }
+  .full { width: 100%; margin-top: 18px; }
+
+  .result { display: none; margin-top: 20px; }
+  .result.show { display: block; }
+  .score-line { display: flex; align-items: center; gap: 16px; }
+  .gauge { width: 84px; height: 84px; flex-shrink: 0; }
+  .gauge text { font-family: var(--display); font-weight: 800; }
+  .verdict { font-family: var(--display); font-weight: 700; font-size: 1.2rem; line-height: 1.2; }
+  .agent-says { margin-top: 14px; background: #F3F5F8; border-left: 4px solid var(--cini); border-radius: 4px 12px 12px 4px; padding: 12px 14px; font-size: 0.95rem; }
+  .agent-says b { display: block; font-size: 0.82rem; color: var(--cini); margin-bottom: 3px; }
+  .fixes { margin: 12px 0 0 18px; font-size: 0.92rem; color: var(--ink-soft); }
+  .fixes li { margin-bottom: 4px; }
+  .honest { font-size: 0.8rem; color: var(--ink-soft); margin-top: 12px; }
+
+  /* Sections */
+  section.block { padding: 72px 0; }
+  section.block.alt { background: var(--card); border-top: 1.5px solid var(--line); border-bottom: 1.5px solid var(--line); }
+  .sec-h { font-family: var(--display); font-weight: 800; font-size: clamp(1.9rem, 3.6vw, 2.8rem); letter-spacing: -0.03em; line-height: 1.05; max-width: 20ch; }
+  .sec-p { color: var(--ink-soft); max-width: 60ch; margin-top: 14px; font-size: 1.05rem; }
+
+  /* Builder */
+  .builder { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 32px; margin-top: 36px; align-items: start; }
+  @media (max-width: 960px) { .builder { grid-template-columns: 1fr; } }
+  .svc-row { display: grid; grid-template-columns: 1fr 86px 86px 34px; gap: 6px; margin-bottom: 6px; }
+  .svc-row input { padding: 9px 10px; font-size: 0.92rem; }
+  .x { border: 1.5px solid var(--line); background: #fff; border-radius: 9px; cursor: pointer; font-size: 1.1rem; color: var(--ink-soft); }
+  .builder > *, .hero > *, .row2 > *, .sim > * { min-width: 0; }
+  @media (max-width: 480px) { .svc-row { grid-template-columns: 1fr 74px 74px 30px; } .svc-row input { padding: 9px 7px; } .hours-grid { grid-template-columns: 1fr; } .panel { padding: 18px; } .shop-name, .shop-meta, .sign-zone { padding-left: 18px; padding-right: 18px; } .menu-board { margin: 18px 18px 0; } .hours-line { margin: 12px 18px 0; } }
+  .hint { font-size: 0.8rem; color: var(--ink-soft); margin-top: 4px; }
+  .check { display: flex; gap: 8px; align-items: center; font-size: 0.92rem; margin-top: 10px; }
+  .check input { width: 17px; height: 17px; accent-color: var(--cini); }
+
+  /* Storefront preview with hanging sign — the memorable element */
+  .shop {
+    background: var(--cini); border-radius: 20px 20px 8px 8px; padding: 0 0 22px; color: #fff; position: relative; overflow: hidden;
+  }
+  .awning { height: 30px; background: repeating-linear-gradient(90deg, var(--tabela) 0 34px, #fff 34px 68px); border-bottom: 4px solid rgba(0,0,0,0.12); }
+  .awning-scallop { height: 12px; background: radial-gradient(circle at 17px 0, var(--tabela) 16px, transparent 17px) 0 0 / 68px 12px repeat-x, radial-gradient(circle at 51px 0, #fff 16px, transparent 17px) 0 0 / 68px 12px repeat-x; }
+  .shop-name { font-family: var(--display); font-weight: 800; font-size: clamp(1.6rem, 3vw, 2.1rem); letter-spacing: -0.02em; line-height: 1.05; padding: 14px 24px 0; }
+  .shop-meta { padding: 6px 24px 0; color: #C9D3EE; font-size: 0.95rem; }
+  .sign-zone { display: flex; gap: 20px; align-items: flex-start; padding: 18px 24px 0; flex-wrap: wrap; }
+  .hanger { position: relative; width: 168px; height: 118px; perspective: 600px; flex-shrink: 0; }
+  .hanger::before, .hanger::after { content: ""; position: absolute; top: 0; width: 2px; height: 26px; background: #E9EDF5; }
+  .hanger::before { left: 44px; transform: rotate(18deg); transform-origin: top; }
+  .hanger::after { right: 44px; transform: rotate(-18deg); transform-origin: top; }
+  .hanger .nail { position: absolute; top: -4px; left: 50%; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: #E9EDF5; }
+  .sign {
+    position: absolute; top: 24px; left: 0; width: 168px; height: 86px; border: 0; padding: 0; background: none;
+    transform-style: preserve-3d; transition: transform 0.7s cubic-bezier(.3,1.4,.5,1); cursor: pointer;
+  }
+  .sign.closed { transform: rotateY(180deg); }
+  .face {
+    position: absolute; inset: 0; border-radius: 10px; backface-visibility: hidden;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-family: var(--display); color: #fff; border: 3px solid #fff; box-shadow: 0 6px 0 rgba(0,0,0,0.18);
+  }
+  .face strong { font-size: 1.7rem; font-weight: 800; letter-spacing: 0.04em; line-height: 1; }
+  .face span { font-family: var(--body); font-size: 0.78rem; margin-top: 4px; opacity: 0.92; }
+  .face.front { background: var(--acik); }
+  .face.back { background: var(--kapali); transform: rotateY(180deg); }
+  .sign-help { font-size: 0.88rem; color: #C9D3EE; max-width: 30ch; padding-top: 30px; }
+  .sign { cursor: default; }
+  .sign-help { max-width: 34ch; }
+  .demo-clock { margin-top: 12px; display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+  .demo-clock label { grid-column: 1 / -1; font-size: 0.82rem; color: #C9D3EE; }
+  .demo-clock label b { display: inline; color: #fff; font-size: 0.9rem; }
+  .demo-clock input[type="range"] { width: 100%; accent-color: var(--tabela); }
+  .demo-clock select { padding: 5px 8px; font-size: 0.82rem; border-radius: 8px; width: auto; }
+  .reply { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 16px; font-size: 0.92rem; font-weight: 600; }
+  .reply button { border: 1.5px solid var(--line); background: #fff; border-radius: 999px; padding: 7px 14px; font: 600 0.88rem var(--body); cursor: pointer; color: var(--ink-soft); }
+  .reply button[aria-pressed="true"] { background: #1F9D55; border-color: #1F9D55; color: #fff; }
+  .sign-help b { color: #fff; display: block; font-size: 1rem; margin-bottom: 2px; }
+
+  .menu-board { margin: 20px 24px 0; background: #fff; color: var(--ink); border-radius: 12px; padding: 14px 16px; }
+  .menu-board h4 { font-family: var(--display); font-size: 1.05rem; margin-bottom: 6px; }
+  .menu-line { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px dotted var(--line); font-size: 0.95rem; }
+  .menu-line:last-child { border-bottom: 0; }
+  .menu-line em { font-style: normal; font-weight: 700; white-space: nowrap; }
+  .hours-line { margin: 12px 24px 0; font-size: 0.9rem; color: #DDE4F5; }
+
+  .tabs { display: flex; gap: 4px; margin-top: 18px; flex-wrap: wrap; }
+  .tab { border: 1.5px solid var(--line); background: #fff; border-radius: 9px 9px 0 0; border-bottom: 0; padding: 9px 13px; font: 600 0.88rem var(--body); cursor: pointer; color: var(--ink-soft); }
+  .tab[aria-selected="true"] { background: var(--code-bg); color: #fff; border-color: var(--code-bg); }
+  .codebox { background: var(--code-bg); color: #D7DEEE; border-radius: 0 12px 12px 12px; padding: 16px; position: relative; }
+  .codebox p.what { font-size: 0.86rem; color: #9FB0D4; margin-bottom: 10px; max-width: 60ch; }
+  .codebox pre { font: 0.8rem/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; white-space: pre-wrap; word-break: break-word; max-height: 320px; overflow: auto; }
+  .code-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .code-actions .btn { background: #2D3857; color: #fff; }
+  .code-actions .btn:hover { background: #3A4770; }
+
+  /* Simulation */
+  .sim { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 36px; }
+  @media (max-width: 860px) { .sim { grid-template-columns: 1fr; } }
+  .phone { background: var(--ink); border-radius: 28px; padding: 18px 14px; min-height: 420px; display: flex; flex-direction: column; gap: 10px; }
+  .phone-top { color: #9AA6BD; font-size: 0.8rem; text-align: center; padding-bottom: 6px; border-bottom: 1px solid #2B3550; }
+  .bubble { max-width: 88%; padding: 10px 13px; border-radius: 16px; font-size: 0.93rem; line-height: 1.4; }
+  .bubble.user { align-self: flex-end; background: var(--tabela); color: var(--ink); border-bottom-right-radius: 4px; }
+  .bubble.ai { align-self: flex-start; background: #26304A; color: #E6EAF2; border-bottom-left-radius: 4px; }
+  .bubble.pop { animation: pop 0.25s ease-out; }
+  @keyframes pop { from { transform: translateY(6px); opacity: 0; } }
+  .trace { background: var(--card); border: 1.5px solid var(--line); border-radius: 20px; padding: 22px; }
+  .trace h3 { font-family: var(--display); font-size: 1.2rem; }
+  .trace ol { list-style: none; margin-top: 14px; counter-reset: s; }
+  .trace li { counter-increment: s; display: grid; grid-template-columns: 30px 1fr; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--line); color: #9AA3B2; transition: color 0.3s; font-size: 0.95rem; }
+  .trace li::before { content: counter(s); width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid currentColor; display: grid; place-items: center; font-weight: 700; font-size: 0.8rem; }
+  .trace li.done { color: var(--ink); }
+  .trace li.done::before { background: var(--acik); border-color: var(--acik); color: #fff; content: "✓"; }
+  .trace li.fail { color: var(--kapali); }
+  .trace li.fail::before { background: var(--kapali); border-color: var(--kapali); color: #fff; content: "!"; }
+  .trace code { font-size: 0.82rem; background: #EEF1F6; padding: 1px 5px; border-radius: 4px; color: var(--cini-deep); }
+
+  /* Steps */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 36px; }
+  @media (max-width: 860px) { .steps { grid-template-columns: 1fr; } }
+  .step { border-top: 4px solid var(--ink); padding-top: 14px; }
+  .step .n { font-family: var(--display); font-weight: 800; font-size: 2.4rem; color: var(--cini); line-height: 1; }
+  .step h3 { font-family: var(--display); font-size: 1.25rem; margin-top: 8px; }
+  .step p { color: var(--ink-soft); margin-top: 6px; font-size: 0.98rem; }
+
+  /* Plans */
+  .plans { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 36px; max-width: 860px; }
+  @media (max-width: 760px) { .plans { grid-template-columns: 1fr; } }
+  .plan { background: var(--card); border: 1.5px solid var(--line); border-radius: 20px; padding: 26px; }
+  .plan.pro { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .plan h3 { font-family: var(--display); font-size: 1.4rem; }
+  .plan .price { font-family: var(--display); font-weight: 800; font-size: 2.2rem; margin-top: 8px; letter-spacing: -0.02em; }
+  .plan .price small { font-family: var(--body); font-size: 0.9rem; font-weight: 500; opacity: 0.75; }
+  .plan ul { list-style: none; margin-top: 16px; }
+  .plan li { padding: 6px 0 6px 26px; position: relative; font-size: 0.96rem; }
+  .plan li::before { content: "✓"; position: absolute; left: 0; color: var(--acik); font-weight: 800; }
+  .plan.pro li::before { color: var(--tabela); }
+
+  /* Manifesto */
+  .manifesto { background: var(--cini); color: #fff; }
+  .manifesto .big { font-family: var(--display); font-weight: 800; font-size: clamp(2rem, 4.6vw, 3.6rem); letter-spacing: -0.03em; line-height: 1.02; max-width: 18ch; }
+  .vm { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 36px; max-width: 900px; }
+  @media (max-width: 760px) { .vm { grid-template-columns: 1fr; } }
+  .vm h3 { font-family: var(--display); font-size: 1.15rem; color: var(--tabela); }
+  .vm p { margin-top: 6px; color: #DDE4F5; }
+
+  /* Waitlist */
+  .waitlist { display: flex; gap: 10px; margin-top: 24px; max-width: 560px; flex-wrap: wrap; }
+  .waitlist input { flex: 1 1 240px; }
+  .wl-msg { margin-top: 12px; font-weight: 600; color: var(--acik); min-height: 1.4em; }
+
+  [hidden] { display: none !important; }
+  .gq { max-width: 720px; margin-top: 30px; }
+  .gq h3 { font-family: var(--display); font-size: 1.5rem; line-height: 1.15; }
+  .gqb { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  .gqb .btn[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .gprog { display: flex; align-items: center; gap: 14px; margin-top: 26px; max-width: 720px; font-weight: 600; }
+  .gbar { flex: 1; height: 10px; border-radius: 999px; background: #dde3ea; overflow: hidden; }
+  .gbar i { display: block; height: 100%; width: 0; background: var(--acik); transition: width .3s; }
+  .gsteps { list-style: none; margin-top: 18px; display: grid; gap: 16px; max-width: 860px; counter-reset: gs; }
+  .gstep { background: var(--card); border: 1.5px solid var(--line); border-radius: 20px; padding: 22px 22px 18px; counter-increment: gs; }
+  .gstep.done { border-color: var(--acik); }
+  .gstep > header { display: flex; gap: 14px; align-items: flex-start; }
+  .gstep > header::before { content: counter(gs); flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--cini); color: #fff; display: grid; place-items: center; font: 800 1.05rem var(--display); }
+  .gstep.done > header::before { content: "✓"; background: var(--acik); }
+  .gstep h3 { font-family: var(--display); font-size: 1.3rem; line-height: 1.2; }
+  .gstep .why { color: var(--ink-soft); margin-top: 4px; font-size: 0.97rem; }
+  .gstep ol.how { margin: 14px 0 0 22px; display: grid; gap: 6px; font-size: 0.98rem; }
+  .gcopy { margin-top: 14px; display: grid; gap: 10px; }
+  .gc { border: 1.5px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .gc > div { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 7px 10px 7px 14px; background: #F3F5F8; font-size: 0.85rem; font-weight: 700; color: var(--ink-soft); }
+  .gc pre { margin: 0; padding: 12px 14px; font: 0.92rem/1.5 var(--body); white-space: pre-wrap; word-break: break-word; background: #fff; }
+  .gc pre.code { font: 0.78rem/1.5 ui-monospace, Menlo, Consolas, monospace; max-height: 220px; overflow: auto; }
+  .gc button { border: 0; background: var(--cini); color: #fff; font: 700 0.82rem var(--body); padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+  .gtip { margin-top: 12px; background: #FFF6DC; border-radius: 12px; padding: 10px 14px; font-size: 0.92rem; }
+  .gact { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 16px; }
+  .gact label { display: flex; gap: 8px; align-items: center; font-weight: 600; cursor: pointer; }
+  .gact input { width: 20px; height: 20px; accent-color: var(--acik); }
+  footer { padding: 36px 0 48px; color: var(--ink-soft); font-size: 0.88rem; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translate(-50%, 140%); background: var(--ink); color: #fff; padding: 11px 18px; border-radius: 12px; font-weight: 600; transition: transform 0.25s, opacity 0.25s; z-index: 10; opacity: 0; pointer-events: none; }
+  .toast.show { transform: translate(-50%, 0); opacity: 1; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+
+<header class="wrap topbar">
+  <a class="logo" href="../" aria-label="Öncü AI"><img src="../../oncu-icon.png" alt="" width="34" height="34" style="border-radius:9px"><span class="lockup">Öncü<small>AI</small></span></a>
+  <nav class="nav">
+    <a href="#checkForm" data-i18n="navTest">Hazırlık testi</a>
+    <a href="#olustur" data-i18n="navBuild">Bilgilerin</a>
+    <a href="#rehber" data-i18n="navGuide">Rehber</a>
+            <div class="lang" role="group" aria-label="Dil / Language">
+      <button type="button" data-lang="tr" aria-pressed="true">TR</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </nav>
+</header>
+
+<main id="top">
+  <!-- HERO: the readiness check -->
+  <div class="wrap hero">
+    <div>
+      <h1 data-i18n="heroH">Müşterinin yapay zekâsı seni bulabiliyor mu?</h1>
+      <p class="lede" data-i18n="heroP">İnsanlar artık arama yapmıyor, asistanlarına iş veriyor. Asistan fiyatını, saatini ve menünü okuyamadığı dükkânı atlıyor. Öncü AI, esnafa yapay zekâ asistanlarında nasıl görüneceğini adım adım gösterir ve yazacağı her şeyi hazırlar.</p>
+      <div class="prompt-strip" aria-live="off">
+        <small data-i18n="promptLabel">Bir müşteri bugün asistanına şunu yazıyor:</small>
+        <span class="typed" id="typed"></span>
+      </div>
+    </div>
+
+    <form class="panel" id="checkForm" novalidate>
+      <h2 data-i18n="checkH">Hazırlık testi</h2>
+      <p class="sub" data-i18n="checkSub">Bir dakikada, yapay zekâ asistanlarının işletmeni ne kadar iyi okuyabildiğini gör.</p>
+
+      <label class="f" for="cName" data-i18n="fName">İşletme adı</label>
+      <input type="text" id="cName" value="Köşe Burger Evi" autocomplete="organization" />
+
+      <div class="row2">
+        <div>
+          <label class="f" for="cCat" data-i18n="fCat">Ne iş yapıyorsun?</label>
+          <select id="cCat"></select>
+        </div>
+        <div>
+          <label class="f" for="cCity" data-i18n="fArea">Semt / şehir</label>
+          <input type="text" id="cCity" value="Kadıköy, İstanbul" />
+        </div>
+      </div>
+
+      <div class="qs" id="questions"></div>
+
+      <button type="submit" class="btn btn-main full" data-i18n="checkBtn">Hazırlığımı ölç</button>
+
+      <div class="result" id="result" aria-live="polite">
+        <div class="score-line">
+          <svg class="gauge" viewBox="0 0 84 84" aria-hidden="true">
+            <circle cx="42" cy="42" r="36" fill="none" stroke="#E3E8EF" stroke-width="9" />
+            <circle id="gArc" cx="42" cy="42" r="36" fill="none" stroke="#2747A6" stroke-width="9" stroke-linecap="round"
+              stroke-dasharray="226.2" stroke-dashoffset="226.2" transform="rotate(-90 42 42)" style="transition: stroke-dashoffset 0.8s ease" />
+            <text id="gNum" x="42" y="49" text-anchor="middle" font-size="22" fill="#172033">0</text>
+          </svg>
+          <div>
+            <div class="verdict" id="verdict"></div>
+            <div class="sub" id="verdictSub"></div>
+          </div>
+        </div>
+        <div class="agent-says"><b data-i18n="agentSays">Bir asistanın vereceği muhtemel cevap</b><span id="agentText"></span></div>
+        <ul class="fixes" id="fixes"></ul>
+        <a class="btn btn-sign full" href="#olustur" data-i18n="fixBtn">Eksikleri adım adım tamamla</a>
+        <p class="honest" data-i18n="honest">Bu test verdiğin cevaplara göre hesaplanır; canlı bir yapay zekâ sorgusu yapmaz. Ölçüt: asistanların bir işletmeyi önermek için ihtiyaç duyduğu bilgiler.</p>
+      </div>
+    </form>
+  </div>
+
+  <!-- BUILDER -->
+  <section class="block alt" id="olustur">
+    <div class="wrap">
+      <h2 class="sec-h" data-i18n="buildH">Dükkânını yapay zekâya tanıt</h2>
+      <p class="sec-p" data-i18n="buildP">Bilgilerini bir kere yaz: ne iş yaptığın, fiyatların, saatlerin. Sağda vitrinin oluşur. Aşağıdaki rehber, bunları Google’a ve diğer yerlere nasıl ekleyeceğini adım adım gösterir.</p>
+
+      <div class="builder">
+        <form class="panel" id="buildForm" novalidate>
+          <label class="f" for="bName" data-i18n="fName">İşletme adı</label>
+          <input type="text" id="bName" />
+          <div class="row2">
+            <div>
+              <label class="f" for="bCat" data-i18n="fCat">Ne iş yapıyorsun?</label>
+              <select id="bCat"></select>
+            </div>
+            <div>
+              <label class="f" for="bPhone" data-i18n="fPhone">Telefon</label>
+              <input type="tel" id="bPhone" value="+90 216 000 00 00" />
+            </div>
+          </div>
+          <div class="row2">
+            <div>
+              <label class="f" for="bDistrict" data-i18n="fDistrict">Semt</label>
+              <input type="text" id="bDistrict" value="Kadıköy" />
+            </div>
+            <div>
+              <label class="f" for="bCity" data-i18n="fCity">Şehir</label>
+              <input type="text" id="bCity" value="İstanbul" />
+            </div>
+          </div>
+
+          <label class="f" data-i18n="fHours">Çalışma saatleri</label>
+          <div class="row2 hours-grid">
+            <div><label class="hint" for="wOpen" data-i18n="weekdays">Hafta içi</label>
+              <div class="row2"><input type="time" id="wOpen" value="11:00" aria-label="Açılış" /><input type="time" id="wClose" value="23:30" aria-label="Kapanış" /></div></div>
+            <div><label class="hint" for="sOpen" data-i18n="saturday">Cumartesi</label>
+              <div class="row2"><input type="time" id="sOpen" value="11:00" aria-label="Açılış" /><input type="time" id="sClose" value="23:30" aria-label="Kapanış" /></div></div>
+          </div>
+          <label class="check"><input type="checkbox" id="sunClosed" /> <span data-i18n="sunClosed">Pazar kapalı</span></label>
+
+          <label class="f" data-i18n="fSvc">Hizmetler ve fiyat aralığı (₺)</label>
+          <div id="svcList"></div>
+          <button type="button" class="btn btn-ghost btn-sm" id="addSvc" data-i18n="addSvc">Hizmet ekle</button>
+          <p class="hint" data-i18n="svcHint">Kesin fiyat şart değil; aralık yazman asistanların seni önermesi için yeterli.</p>
+
+          <label class="check"><input type="checkbox" id="bBooking" checked /> <span data-i18n="acceptBook">Asistanlardan randevu talebi kabul et</span></label>
+          <label class="check"><input type="checkbox" id="bEn" /> <span data-i18n="speakEn">İngilizce de hizmet veriyorum</span></label>
+        </form>
+
+        <div>
+          <div class="shop" id="shopPreview">
+            <div class="awning" aria-hidden="true"></div>
+            <div class="awning-scallop" aria-hidden="true"></div>
+            <div class="shop-name" id="pName"></div>
+            <div class="shop-meta" id="pMeta"></div>
+            <div class="sign-zone">
+              <div class="hanger">
+                <span class="nail" aria-hidden="true"></span>
+                <div class="sign" id="sign" aria-describedby="signHelp">
+                  <span class="face front"><strong data-i18n="open">AÇIK</strong><span data-i18n="openSub">Buyrun, müsaitim</span></span>
+                  <span class="face back"><strong data-i18n="closed">KAPALI</strong><span data-i18n="closedSub">Mesai dışı</span></span>
+                </div>
+              </div>
+              <div class="sign-help" id="signHelp"><b data-i18n="signH">Tabela kendiliğinden döner</b><span data-i18n="signP">Çalışma saatlerinde AÇIK, dışında KAPALI görünür. Doluysan gelen talebe WhatsApp'tan "başka saat" demen yeterli.</span>
+                <div class="demo-clock"><label for="demoTime"><span data-i18n="clockL">Denemek için saati kaydır:</span> <b id="demoTimeTxt"></b></label>
+                  <input type="range" id="demoTime" min="0" max="1425" step="15" />
+                  <select id="demoDay" aria-label="Gün"><option value="wk" data-i18n="dWk">Hafta içi</option><option value="sat" data-i18n="dSat">Cumartesi</option><option value="sun" data-i18n="dSun">Pazar</option></select></div></div>
+            </div>
+            <div class="menu-board">
+              <h4 data-i18n="priceList">Fiyat listesi</h4>
+              <div id="pMenu"></div>
+            </div>
+            <div class="hours-line" id="pHours"></div>
+          </div>
+
+          <div class="tabs" role="tablist" aria-label="Çıktılar" hidden>
+            <button class="tab" role="tab" aria-selected="true" data-tab="jsonld" data-i18n="tabSchema">Arama motorları</button>
+            <button class="tab" role="tab" aria-selected="false" data-tab="llms" data-i18n="tabLlms">Yapay zekâ özeti</button>
+            <button class="tab" role="tab" aria-selected="false" data-tab="agent" data-i18n="tabAgent">Ajan kartı</button>
+          </div>
+          <div class="codebox" role="tabpanel" hidden>
+            <p class="what" id="codeWhat"></p>
+            <pre id="codeOut"></pre>
+            <div class="code-actions">
+              <button type="button" class="btn btn-sm" id="copyCode" data-i18n="copy">Kopyala</button>
+              <button type="button" class="btn btn-sm" id="dlPage" data-i18n="download">Vitrin sayfasını indir (.html)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- GUIDE: introduce the business to AI, step by step -->
+  <section class="block" id="rehber">
+    <div class="wrap">
+      <h2 class="sec-h" data-i18n="gH">Yapay zekâya tanıt: adım adım</h2>
+      <p class="sec-p" data-i18n="gP">Yukarıda bilgilerini bir kere yazdın. Şimdi bunları yapay zekâ asistanlarının baktığı yerlere ekleyeceksin. Hepsi ücretsiz. Yazacakların hazır; sadece kopyala ve yapıştır.</p>
+      <div class="gq panel">
+        <h3 data-i18n="gQ">İşletmenin bir web sitesi var mı?</h3>
+        <p class="sub" data-i18n="gQs">Cevabına göre sana uygun adımları göstereceğiz.</p>
+        <div class="gqb"><button type="button" class="btn btn-ghost" data-web="0" data-i18n="gNo">Hayır, yok</button><button type="button" class="btn btn-ghost" data-web="1" data-i18n="gYes">Evet, var</button></div>
+      </div>
+      <div class="gprog" id="gProg" hidden><div class="gbar"><i id="gBar"></i></div><span id="gProgT"></span></div>
+      <ol class="gsteps" id="gSteps"></ol>
+      <p class="honest" data-i18n="gNote">Öncü AI bu bilgileri hiçbir yere göndermez; hepsi senin tarayıcında kalır. Kayıtları Google ve Microsoft'un kendi sayfalarında sen yaparsın, profilin sahibi de sen olursun. Yapay zekâ asistanlarının seni önermesinin garantisi yoktur, ama bu adımlar bulunma ihtimalini çok artırır.</p>
+    </div>
+  </section>
+
+  <!-- SIMULATION -->
+  <section class="block" id="simulasyon" hidden>
+    <div class="wrap">
+      <h2 class="sec-h" data-i18n="simH">Bir asistan seni nasıl buluyor?</h2>
+      <p class="sec-p" data-i18n="simP">Aşağıdaki canlandırma, yukarıda oluşturduğun profili kullanır. Esnafın WhatsApp'tan vereceği cevabı seç ve oynat.</p>
+      <div class="sim">
+        <div class="phone" id="phone" aria-live="polite">
+          <div class="phone-top" data-i18n="phoneTop">Müşterinin asistanı · canlandırma</div>
+        </div>
+        <div class="trace">
+          <h3 data-i18n="traceH">Asistanın arka planda yaptıkları</h3>
+          <ol id="trace"></ol>
+          <div class="reply" role="group" aria-label="WhatsApp"><span data-i18n="replyL">Esnafın WhatsApp cevabı:</span>
+            <button type="button" data-reply="ok" aria-pressed="true" data-i18n="rOk">Onayla</button>
+            <button type="button" data-reply="alt" aria-pressed="false" data-i18n="rAlt">Başka saat öner</button></div>
+          <button type="button" class="btn btn-main full" id="playSim" data-i18n="play">Canlandırmayı oynat</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW -->
+  <section class="block alt">
+    <div class="wrap">
+      <h2 class="sec-h" data-i18n="howH">Üç adımda görünür ol</h2>
+      <div class="steps">
+        <div class="step"><div class="n">1</div><h3 data-i18n="s1h">Ölç</h3><p data-i18n="s1p">Hazırlık testi, asistanların seni neden atladığını gösterir.</p></div>
+        <div class="step"><div class="n">2</div><h3 data-i18n="s2h">Tanıt</h3><p data-i18n="s2p">Bilgilerini bir kere yaz; Öncü AI, Google’a ve Bing’e eklemen gereken her şeyi kopyala-yapıştır hazır verir.</p></div>
+        <div class="step"><div class="n">3</div><h3 data-i18n="s3h">Bulun</h3><p data-i18n="s3p">Müşteriler seni Google’da, Haritalar’da ve yapay zekâ asistanlarında bulur; sana telefonla ya da WhatsApp’tan ulaşır.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLANS -->
+  <section class="block" id="planlar" hidden>
+    <div class="wrap">
+      <h2 class="sec-h" data-i18n="plansH">Görünür olmak ücretsiz</h2>
+      <p class="sec-p" data-i18n="plansP">Profil, vitrin sayfası ve yapay zekâ çıktıları her zaman ücretsiz. Ücret yalnızca sana iş getirdiğimizde başlar.</p>
+      <div class="plans">
+        <div class="plan">
+          <h3 data-i18n="freeH">Esnaf</h3>
+          <div class="price" data-i18n="freePrice">Ücretsiz</div>
+          <ul>
+            <li data-i18n="f1">Hazırlık testi ve aylık rapor</li>
+            <li data-i18n="f2">Vitrin sayfası ve yapay zekâ profili</li>
+            <li data-i18n="f3">Saatlerine göre otomatik açık / kapalı</li>
+            <li data-i18n="f4">Ayda 10 randevu talebi</li>
+          </ul>
+        </div>
+        <div class="plan pro">
+          <h3 data-i18n="proH">Esnaf Pro</h3>
+          <div class="price"><span data-i18n="proPrice">Lansmanda</span> <small data-i18n="proPriceSub">fiyat açıklanacak</small></div>
+          <ul>
+            <li data-i18n="p1">Sınırsız randevu talebi</li>
+            <li data-i18n="p2">WhatsApp'tan tek tuşla onay</li>
+            <li data-i18n="p3">Asistanlar seni hangi sorularda önerdi, haftalık rapor</li>
+            <li data-i18n="p4">Çok dilli profil, turistlere görünürlük</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MANIFESTO -->
+  <section class="block manifesto">
+    <div class="wrap">
+      <p class="big" data-i18n="manH">Yapay zekâ çağında hiçbir esnaf görünmez kalmasın.</p>
+      <p style="margin-top:14px;font-size:1.15rem;color:#DDE4F5;max-width:52ch" data-i18n="manFut">Yarın yapay zekâ asistanları sipariş de verecek. Bilgileri bugünden hazır olan işletme, o gün ilk sırada olur.</p>
+      <div class="vm">
+        <div><h3 data-i18n="visionH">Vizyon</h3><p data-i18n="visionP">Mahalledeki ustanın, dünyanın en büyük zincirleriyle aynı yapay zekâ vitrininde yer aldığı bir pazar.</p></div>
+        <div><h3 data-i18n="missionH">Misyon</h3><p data-i18n="missionP">Küçük işletmeleri, yapay zekâ asistanlarının bulabildiği, anlayabildiği ve iş verebildiği hale getirmek; bunu teknik bilgi gerektirmeden, iki dakikada yapmak.</p></div>
+      </div>
+      <div class="waitlist"><a class="btn btn-sign" href="mailto:inaldigitaltr@gmail.com?subject=%C3%96nc%C3%BC%20AI" data-i18n="wlBtn">Soru ya da öneri için bize yaz</a></div>
+      <p class="wl-msg" data-i18n="wlNote" style="color:#DDE4F5;font-weight:500">Öncü AI hiçbir bilgi toplamaz; e-postan yalnızca sen gönderirsen bize ulaşır.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 İNAL Digital · Öncü AI</span>
+    <span data-i18n="footNote">Öncü AI hiçbir bilgi toplamaz; yazdıkların yalnızca senin tarayıcında kalır.</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* =========================================================
+   Öncü AI. Arka uç bağlantı noktaları "BACKEND:" ile işaretli.
+   ========================================================= */
+
+const CATS = [
+  { id: "food",   schema: "Restaurant",    tr: "Restoran / burger / kafe", en: "Restaurant / burger / café",
+    svc: [["Klasik Burger Menü", "Classic Burger Menu", 420, 420], ["Cheeseburger Menü", "Cheeseburger Menu", 470, 470], ["Soğan halkası", "Onion rings", 120, 120]] },
+  { id: "auto",   schema: "AutoRepair",    tr: "Oto tamir / oto elektrik", en: "Auto repair",
+    svc: [["Akü testi ve değişimi", "Battery test & replacement", 400, 900], ["Marş motoru tamiri", "Starter motor repair", 1500, 3500], ["Arıza tespit (OBD)", "Diagnostics (OBD scan)", 500, 1000]] },
+  { id: "barber", schema: "HairSalon",     tr: "Berber / kuaför", en: "Barber / hair salon",
+    svc: [["Saç kesimi", "Haircut", 300, 600], ["Sakal tıraşı", "Beard trim", 150, 300]] },
+  { id: "vet",    schema: "VeterinaryCare", tr: "Veteriner", en: "Veterinary clinic",
+    svc: [["Muayene", "Check-up", 800, 1500], ["Karma aşı", "Combined vaccine", 900, 1600]] },
+  { id: "plumb",  schema: "Plumber",       tr: "Tesisatçı", en: "Plumber",
+    svc: [["Kaçak tespiti", "Leak detection", 1000, 2500], ["Musluk / batarya değişimi", "Tap replacement", 600, 1200]] },
+  { id: "elec",   schema: "Electrician",   tr: "Elektrikçi", en: "Electrician",
+    svc: [["Arıza tespiti", "Fault finding", 600, 1200], ["Priz / anahtar montajı", "Socket installation", 300, 700]] },
+  { id: "tailor", schema: "LocalBusiness", tr: "Terzi", en: "Tailor",
+    svc: [["Paça kısaltma", "Hemming", 150, 300], ["Fermuar değişimi", "Zip replacement", 200, 400]] },
+  { id: "dent",   schema: "Dentist",       tr: "Diş kliniği", en: "Dental clinic",
+    svc: [["Muayene", "Examination", 700, 1500], ["Diş taşı temizliği", "Scale & polish", 1500, 3000]] }
+];
+
+const QUESTIONS = [
+  { id: "hours",  w: 20, tr: "Çalışma saatlerin internette güncel mi?", en: "Are your opening hours up to date online?",
+    fixTr: "Çalışma saatlerini makinenin okuyacağı biçimde yayınla.", fixEn: "Publish your hours in a machine-readable format.",
+    missTr: "saatlerinden emin olamıyorum", missEn: "I can't confirm their hours" },
+  { id: "prices", w: 22, tr: "Fiyatların ya da fiyat aralığın yazılı mı?", en: "Are your prices or price ranges listed?",
+    fixTr: "Her hizmet için en azından bir fiyat aralığı yaz.", fixEn: "List at least a price range for each service.",
+    missTr: "fiyat bilgisi yok", missEn: "there's no price information" },
+  { id: "services", w: 14, tr: "Hangi işleri yaptığın tek tek listelenmiş mi?", en: "Are your services listed one by one?",
+    fixTr: "Hizmetlerini tek tek, müşterinin kullandığı kelimelerle yaz.", fixEn: "List each service in your customers' words.",
+    missTr: "bu işi yapıp yapmadıklarını bilmiyorum", missEn: "I don't know if they offer this" },
+  { id: "booking", w: 20, tr: "Telefon dışında randevu / sipariş alabiliyor musun?", en: "Can you take bookings other than by phone?",
+    fixTr: "Asistanların gönderebileceği bir randevu talebi kanalı aç.", fixEn: "Open a booking channel assistants can use.",
+    missTr: "benim yerime randevu alamıyorum, aramanız gerekecek", missEn: "I can't book for you; you'd have to call" },
+  { id: "maps",   w: 12, tr: "Harita uygulamalarında kaydın var mı?", en: "Are you listed on map apps?",
+    fixTr: "Harita kaydını doğrula, adresini tutarlı yaz.", fixEn: "Verify your map listing and keep the address consistent.",
+    missTr: "konumunu doğrulayamıyorum", missEn: "I can't verify the location" },
+  { id: "live",   w: 12, tr: "Gelen talepler doğrudan WhatsApp'ına düşüyor mu?", en: "Do requests reach your WhatsApp directly?",
+    fixTr: "Talepleri WhatsApp'ına yönlendir; tek dokunuşla onayla ya da başka saat öner.", fixEn: "Route requests to your WhatsApp; confirm or suggest another time with one tap.",
+    missTr: "seninle hızlıca iletişim kuramıyorum", missEn: "I can't reach them quickly" }
+];
+
+const I18N = {
+  en: {
+    navBuild: "Your details",
+    buildP: "Enter your details once: what you do, your prices, your hours. Your storefront appears on the right. The guide below shows, step by step, how to add them to Google and other places.",
+    gH: "Introduce yourself to AI, step by step", gP: "You entered your details above. Now you'll add them where AI assistants look. Everything is free. The text is ready; just copy and paste.",
+    gQ: "Does your business have a website?", gQs: "We'll show the steps that fit you.", gNo: "No, it doesn't", gYes: "Yes, it does",
+    gNote: "Öncü AI sends this information nowhere; it all stays in your browser. You register on Google's and Microsoft's own pages, and you own your profile. There is no guarantee AI assistants will recommend you, but these steps make it much more likely.",
+    fixBtn: "Fix the gaps step by step", s3h: "Get found", navSim: "How it works", navPlans: "Plans",
+    heroH: "Can your customer's AI find you?",
+    heroP: "People no longer search; they hand the job to their assistant. Assistants skip any shop whose prices, hours and menu they can't read. Öncü AI shows small businesses, step by step, how to appear in AI assistants and prepares everything they need to type.",
+    promptLabel: "A customer types this to their assistant today:",
+    checkH: "Readiness check", checkSub: "In one minute, see how well AI assistants can read your business.",
+    fName: "Business name", fCat: "What do you do?", fArea: "Area / city", checkBtn: "Measure my readiness",
+    agentSays: "What an assistant would likely answer", fixBtn: "Fix the gaps in two minutes",
+    honest: "This check is calculated from your answers; it doesn't query a live AI. The criteria are the facts assistants need before recommending a business.",
+    buildH: "Introduce your shop to AI",
+    buildP_old: "Fill in the form. Two things appear on the right: the storefront customers see and the machine language assistants read. The sign flips by itself with your opening hours; you don't have to do anything.",
+    fPhone: "Phone", fDistrict: "District", fCity: "City", fHours: "Opening hours", weekdays: "Weekdays", saturday: "Saturday", sunClosed: "Closed on Sundays",
+    fSvc: "Services and price range (₺)", addSvc: "Add service", svcHint: "Exact prices aren't required; a range is enough for assistants to recommend you.",
+    acceptBook: "Accept booking requests from assistants", speakEn: "I also serve customers in English",
+    open: "OPEN", openSub: "Come in, I'm available", closed: "CLOSED", closedSub: "Outside hours",
+    signH: "The sign flips by itself", signP: "OPEN during your hours, CLOSED outside them. If you're busy, just reply \"another time\" on WhatsApp.", clockL: "Slide the time to try:", dWk: "Weekday", dSat: "Saturday", dSun: "Sunday", replyL: "Owner's WhatsApp reply:", rOk: "Confirm", rAlt: "Suggest another time",
+    priceList: "Price list", tabSchema: "Search engines", tabLlms: "AI summary", tabAgent: "Agent card",
+    copy: "Copy", download: "Download storefront page (.html)",
+    simH: "How does an assistant find you?", simP: "This walkthrough uses the profile you built above. Pick the owner's WhatsApp reply and play it.",
+    phoneTop: "Customer's assistant · walkthrough", traceH: "What the assistant does behind the scenes", play: "Play walkthrough",
+    howH: "Get visible in three steps", s1h: "Measure", s1p: "The readiness check shows why assistants skip you.",
+    s2h: "Introduce", s2p: "Enter your details once; Öncü AI gives you everything to add to Google and Bing, ready to copy and paste.",
+    s3h: "Get work", s3p: "Customers find you on Google, Maps and AI assistants, and reach you by phone or WhatsApp.",
+    plansH: "Being visible is free", plansP: "Your profile, storefront page and AI outputs are always free. You only pay once we bring you work.",
+    freeH: "Shop", freePrice: "Free", f1: "Readiness check and monthly report", f2: "Storefront page and AI profile", f3: "Automatic open / closed from your hours", f4: "10 booking requests a month",
+    proH: "Shop Pro", proPrice: "At launch", proPriceSub: "price to be announced", p1: "Unlimited booking requests", p2: "One-tap confirmation in WhatsApp", p3: "Weekly report on which questions you were recommended for", p4: "Multilingual profile, visible to tourists",
+    manH: "In the age of AI, no small business should be invisible.", manFut: "Tomorrow, AI assistants will place orders too. Businesses whose details are ready today will be first in line.",
+    visionH: "Vision", visionP: "A market where the neighbourhood craftsman sits in the same AI storefront as the world's largest chains.",
+    missionH: "Mission", missionP: "Make small businesses findable, understandable and bookable by AI assistants, with no technical skill, in two minutes.",
+    wlLabel: "Phone or email", wlPh: "Phone or email", wlBtn: "Write to us with questions or ideas", wlNote: "Öncü AI collects no data; we only get your email if you send it.",
+    footNote: "Öncü AI collects no data; what you type stays in your browser.", navTest: "Readiness check", navGuide: "Guide",
+    yes: "Yes", no: "No",
+    v1: "Assistants can recommend you", v2: "Assistants find you, but hesitate", v3: "Assistants mostly skip you",
+    vSub: "Readiness score out of 100",
+    agentOk: (n, c) => `“${n} in ${c} matches. Hours and prices are clear, and I can send a booking request. Shall I book it?”`,
+    agentPartial: (n, c, miss) => `“I found ${n} in ${c}, but ${miss}. I'll suggest a place I can be sure about instead.”`,
+    agentNone: (n, c) => `“I couldn't find reliable information about ${n} in ${c}. I'm recommending another business.”`,
+    whatJsonld: "Paste into your website's <head>. Google and AI search engines read this standard (schema.org) format.",
+    whatLlms: "A plain-text summary that AI models read first. Publish it at yoursite.com/llms.txt.",
+    whatAgent: "Tells an AI agent what it can do: check your status and send a booking request. Publish it at yoursite.com/.well-known/agent.json.",
+    copied: "Copied", downloaded: "Storefront page downloaded", wlOk: "You're on the list. We'll be in touch before launch.", wlErr: "Enter a phone number or email address.",
+    hoursWeek: "Weekdays", hoursSat: "Sat", hoursSunClosed: "Sun closed", hoursSun: "Sun",
+    svcPh: "Service", minPh: "min ₺", maxPh: "max ₺", remove: "Remove",
+    prompts: ["Order 2 menus from the best burger place in Kadıköy, delivered at 8 pm.", "Find an auto electrician in Kadıköy that's open today, with fair prices, and book me for tomorrow at 10.", "Book me a haircut near Moda this evening, under 500 lira.", "Find a vet near me that's open on Saturday and book a check-up."],
+    simUser: (svc, d) => `Find a place for “${svc}” in ${d}, and book me for tomorrow at 10:00.`,
+    tr1: (n) => `Searched the area, found <b>${n}</b> via <code>schema.org</code>`,
+    tr2: "Read the agent card at <code>/.well-known/agent.json</code>",
+    tr3: (s) => `Checked the price range: <b>${s}</b>`,
+    tr4ok: (tm) => `Checked the hours: open tomorrow at <b>${tm}</b>`,
+    tr4okF: (tm) => `Checked the hours: open tonight at <b>${tm}</b>`,
+    simUserF: (svc, d) => `Order 2 × “${svc}” from the best place in ${d}, delivered at 20:00.`,
+    aiFoundF: (n, s, p, tm) => `I found ${n}. 2 × ${s} comes to about ${p}. They're open at ${tm}; I've sent the order.`,
+    aiBookedF: (n, tm) => `${n} confirmed ✓ Your order arrives around ${tm}.`,
+    aiAltF: (n, tm) => `${n} is busy at ${tm} and says delivery will take about 45 minutes. Is that OK?`,
+    tr6altF: "Owner replied with a <b>45 min</b> delivery time",
+    tr4no: (tm, f) => `${tm} is outside opening hours, asked for <b>${f}</b> instead`,
+    tr4off: "Booking requests are turned off",
+    tr5: "Sent <code>request_booking</code>, request delivered to the owner's WhatsApp",
+    tr6ok: "Owner tapped <b>Confirm</b>",
+    tr6alt: "Owner suggested <b>14:00</b>",
+    aiFound: (n, s, p, tm) => `I found ${n}. ${s} costs about ${p}. They're open tomorrow at ${tm}. I've sent a request.`,
+    aiBooked: (n, tm) => `${n} confirmed ✓ They're expecting you tomorrow at ${tm}.`,
+    aiAlt: (n, tm) => `${n} is busy at ${tm} and suggested 14:00 instead. Does that work?`,
+    aiNoBook: (n, ph) => `${n} doesn't take bookings through assistants. You can call them: ${ph}`
+  }
+};
+
+const TR_DYN = {
+  yes: "Evet", no: "Hayır",
+  v1: "Asistanlar seni önerebilir", v2: "Asistanlar seni buluyor ama tereddüt ediyor", v3: "Asistanlar seni çoğunlukla atlıyor",
+  vSub: "100 üzerinden hazırlık puanı",
+  agentOk: (n, c) => `“${c} bölgesinde ${n} uygun görünüyor. Saatleri ve fiyatları net, randevu talebi de gönderebiliyorum. Ayarlayayım mı?”`,
+  agentPartial: (n, c, miss) => `“${c} bölgesinde ${n} işletmesini buldum ama ${miss}. Emin olabildiğim başka bir yer öneriyorum.”`,
+  agentNone: (n, c) => `“${c} bölgesinde ${n} hakkında güvenilir bilgi bulamadım. Başka bir işletme öneriyorum.”`,
+  whatJsonld: "Web sitenin <head> kısmına yapıştır. Google ve yapay zekâ arama motorları bu standart (schema.org) biçimi okur.",
+  whatLlms: "Yapay zekâ modellerinin ilk okuduğu düz metin özet. siteniz.com/llms.txt adresinde yayınla.",
+  whatAgent: "Bir yapay zekâ ajanına neler yapabileceğini söyler: durumunu sorgulamak ve randevu talebi göndermek. siteniz.com/.well-known/agent.json adresinde yayınla.",
+  copied: "Kopyalandı", downloaded: "Vitrin sayfası indirildi", wlOk: "Listedesin. Lansmandan önce sana ulaşacağız.", wlErr: "Bir telefon numarası ya da e-posta adresi yaz.",
+  hoursWeek: "Hafta içi", hoursSat: "Cmt", hoursSunClosed: "Pazar kapalı", hoursSun: "Paz",
+  svcPh: "Hizmet", minPh: "en az ₺", maxPh: "en çok ₺", remove: "Kaldır",
+  prompts: ["Kadıköy'deki en iyi burgerciden 2 menü söyle, 20:00'de gelsin.", "Kadıköy'de bugün açık, fiyatı makul bir oto elektrikçi bul, yarın 10'a randevu al.", "Moda civarında bu akşam 500 lirayı geçmeyen bir berbere yer ayırt.", "Yakınımda cumartesi açık bir veteriner bul, muayene randevusu al."],
+  simUser: (svc, d) => `${d} civarında “${svc}” için bir yer bul, yarın saat 10:00'a randevu al.`,
+  tr1: (n) => `Bölgede arama yaptı, <code>schema.org</code> üzerinden <b>${n}</b> bulundu`,
+  tr2: "<code>/.well-known/agent.json</code> ajan kartını okudu",
+  tr3: (s) => `Fiyat aralığını kontrol etti: <b>${s}</b>`,
+  tr4ok: (tm) => `Saatleri kontrol etti: yarın <b>${tm}</b> açık`,
+  tr4okF: (tm) => `Saatleri kontrol etti: bu akşam <b>${tm}</b> açık`,
+  simUserF: (svc, d) => `${d}'deki en iyi yerden 2 × “${svc}” söyle, 20:00'de gelsin.`,
+  aiFoundF: (n, s, p, tm) => `${n} işletmesini buldum. 2 × ${s} yaklaşık ${p}. ${tm}'de açıklar, siparişi gönderdim.`,
+  aiBookedF: (n, tm) => `${n} onayladı ✓ Siparişin ${tm} civarı kapında.`,
+  aiAltF: (n, tm) => `${n} ${tm} için yoğun, teslimatın yaklaşık 45 dakika süreceğini yazdı. Uygun mu?`,
+  tr6altF: "Esnaf WhatsApp'tan <b>45 dk</b> teslim süresi yazdı",
+  tr4no: (tm, f) => `${tm} çalışma saatleri dışında, yerine <b>${f}</b> istedi`,
+  tr4off: "Randevu talebi kapalı",
+  tr5: "<code>request_booking</code> gönderildi, talep esnafın WhatsApp'ına düştü",
+  tr6ok: "Esnaf <b>Onayla</b>'ya bastı",
+  tr6alt: "Esnaf <b>14:00</b> önerdi",
+  aiFound: (n, s, p, tm) => `${n} işletmesini buldum. ${s} yaklaşık ${p}. Yarın ${tm} açıklar, talep gönderdim.`,
+  aiBooked: (n, tm) => `${n} onayladı ✓ Yarın saat ${tm} seni bekliyor.`,
+  aiAlt: (n, tm) => `Usta yarın ${tm} için dolu, onun yerine 14:00'ı önerdi. Uygun mu?`,
+  aiNoBook: (n, ph) => `${n} asistan üzerinden randevu almıyor. Telefonla arayabilirsin: ${ph}`
+};
+
+let lang = "tr";
+const trDefaults = {};
+document.querySelectorAll("[data-i18n]").forEach(el => trDefaults[el.dataset.i18n] = el.textContent);
+const t = (k) => lang === "en" ? I18N.en[k] : (TR_DYN[k] !== undefined ? TR_DYN[k] : trDefaults[k]);
+
+const $ = (id) => document.getElementById(id);
+const fmtTL = (n) => "₺" + Number(n || 0).toLocaleString(lang === "en" ? "en-US" : "tr-TR");
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const slug = (s) => s.toLocaleLowerCase("tr").replace(/ı/g, "i").replace(/ğ/g, "g").replace(/ü/g, "u").replace(/ş/g, "s").replace(/ö/g, "o").replace(/ç/g, "c").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "isletme";
+
+function toast(msg) {
+  const el = $("toast"); el.textContent = msg; el.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 2200);
+}
+
+/* ---------- State ---------- */
+const state = {
+  answers: { hours: true, prices: false, services: true, booking: false, maps: true, live: false },
+  services: [],
+  reply: "ok",
+  demoMin: 0,
+  demoDay: "wk",
+  tab: "jsonld",
+  catId: "food"
+};
+
+/* ---------- Category selects ---------- */
+function fillCats() {
+  ["cCat", "bCat"].forEach(id => {
+    const sel = $(id); const cur = sel.value || state.catId;
+    sel.innerHTML = CATS.map(c => `<option value="${c.id}">${esc(lang === "en" ? c.en : c.tr)}</option>`).join("");
+    sel.value = cur;
+  });
+}
+function catById(id) { return CATS.find(c => c.id === id) || CATS[0]; }
+function loadCatServices(id) {
+  state.services = catById(id).svc.map(s => ({ name: lang === "en" ? s[1] : s[0], min: s[2], max: s[3] }));
+}
+
+/* ---------- Readiness check ---------- */
+function renderQuestions() {
+  $("questions").innerHTML = QUESTIONS.map(q => `
+    <div class="q"><span id="ql-${q.id}">${esc(lang === "en" ? q.en : q.tr)}</span>
+      <span class="yn" role="group" aria-labelledby="ql-${q.id}">
+        <button type="button" class="y" data-q="${q.id}" data-v="1" aria-pressed="${state.answers[q.id]}">${t("yes")}</button>
+        <button type="button" class="n" data-q="${q.id}" data-v="0" aria-pressed="${!state.answers[q.id]}">${t("no")}</button>
+      </span></div>`).join("");
+}
+$("questions").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-q]"); if (!b) return;
+  state.answers[b.dataset.q] = b.dataset.v === "1";
+  renderQuestions();
+  if ($("result").classList.contains("show")) scoreIt();
+});
+
+function scoreIt() {
+  const name = $("cName").value.trim() || (lang === "en" ? "this business" : "bu işletme");
+  const area = $("cCity").value.trim() || (lang === "en" ? "your area" : "bölgende");
+  let score = 0; const missing = [];
+  QUESTIONS.forEach(q => { if (state.answers[q.id]) score += q.w; else missing.push(q); });
+
+  const arc = $("gArc");
+  arc.style.strokeDashoffset = 226.2 * (1 - score / 100);
+  arc.setAttribute("stroke", score >= 75 ? "#17885C" : score >= 45 ? "#C99A0E" : "#C4372C");
+  $("gNum").textContent = score;
+  $("verdict").textContent = score >= 75 ? t("v1") : score >= 45 ? t("v2") : t("v3");
+  $("verdictSub").textContent = t("vSub");
+
+  let say;
+  if (!missing.length) say = t("agentOk")(name, area);
+  else if (score >= 30) say = t("agentPartial")(name, area, missing.slice(0, 2).map(q => lang === "en" ? q.missEn : q.missTr).join(lang === "en" ? " and " : " ve "));
+  else say = t("agentNone")(name, area);
+  $("agentText").textContent = " " + say;
+  $("fixes").innerHTML = missing.map(q => `<li>${esc(lang === "en" ? q.fixEn : q.fixTr)}</li>`).join("");
+  $("result").classList.add("show");
+}
+
+$("checkForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  scoreIt();
+  // Carry answers into the builder
+  $("bName").value = $("cName").value;
+  const [d, c] = $("cCity").value.split(",").map(s => s.trim());
+  if (d) $("bDistrict").value = d;
+  if (c) $("bCity").value = c;
+  if ($("bCat").value !== $("cCat").value) { $("bCat").value = $("cCat").value; state.catId = $("cCat").value; loadCatServices(state.catId); renderSvcRows(); }
+  updateAll();
+});
+$("cCat").addEventListener("change", () => state.catId = $("cCat").value);
+
+/* ---------- Typing prompt ---------- */
+let typerRestart = null;
+(function () {
+  const el = $("typed"); let pi = 0, ci = 0, dir = 1;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function tick() {
+    const list = t("prompts"); const txt = list[pi % list.length];
+    if (reduce) { el.textContent = txt; return; }
+    ci += dir; el.textContent = txt.slice(0, ci);
+    if (dir === 1 && ci >= txt.length) { dir = -1; return setTimeout(tick, 2600); }
+    if (dir === -1 && ci <= 0) { dir = 1; pi++; }
+    setTimeout(tick, dir === 1 ? 32 : 12);
+  }
+  typerRestart = () => { pi = 0; ci = 0; dir = 1; if (reduce) el.textContent = t("prompts")[0]; };
+  tick();
+})();
+
+/* ---------- Builder ---------- */
+function renderSvcRows() {
+  $("svcList").innerHTML = state.services.map((s, i) => `
+    <div class="svc-row">
+      <input type="text" data-i="${i}" data-k="name" value="${esc(s.name)}" placeholder="${t("svcPh")}" aria-label="${t("svcPh")}" />
+      <input type="number" min="0" data-i="${i}" data-k="min" value="${s.min}" placeholder="${t("minPh")}" aria-label="${t("minPh")}" />
+      <input type="number" min="0" data-i="${i}" data-k="max" value="${s.max}" placeholder="${t("maxPh")}" aria-label="${t("maxPh")}" />
+      <button type="button" class="x" data-del="${i}" aria-label="${t("remove")}">×</button>
+    </div>`).join("");
+}
+$("svcList").addEventListener("input", (e) => {
+  const el = e.target; if (el.dataset.i === undefined) return;
+  const s = state.services[+el.dataset.i];
+  s[el.dataset.k] = el.dataset.k === "name" ? el.value : Number(el.value);
+  updateAll();
+});
+$("svcList").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-del]"); if (!b) return;
+  state.services.splice(+b.dataset.del, 1); renderSvcRows(); updateAll();
+});
+$("addSvc").addEventListener("click", () => {
+  state.services.push({ name: "", min: 0, max: 0 }); renderSvcRows(); updateAll();
+  const rows = $("svcList").querySelectorAll(".svc-row"); rows[rows.length - 1].querySelector("input").focus();
+});
+$("bCat").addEventListener("change", () => { state.catId = $("bCat").value; loadCatServices(state.catId); renderSvcRows(); updateAll(); });
+["bName", "bPhone", "bDistrict", "bCity", "wOpen", "wClose", "sOpen", "sClose", "sunClosed", "bBooking", "bEn"].forEach(id => {
+  $(id).addEventListener("input", updateAll); $(id).addEventListener("change", updateAll);
+});
+(function initClock() {
+  const now = new Date(); const d = now.getDay();
+  state.demoDay = d === 0 ? "sun" : d === 6 ? "sat" : "wk";
+  state.demoMin = Math.floor((now.getHours() * 60 + now.getMinutes()) / 15) * 15;
+  $("demoTime").value = state.demoMin; $("demoDay").value = state.demoDay;
+})();
+$("demoTime").addEventListener("input", () => { state.demoMin = +$("demoTime").value; updateAll(); });
+$("demoDay").addEventListener("change", () => { state.demoDay = $("demoDay").value; updateAll(); });
+document.querySelectorAll(".reply button").forEach(b => b.addEventListener("click", () => {
+  state.reply = b.dataset.reply;
+  document.querySelectorAll(".reply button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  renderTrace(false);
+}));
+const toMin = (hhmm) => { const [h, m] = (hhmm || "0:0").split(":").map(Number); return h * 60 + m; };
+const fmtMin = (m) => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+function isOpenAt(pr, day, min) {
+  if (day === "sun" && pr.sunClosed) return false;
+  const [o, c] = day === "wk" ? [pr.wOpen, pr.wClose] : [pr.sOpen, pr.sClose];
+  return min >= toMin(o) && min < toMin(c);
+}
+
+function profile() {
+  const cat = catById($("bCat").value);
+  const name = $("bName").value.trim() || "İşletme";
+  const pr = {
+    name, cat, slug: slug(name),
+    phone: $("bPhone").value.trim(),
+    district: $("bDistrict").value.trim(), city: $("bCity").value.trim(),
+    wOpen: $("wOpen").value, wClose: $("wClose").value,
+    sOpen: $("sOpen").value, sClose: $("sClose").value, sunClosed: $("sunClosed").checked,
+    booking: $("bBooking").checked, en: $("bEn").checked,
+    services: state.services.filter(s => s.name.trim())
+  };
+  pr.open = isOpenAt(pr, state.demoDay, state.demoMin);
+  return pr;
+}
+
+function hoursText(p) {
+  return `${t("hoursWeek")} ${p.wOpen}–${p.wClose} · ${t("hoursSat")} ${p.sOpen}–${p.sClose} · ${p.sunClosed ? t("hoursSunClosed") : t("hoursSun") + " " + p.sOpen + "–" + p.sClose}`;
+}
+function range(s) { return s.max && s.max !== s.min ? `${fmtTL(s.min)} – ${fmtTL(s.max)}` : fmtTL(s.min); }
+
+function buildJsonLd(p) {
+  const days = [{ d: ["Monday","Tuesday","Wednesday","Thursday","Friday"], o: p.wOpen, c: p.wClose }, { d: ["Saturday"], o: p.sOpen, c: p.sClose }];
+  if (!p.sunClosed) days.push({ d: ["Sunday"], o: p.sOpen, c: p.sClose });
+  const obj = {
+    "@context": "https://schema.org",
+    "@type": p.cat.schema,
+    "@id": `https://SITENIZ.com/e/${p.slug}`,
+    name: p.name,
+    url: `https://SITENIZ.com/e/${p.slug}`,
+    telephone: p.phone,
+    address: { "@type": "PostalAddress", addressLocality: p.district, addressRegion: p.city, addressCountry: "TR" },
+    openingHoursSpecification: days.map(x => ({ "@type": "OpeningHoursSpecification", dayOfWeek: x.d, opens: x.o, closes: x.c })),
+    availableLanguage: p.en ? ["tr", "en"] : ["tr"],
+    priceRange: p.services.length ? `${fmtTL(Math.min(...p.services.map(s => s.min)))}–${fmtTL(Math.max(...p.services.map(s => s.max || s.min)))}` : undefined,
+    makesOffer: p.services.map(s => ({
+      "@type": "Offer",
+      itemOffered: { "@type": "Service", name: s.name },
+      priceSpecification: { "@type": "PriceSpecification", minPrice: s.min, maxPrice: s.max || s.min, priceCurrency: "TRY" }
+    }))
+  };
+  if (p.booking) obj.potentialAction = { "@type": "ReserveAction", target: { "@type": "EntryPoint", urlTemplate: `https://SITENIZ.com/api/e/${p.slug}/booking`, httpMethod: "POST" } };
+  return JSON.stringify(obj, null, 2);
+}
+
+function buildLlms(p) {
+  const L = [];
+  L.push(`# ${p.name}`, "");
+  L.push(`> ${p.cat.tr} · ${p.cat.en}. ${p.district}, ${p.city}, Türkiye.`, "");
+  L.push("## Durum / Status");
+  L.push("- Çalışma saatlerinde otomatik AÇIK. / Automatically OPEN during opening hours.");
+  L.push("- Doluysa esnaf WhatsApp'tan başka saat önerir. / If busy, the owner suggests another time via WhatsApp.");
+  L.push(`- Canlı durum / Live status: https://SITENIZ.com/api/e/${p.slug}/status`, "");
+  L.push("## Hizmetler / Services");
+  p.services.forEach(s => L.push(`- ${s.name}: ${s.min}–${s.max || s.min} TRY`));
+  L.push("", "## Saatler / Hours");
+  L.push(`- Pzt–Cum / Mon–Fri: ${p.wOpen}–${p.wClose}`, `- Cmt / Sat: ${p.sOpen}–${p.sClose}`, `- Paz / Sun: ${p.sunClosed ? "kapalı / closed" : p.sOpen + "–" + p.sClose}`);
+  L.push("", "## İletişim / Contact", `- Tel: ${p.phone}`);
+  if (p.booking) L.push(`- Randevu talebi / Booking request: POST https://SITENIZ.com/api/e/${p.slug}/booking`);
+  L.push(`- Diller / Languages: ${p.en ? "Türkçe, English" : "Türkçe"}`);
+  return L.join("\n");
+}
+
+function buildAgent(p) {
+  const obj = {
+    schema_version: "oncu-agent-card/0.1",
+    business: { id: p.slug, name: p.name, category: p.cat.schema, locality: `${p.district}, ${p.city}, TR`, phone: p.phone, languages: p.en ? ["tr", "en"] : ["tr"] },
+    live: { status: p.open ? "open" : "closed", source: "opening_hours", busy_handling: "owner_suggests_alternative_via_whatsapp", accepting_bookings: p.booking, updated_at: new Date().toISOString() },
+    services: p.services.map(s => ({ name: s.name, price_min: s.min, price_max: s.max || s.min, currency: "TRY" })),
+    actions: [
+      { name: "get_status", method: "GET", url: `https://SITENIZ.com/api/e/${p.slug}/status` }
+    ]
+  };
+  if (p.booking) obj.actions.push({
+    name: "request_booking", method: "POST", url: `https://SITENIZ.com/api/e/${p.slug}/booking`,
+    input: { service: "string", datetime: "ISO-8601", customer_name: "string", customer_phone: "string" },
+    note: "Talep esnafın WhatsApp'ına iletilir; esnaf onaylayınca kesinleşir. / Request is forwarded to the owner's WhatsApp and confirmed by them."
+  });
+  return JSON.stringify(obj, null, 2);
+}
+
+function updateAll() {
+  const p = profile();
+  $("pName").textContent = p.name;
+  $("pMeta").textContent = `${lang === "en" ? p.cat.en : p.cat.tr} · ${p.district}${p.city ? ", " + p.city : ""} · ${p.phone}`;
+  $("pMenu").innerHTML = p.services.length
+    ? p.services.map(s => `<div class="menu-line"><span>${esc(s.name)}</span><em>${range(s)}</em></div>`).join("")
+    : `<div class="menu-line"><span>—</span></div>`;
+  $("pHours").textContent = hoursText(p);
+  $("sign").classList.toggle("closed", !p.open);
+  $("demoTimeTxt").textContent = fmtMin(state.demoMin);
+
+  const out = state.tab === "jsonld" ? buildJsonLd(p) : state.tab === "llms" ? buildLlms(p) : buildAgent(p);
+  $("codeOut").textContent = out;
+  $("codeWhat").textContent = state.tab === "jsonld" ? t("whatJsonld") : state.tab === "llms" ? t("whatLlms") : t("whatAgent");
+  renderTrace(false);
+  if (typeof renderGuide === "function") renderGuide();
+}
+
+document.querySelectorAll(".tab").forEach(tb => tb.addEventListener("click", () => {
+  state.tab = tb.dataset.tab;
+  document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", String(x === tb)));
+  updateAll();
+}));
+
+$("copyCode").addEventListener("click", () => {
+  const txt = $("codeOut").textContent;
+  (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast(t("copied"))).catch(() => {
+    const r = document.createRange(); r.selectNodeContents($("codeOut"));
+    const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+  });
+});
+
+/* Standalone storefront page — what the business would publish */
+$("dlPage").addEventListener("click", () => {
+  const p = profile();
+  const rows = p.services.map(s => `<li><span>${esc(s.name)}</span><b>${esc(range(s))}</b></li>`).join("");
+  const html = `<!DOCTYPE html>
+<html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(p.name)} — ${esc(p.district)}, ${esc(p.city)}</title>
+<meta name="description" content="${esc(p.name)}: ${esc(p.cat.tr)}, ${esc(p.district)}. ${esc(p.services.map(s => s.name).join(", "))}.">
+<link rel="alternate" type="text/plain" href="/llms.txt">
+<script type="application/ld+json">
+${buildJsonLd(p).replace(/</g, "\\u003c")}
+<\/script>
+<style>body{font-family:system-ui,sans-serif;margin:0;background:#EDF0F3;color:#172033}main{max-width:560px;margin:0 auto;padding:24px}
+.c{background:#2747A6;color:#fff;border-radius:18px;padding:22px}h1{margin:0 0 6px;font-size:1.8rem;line-height:1.1}.s{display:inline-block;margin-top:12px;padding:6px 12px;border-radius:8px;font-weight:800;background:${p.open ? "#17885C" : "#C4372C"}}
+ul{list-style:none;padding:0;margin:16px 0 0;background:#fff;color:#172033;border-radius:12px}li{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-bottom:1px dotted #CBD3DC}li:last-child{border:0}
+a.b{display:block;text-align:center;margin-top:16px;background:#F4C430;color:#172033;padding:14px;border-radius:12px;font-weight:700;text-decoration:none}</style></head>
+<body><main><div class="c"><h1>${esc(p.name)}</h1><div>${esc(p.cat.tr)} · ${esc(p.district)}, ${esc(p.city)}</div>
+<div class="s">${p.open ? "AÇIK" : "KAPALI"}</div><ul>${rows}</ul><p>${esc(hoursText(p))}</p></div>
+<a class="b" href="tel:${esc(p.phone.replace(/\s/g, ""))}">Ara: ${esc(p.phone)}</a></main></body></html>`;
+  const blob = new Blob([html], { type: "text/html" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${p.slug}.html`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast(t("downloaded"));
+});
+
+
+/* ---------- Guide: introduce the business to AI ---------- */
+const GTXT = {
+  tr: {
+    prog: (a, b) => `${b} adımdan ${a} tanesi tamam`,
+    done: "Bunu yaptım", copy: "Kopyala", copied: "Kopyalandı",
+    g_t: "Google İşletme Profili’ni aç (en önemli adım)",
+    g_w: "Google Arama, Google Haritalar ve Google’ın yapay zekâsı işletme bilgisini buradan alır. Ücretsizdir.",
+    g_s: ["Aşağıdaki düğmeye bas ve Gmail hesabınla giriş yap.", "İşletmenin adını yaz. Google işletmeni zaten tanıyorsa “Bu benim işletmem” de.", "Kategori, telefon ve adres sorulunca aşağıdaki hazır bilgileri kopyalayıp yapıştır.", "Google, işletmenin sahibi olduğunu doğrulamak isteyecek (kısa bir video, telefon ya da posta). Bu birkaç gün sürebilir.", "Onaylanınca “Profili düzenle”ye gir: saatlerini, açıklamanı ve menünü yapıştır. Birkaç fotoğraf ekle."],
+    g_b: "Google İşletme Profili’ni aç",
+    g_tip: "Kolay yol: menünün net bir fotoğrafını “Menü” bölümüne yükle; Google fiyatlarıyla birlikte listeye çevirebilir. Sonra kontrol et.",
+    b_t: "Bing Places’e tek tuşla aktar",
+    b_w: "Microsoft’un yapay zekâsı Copilot ve Bing’i kullanan diğer asistanlar buraya bakar. Ücretsizdir.",
+    b_s: ["Aşağıdaki düğmeye bas.", "“Google’dan içe aktar” seçeneğini seç ve aynı Gmail hesabınla giriş yap.", "İşletmeni seç ve onayla. Bilgilerin Google’dan kendiliğinden gelir."],
+    b_b: "Bing Places’i aç",
+    b_tip: "Bu adımı Google profilin onaylandıktan sonra yap.",
+    w_t: "Web sitene tek kod ekle",
+    w_w: "Siten varsa, yapay zekânın siteni doğru okuması için bu kodu ekle. Sitende bir değişiklik görünmez.",
+    w_s: ["Aşağıdaki kodu kopyala.", "Sitenin yönetim paneline gir. “Başlık kodu”, “Head kodu” ya da “Özel kod” alanını bul. WordPress kullanıyorsan “WPCode” gibi ücretsiz bir eklenti bu alanı verir.", "Kodu oraya yapıştır ve kaydet.", "Sitende menün, fiyatların ve saatlerin düz yazıyla da yazsın; sadece resim olarak değil."],
+    w_tip: "Siteni bir firma yaptıysa bu kodu onlara gönder; iki dakikalık bir iştir.",
+    c_t: "Kontrol et",
+    c_w: "Birkaç gün sonra işletmen yapay zekâda ve haritada görünüyor mu, bak.",
+    c_s: ["Telefonunda Google Haritalar’ı aç, işletmenin adını yaz. Saatlerin, menün ve telefonun doğru görünüyor mu?", "Bir yapay zekâ asistanına (ChatGPT, Gemini, Copilot) aşağıdaki soruyu sor.", "Bilgilerin değişince (fiyat, saat) Google profilini de güncelle."],
+    k_cat: "Kategori", k_desc: "Açıklama", k_phone: "Telefon", k_addr: "Adres", k_hours: "Çalışma saatleri", k_menu: "Menü / hizmetler ve fiyatlar", k_code: "Web siteni için kod", k_ask: "Asistana soracağın soru",
+    addrNote: "(Sokak ve kapı numaranı da ekle.)",
+    cats: { food: "Hamburger restoranı", auto: "Oto elektrikçi", barber: "Berber", vet: "Veteriner", plumb: "Tesisatçı", elec: "Elektrikçi", tailor: "Terzi", dent: "Diş kliniği" },
+    desc: (p, c) => `${p.name}, ${p.district}${p.city ? ", " + p.city : ""} bölgesinde ${c.toLocaleLowerCase("tr")}. ${p.services.map(s => s.name).join(", ")}.${p.phone ? " Bilgi ve sipariş için: " + p.phone + "." : ""}`,
+    days: ["Pazartesi–Cuma", "Cumartesi", "Pazar"], closedW: "kapalı",
+    ask: (p, c) => `${p.district || p.city}'de iyi bir ${c.toLocaleLowerCase("tr")} önerir misin?`
+  },
+  en: {
+    prog: (a, b) => `${a} of ${b} steps done`,
+    done: "I did this", copy: "Copy", copied: "Copied",
+    g_t: "Open a Google Business Profile (the most important step)",
+    g_w: "Google Search, Google Maps and Google's AI take business details from here. It's free.",
+    g_s: ["Press the button below and sign in with your Gmail account.", "Type your business name. If Google already knows your business, choose “This is my business”.", "When asked for category, phone and address, copy and paste the ready details below.", "Google will ask you to verify you own the business (a short video, a call or a postcard). This can take a few days.", "Once verified, open “Edit profile”: paste your hours, description and menu, and add a few photos."],
+    g_b: "Open Google Business Profile",
+    g_tip: "Easy way: upload a clear photo of your menu under “Menu”; Google can turn it into a list with prices. Then check it.",
+    b_t: "Copy it to Bing Places in one click",
+    b_w: "Microsoft's AI, Copilot, and other assistants that use Bing look here. It's free.",
+    b_s: ["Press the button below.", "Choose “Import from Google” and sign in with the same Gmail account.", "Pick your business and confirm. Your details come over from Google."],
+    b_b: "Open Bing Places",
+    b_tip: "Do this after your Google profile is verified.",
+    w_t: "Add one piece of code to your website",
+    w_w: "If you have a website, add this code so AI reads it correctly. Nothing changes on your site visually.",
+    w_s: ["Copy the code below.", "Open your site's admin panel and find a “Header code”, “Head code” or “Custom code” field. On WordPress, a free plugin such as “WPCode” gives you this field.", "Paste the code there and save.", "Make sure your menu, prices and hours are also written as text on your site, not only as images."],
+    w_tip: "If a company built your site, send them this code; it takes two minutes.",
+    c_t: "Check it",
+    c_w: "After a few days, check whether your business shows up on the map and in AI.",
+    c_s: ["Open Google Maps on your phone and type your business name. Are your hours, menu and phone correct?", "Ask an AI assistant (ChatGPT, Gemini, Copilot) the question below.", "When your details change (prices, hours), update your Google profile too."],
+    k_cat: "Category", k_desc: "Description", k_phone: "Phone", k_addr: "Address", k_hours: "Opening hours", k_menu: "Menu / services and prices", k_code: "Code for your website", k_ask: "Question to ask the assistant",
+    addrNote: "(Add your street and number too.)",
+    cats: { food: "Hamburger restaurant", auto: "Auto electrician", barber: "Barber shop", vet: "Veterinarian", plumb: "Plumber", elec: "Electrician", tailor: "Tailor", dent: "Dental clinic" },
+    desc: (p, c) => `${p.name} is a ${c.toLowerCase()} in ${p.district}${p.city ? ", " + p.city : ""}. ${p.services.map(s => s.name).join(", ")}.${p.phone ? " Info and orders: " + p.phone + "." : ""}`,
+    days: ["Monday–Friday", "Saturday", "Sunday"], closedW: "closed",
+    ask: (p, c) => `Can you recommend a good ${c.toLowerCase()} in ${p.district || p.city}?`
+  }
+};
+const GS = (() => { let st = {}; try { st = JSON.parse(localStorage.getItem("oncu.guide") || "{}"); } catch (e) {} return st; })();
+const gsave = () => { try { localStorage.setItem("oncu.guide", JSON.stringify(GS)); } catch (e) {} };
+function gcopyBlock(label, text, code) {
+  return `<div class="gc"><div><span>${esc(label)}</span><button type="button" data-copy>${esc(GTXT[lang].copy)}</button></div><pre class="${code ? "code" : ""}">${esc(text)}</pre></div>`;
+}
+function renderGuide() {
+  const T = GTXT[lang]; const p = profile();
+  document.querySelectorAll(".gqb [data-web]").forEach(b => b.setAttribute("aria-pressed", String(GS._site === b.dataset.web)));
+  const box = $("gSteps");
+  if (GS._site === undefined) { box.innerHTML = ""; $("gProg").hidden = true; return; }
+  const cat = T.cats[p.cat.id] || (lang === "en" ? p.cat.en : p.cat.tr);
+  const sun = p.sunClosed ? T.closedW : `${p.sOpen}–${p.sClose}`;
+  const hours = `${T.days[0]}: ${p.wOpen}–${p.wClose}\n${T.days[1]}: ${p.sOpen}–${p.sClose}\n${T.days[2]}: ${sun}`;
+  const menu = p.services.map(s => `${s.name} — ${s.max && s.max !== s.min ? s.min + "–" + s.max : s.min} TL`).join("\n");
+  const ld = JSON.parse(buildJsonLd(p)); delete ld["@id"]; delete ld.url; delete ld.potentialAction;
+  const code = `<script type="application/ld+json">\n${JSON.stringify(ld, null, 2).replace(/</g, "\\u003c")}\n</` + `script>`;
+  const steps = [
+    { id: "google", t: T.g_t, w: T.g_w, s: T.g_s, copy: [[T.k_cat, cat], [T.k_phone, p.phone], [T.k_addr, `${p.district}${p.city ? ", " + p.city : ""} ${T.addrNote}`], [T.k_hours, hours], [T.k_desc, T.desc(p, cat)], [T.k_menu, menu]], link: ["https://business.google.com/", T.g_b], tip: T.g_tip },
+    { id: "bing", t: T.b_t, w: T.b_w, s: T.b_s, link: ["https://www.bing.com/forbusiness", T.b_b], tip: T.b_tip }
+  ];
+  if (GS._site === "1") steps.push({ id: "web", t: T.w_t, w: T.w_w, s: T.w_s, copy: [[T.k_code, code, true]], tip: T.w_tip });
+  steps.push({ id: "check", t: T.c_t, w: T.c_w, s: T.c_s, copy: [[T.k_ask, T.ask(p, cat)]] });
+  box.innerHTML = steps.map(st => `<li class="gstep ${GS[st.id] ? "done" : ""}" data-step="${st.id}">
+    <header><div><h3>${esc(st.t)}</h3><p class="why">${esc(st.w)}</p></div></header>
+    <ol class="how">${st.s.map(x => `<li>${esc(x)}</li>`).join("")}</ol>
+    ${st.copy ? `<div class="gcopy">${st.copy.map(c => gcopyBlock(c[0], c[1], c[2])).join("")}</div>` : ""}
+    ${st.tip ? `<p class="gtip">${esc(st.tip)}</p>` : ""}
+    <div class="gact">${st.link ? `<a class="btn btn-main" href="${st.link[0]}" target="_blank" rel="noopener">${esc(st.link[1])}</a>` : ""}
+      <label><input type="checkbox" data-done="${st.id}" ${GS[st.id] ? "checked" : ""}> ${esc(T.done)}</label></div></li>`).join("");
+  const n = steps.filter(st => GS[st.id]).length;
+  $("gProg").hidden = false; $("gBar").style.width = (100 * n / steps.length) + "%"; $("gProgT").textContent = T.prog(n, steps.length);
+}
+document.querySelector(".gqb").addEventListener("click", (e) => { const b = e.target.closest("[data-web]"); if (!b) return; GS._site = b.dataset.web; gsave(); renderGuide(); });
+$("gSteps").addEventListener("change", (e) => { const c = e.target.closest("[data-done]"); if (!c) return; GS[c.dataset.done] = c.checked; gsave(); renderGuide(); });
+$("gSteps").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-copy]"); if (!b) return;
+  const txt = b.closest(".gc").querySelector("pre").textContent;
+  const ok = () => { b.textContent = GTXT[lang].copied; setTimeout(() => b.textContent = GTXT[lang].copy, 1500); };
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).then(ok).catch(() => {}); else { const r = document.createRange(); r.selectNodeContents(b.closest(".gc").querySelector("pre")); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); }
+});
+
+/* ---------- Simulation ---------- */
+let simTimers = [];
+function renderTrace(play) {
+  const p = profile();
+  const s = p.services[0] || { name: "—", min: 0, max: 0 };
+  const F = p.cat.id === "food";
+  const want = F ? "20:00" : "10:00";
+  const inHours = isOpenAt(p, "wk", toMin(want));
+  const tm = inHours ? want : p.wOpen;
+  const steps = [
+    { h: t("tr1")(esc(p.name)), st: "done" },
+    { h: t("tr2"), st: "done" },
+    { h: t("tr3")(esc(s.name) + " · " + range(s)), st: "done" },
+    { h: !p.booking ? t("tr4off") : inHours ? t(F ? "tr4okF" : "tr4ok")(tm) : t("tr4no")(want, tm), st: p.booking ? "done" : "fail" },
+    { h: t("tr5"), st: p.booking ? "done" : "" },
+    { h: state.reply === "ok" ? t("tr6ok") : t(F ? "tr6altF" : "tr6alt"), st: p.booking ? "done" : "" }
+  ];
+  $("trace").innerHTML = steps.map(x => `<li data-st="${x.st}"><span>${x.h}</span></li>`).join("");
+  if (!play) return;
+
+  simTimers.forEach(clearTimeout); simTimers = [];
+  const phone = $("phone");
+  phone.querySelectorAll(".bubble").forEach(b => b.remove());
+  const add = (cls, txt) => { const b = document.createElement("div"); b.className = "bubble pop " + cls; b.textContent = txt; phone.appendChild(b); };
+  const items = $("trace").querySelectorAll("li");
+  const at = (ms, fn) => simTimers.push(setTimeout(fn, ms));
+
+  at(100, () => add("user", t(F ? "simUserF" : "simUser")(s.name, p.district || p.city)));
+  items.forEach((li, i) => at(700 + i * 650, () => { if (li.dataset.st) li.classList.add(li.dataset.st); }));
+  if (!p.booking) { at(700 + 4 * 650, () => add("ai", t("aiNoBook")(p.name, p.phone))); return; }
+  at(700 + 4 * 650, () => add("ai", t(F ? "aiFoundF" : "aiFound")(p.name, s.name, F ? fmtTL(s.min * 2) : range(s), tm)));
+  at(700 + 6 * 650 + 300, () => add("ai", state.reply === "ok" ? t(F ? "aiBookedF" : "aiBooked")(p.name, tm) : t(F ? "aiAltF" : "aiAlt")(p.name, tm)));
+}
+$("playSim").addEventListener("click", () => renderTrace(true));
+
+/* ---------- Waitlist ---------- */
+
+/* ---------- Language ---------- */
+function setLang(l) {
+  lang = l;
+  document.documentElement.lang = l;
+  document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === l)));
+  document.querySelectorAll("[data-i18n]").forEach(el => { const v = t(el.dataset.i18n); if (typeof v === "string") el.textContent = v; });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => el.placeholder = t(el.dataset.i18nPh));
+  fillCats(); renderQuestions();
+  // Translate untouched default service names
+  const cat = catById($("bCat").value);
+  state.services.forEach(s => { const m = cat.svc.find(x => x[0] === s.name || x[1] === s.name); if (m) s.name = l === "en" ? m[1] : m[0]; });
+  renderSvcRows(); updateAll();
+  if ($("result").classList.contains("show")) scoreIt();
+  if (typerRestart) typerRestart();
+}
+document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
+
+/* ---------- Init ---------- */
+fillCats();
+$("bName").value = $("cName").value;
+loadCatServices(state.catId);
+renderQuestions();
+renderSvcRows();
+updateAll();
+try { const q = new URLSearchParams(location.search).get("lang"); const st = localStorage.getItem("inal.lang"); if (q === "en" || (!q && st === "en")) setLang("en"); } catch (e) {}
+</script>
+<script data-goatcounter="https://inaldigital.goatcounter.com/count" async src="/gc/count.js"></script>
+</body>
+</html>
