@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mihenk · İlan iddialarını gerçek veriyle test et | İNAL Digital</title>
+<meta name="description" content="Mihenk, emlak ilanındaki güneş, metro, deniz manzarası, sessizlik ve fiyat iddialarını OpenStreetMap ve açık verilerle test eder. Ücretsiz, üyeliksiz, veri saklamaz.">
+<link rel="canonical" href="https://inaldigital.com/mihenk/">
+<meta name="theme-color" content="#07111d">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<style>
+:root{color-scheme:dark;--bg:#07111d;--bg2:#0d1b2e;--bg3:#132842;--ln:rgba(159,182,200,.18);--ink:#eef3f8;--mut:#9fb6c8;--acc:#ff5a3c;--gold:#f2b134;--ok:#34d399;--warn:#f5a524;--bad:#ff6a55;--ask:#8fb0ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+.top{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 22px "Barlow Condensed"}
+.hero{padding:10px 0 26px}
+.hero h1{font-size:clamp(34px,5vw,54px);max-width:18ch;margin:10px 0}
+.hero p{color:var(--mut);max-width:64ch;margin:0}
+.chip{display:inline-block;font:700 14px "Barlow Condensed";letter-spacing:.5px;padding:4px 12px;border-radius:20px;background:rgba(255,90,60,.14);color:var(--acc)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px;align-items:start}
+@media(max-width:960px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--bg2);border:1px solid var(--ln);border-radius:16px;padding:20px;margin-bottom:20px}
+.card h2{font-size:26px;margin-bottom:10px}
+.n{display:inline-flex;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#1d0702;align-items:center;justify-content:center;font-size:18px;margin-right:8px;vertical-align:2px}
+textarea,input,select{font:16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-radius:10px;width:100%}
+textarea{min-height:150px;padding:12px;resize:vertical;line-height:1.5}
+input,select{min-height:46px;padding:0 12px}
+label{display:flex;flex-direction:column;gap:5px;font-size:14px;color:var(--mut)}
+.f3{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:12px;font:700 19px "Barlow Condensed";letter-spacing:.3px;border:1px solid var(--ln);background:rgba(255,255,255,.05);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#1d0702}
+.btn:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.note{font-size:14px;color:var(--mut)}
+.srch{display:flex;gap:8px}.srch input{flex:1}
+#hits{list-style:none;margin:8px 0 0;padding:0}
+#hits button{width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--ln);color:var(--ink);font:15px Barlow;padding:10px 4px;cursor:pointer}
+#map{height:clamp(320px,48vw,460px);border-radius:12px;margin-top:12px;background:#0b1626}
+.leaflet-container{font:13px Barlow,sans-serif}
+.claims{list-style:none;margin:0;padding:0}
+.claims li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:14px 0;border-top:1px solid var(--ln)}
+.q{font:700 21px "Barlow Condensed"}.m{grid-column:1/-1;color:var(--mut);font-size:15px}
+.stamp{font:700 15px "Barlow Condensed";letter-spacing:1px;border:2px solid currentColor;border-radius:6px;padding:1px 9px;transform:rotate(-4deg);white-space:nowrap;align-self:start}
+.s-ok{color:var(--ok)}.s-warn{color:var(--warn)}.s-bad{color:var(--bad)}.s-ask{color:var(--ask)}
+.score{display:flex;align-items:baseline;gap:12px}.score b{font:700 60px/1 "Barlow Condensed"}
+.meas{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:6px}
+.meas div{background:var(--bg3);border-radius:12px;padding:10px 12px}.meas b{display:block;font:700 26px/1.1 "Barlow Condensed";white-space:nowrap}.meas span{font-size:13px;color:var(--mut)}
+.fig{position:relative;height:clamp(260px,36vw,340px);background:var(--bg);border-radius:12px;border:1px solid var(--ln);margin-top:12px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+#log{list-style:none;padding:0;margin:12px 0 0;font-size:15px;color:var(--mut)}
+#log li::before{content:"• ";color:var(--acc)}
+#log li.ok::before{content:"✓ ";color:var(--ok)}#log li.err::before{content:"! ";color:var(--bad)}
+ol.ask{padding-left:22px;margin:6px 0}
+.src{font-size:13px;color:var(--mut);margin-top:14px;border-top:1px dashed var(--ln);padding-top:10px}
+footer{padding:10px 0 40px;font-size:13px;color:var(--mut)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top"><a class="brand" href="../"><svg width="30" height="30" viewBox="0 0 34 34" aria-hidden="true"><rect x="2" y="6" width="30" height="22" rx="6" fill="#132842" stroke="#2b4d78"/><path d="M8 20 L26 13" stroke="#f2b134" stroke-width="3.2" stroke-linecap="round"/></svg>Mihenk <span class="note" style="font:500 14px Barlow">· İNAL Digital</span></a><span class="chip">Beta</span></div>
+ <section class="hero">
+  <h1>İlandaki iddiaları gerçek veriyle test et.</h1>
+  <p>İlan metnini yapıştır, binanın yerini haritada işaretle. Mihenk metroyu, yolları, çevredeki binaları, denizi ve arazi yüksekliğini açık verilerden çekip her iddiayı ölçer. Üyelik yok, hiçbir şey saklanmaz.</p>
+ </section>
+ <div class="grid2">
+  <div>
+   <section class="card">
+    <h2><span class="n">1</span>İlan metni</h2>
+    <textarea id="ad" placeholder="İlanın açıklamasını buraya yapıştır. Fiyat, m² ve katı da ekle."></textarea>
+    <p class="note">İlan sitelerinin sayfaları güvenlik ve kullanım şartları gereği otomatik okunamaz; metni kopyala-yapıştır yeterli.</p>
+    <div id="found" class="note"></div>
+   </section>
+   <section class="card">
+    <h2><span class="n">2</span>Binanın yeri</h2>
+    <form class="srch" id="sf"><input id="sq" placeholder="Mahalle, sokak veya adres" aria-label="Adres ara"><button class="btn" type="submit">Ara</button></form>
+    <ul id="hits"></ul>
+    <div id="map" role="application" aria-label="Harita: binanın üstüne dokun"></div>
+    <p class="note" id="pinTxt">Haritada binanın tam üstüne dokun ya da iğneyi sürükle.</p>
+    <div class="f3">
+     <label>Pencere / salon cephesi<select id="fac"><option value="0">Kuzey</option><option value="45">Kuzeydoğu</option><option value="90">Doğu</option><option value="135">Güneydoğu</option><option value="180" selected>Güney</option><option value="225">Güneybatı</option><option value="270">Batı</option><option value="315">Kuzeybatı</option></select></label>
+     <label>Dairenin katı<input id="fl" type="number" min="0" max="80" value="2"></label>
+     <label>Bölge ort. m² fiyatı (TL)<input id="pm" type="number" min="0" placeholder="isteğe bağlı"></label>
+    </div>
+    <p class="note">m² ortalaması için aynı mahalledeki benzer 4–5 ilanın fiyatını metrekareye bölüp ortalamasını yaz.</p>
+    <div class="row"><button class="btn pri" id="go" disabled>Analiz et</button><span class="note" id="goTxt">Önce haritada yer seç.</span></div>
+    <ul id="log"></ul>
+   </section>
+  </div>
+  <div>
+   <section class="card" id="rep" hidden>
+    <h2><span class="n">3</span>Karne</h2>
+    <div class="score"><b id="sc">–</b><span class="note" id="scl"></span></div>
+    <ul class="claims" id="claims"></ul>
+    <h3 style="font-size:22px;margin-top:18px">Ölçümler</h3>
+    <div class="meas" id="meas"></div>
+    <h3 style="font-size:22px;margin-top:18px">Güneş · <span id="sunT"></span></h3>
+    <div class="fig" id="fig"><svg id="sun" role="img" aria-label="Güneş yolu ve çevre binaların silueti"></svg></div>
+    <p class="note" style="margin-top:6px">Altın çizgi: pencereye güneş vuruyor. Gri alan: çevre binaların gökyüzündeki silueti.</p>
+    <div id="askbox" hidden><h3 style="font-size:22px;margin-top:18px">Satıcıya sorulacaklar</h3><ol class="ask" id="asks"></ol>
+     <div class="row"><button class="btn" id="copy">Listeyi kopyala</button><span class="note" id="copied"></span></div></div>
+    <p class="src" id="srcs"></p>
+   </section>
+   <section class="card" id="intro">
+    <h2>Neyi, nasıl ölçer?</h2>
+    <ul class="note" style="padding-left:18px;margin:0;line-height:1.7">
+     <li><b>Güneş:</b> Çevredeki gerçek binaların yükseklikleriyle gökyüzü silueti çıkarılır; 21 Aralık, Mart ve Haziran'da pencereye kaç saat güneş vurduğu hesaplanır.</li>
+     <li><b>Metro:</b> En yakın raylı istasyona gerçek yürüme rotası.</li>
+     <li><b>Deniz manzarası:</b> En yakın kıyıya arazi yükseklik profili ve aradaki binalarla görüş hattı.</li>
+     <li><b>Sessizlik:</b> En yakın ana yol ve türüne göre tahmini trafik gürültüsü.</li>
+     <li><b>Fiyat:</b> m² fiyatı bölge ortalamasıyla karşılaştırılır.</li>
+     <li><b>Deprem:</b> Yapım yılına göre yönetmelik notu ve istenecek belgeler.</li>
+    </ul>
+   </section>
+  </div>
+ </div>
+ <footer>Veri: © OpenStreetMap katkıcıları (ODbL), Open-Meteo / Copernicus DEM yükseklik verisi, FOSSGIS yaya rotası. Seçtiğin konum yalnızca bu servislere ölçüm için gönderilir; Mihenk hiçbir veriyi saklamaz. Sonuçlar yaklaşık hesaplardır, ekspertiz veya hukuki görüş yerine geçmez. Gürültü eşiği: WHO karayolu trafiği önerisi 53 dB Lden.</footer>
+</div>
+<script src="vendor/leaflet.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R=Math.PI/180, nf=(x,d=0)=>Number(x).toLocaleString('tr-TR',{maximumFractionDigits:d});
+const FAC={0:"kuzey",45:"kuzeydoğu",90:"doğu",135:"güneydoğu",180:"güney",225:"güneybatı",270:"batı",315:"kuzeybatı"};
+const OVERPASS=["https://overpass-api.de/api/interpreter","https://overpass.private.coffee/api/interpreter"];
+
+/* ---------- ilan okuyucu ---------- */
+function parse(t){const lo=t.toLocaleLowerCase('tr'),c=[];const S=t.split(/(?<!\d)[.!?\n](?!\d)/).map(s=>s.trim()).filter(Boolean);
+ const sn=re=>S.find(s=>re.test(s.toLocaleLowerCase('tr')))||'';let m;
+ if(/güneş|güney cephe|aydınlık|ışık alan/.test(lo))c.push({type:"sun",quote:sn(/güneş|aydınlık|ışık/)||sn(/güney/)});
+ if(m=lo.match(/(metro|tramvay|marmaray|istasyon|raylı|banliyö)[^.!\n]*?(\d+)\s*(dk|dak)/)||lo.match(/(\d+)\s*(dk|dak)[^.!\n]*?(metro|tramvay|marmaray|istasyon|raylı|banliyö)/))
+  c.push({type:"walk",minutes:+((m[2]||'').match(/^\d+$/)?m[2]:m[1]),mode:/tramvay/.test(m[0])?"tram":"rail",quote:sn(/metro|tramvay|marmaray|istasyon|raylı|banliyö/)});
+ else if(/metroya (yakın|yürüme)|metro dibi|istasyona yakın/.test(lo))c.push({type:"walk",minutes:5,mode:"rail",quote:sn(/metro|istasyon/)});
+ if(/deniz manzara|deniz gör|boğaz manzara|denize nazır|deniz man/.test(lo))c.push({type:"view",quote:sn(/deniz|boğaz/)});
+ if(/sessiz|sakin|huzurlu|gürültüsüz/.test(lo))c.push({type:"noise",quote:sn(/sessiz|sakin|huzurlu|gürültü/)});
+ if(/deprem|yönetmelik|yapımı|yeni bina|sıfır bina|binanın yaşı/.test(lo)){const y=(lo.match(/\b(19[5-9]\d|20[0-3]\d)\b/)||[])[0];c.push({type:"quake",year:y?+y:null,quote:sn(/deprem|yönetmelik|yapımı|yeni bina|sıfır/)})}
+ const p=lo.match(/(\d{1,3}(?:[.,]\d{3})+|\d{6,})\s*(tl|₺)/)||lo.match(/(?:tl|₺)\s*(\d{1,3}(?:[.,]\d{3})+|\d{6,})/);
+ const a=lo.match(/(\d{2,4})\s*(?:m²|m2|metrekare|㎡)/);
+ if(/uygun fiyat|kelepir|fırsat|ucuz|piyasa altı|acil satılık/.test(lo))c.push({type:"price",price:p?+p[1].replace(/[.,]/g,''):null,area:a?+a[1]:null,quote:sn(/uygun fiyat|kelepir|fırsat|ucuz|piyasa|acil/)});
+ const fl=lo.match(/(\d{1,2})\s*\.?\s*kat(?!\s*sayı)/)||lo.match(/kat\s*[:\-]?\s*(\d{1,2})/),fc=lo.match(/(kuzeydoğu|kuzeybatı|güneydoğu|güneybatı|kuzey|güney|doğu|batı)\s*(cephe|yön)/);
+ return{claims:c,floor:fl?+fl[1]:null,facade:fc?fc[1]:null,price:p?+p[1].replace(/[.,]/g,''):null,area:a?+a[1]:null}}
+let ad={claims:[]};
+const NAMES={sun:"Güneş",walk:"Metro / raylı sistem",view:"Deniz manzarası",noise:"Sessizlik",quake:"Deprem",price:"Uygun fiyat"};
+$('ad').addEventListener('input',()=>{ad=parse($('ad').value);
+ if(ad.floor!=null)$('fl').value=ad.floor;
+ if(ad.facade){const k=Object.entries(FAC).find(([,v])=>v==ad.facade);if(k)$('fac').value=k[0]}
+ $('found').textContent=ad.claims.length?"Bulunan iddialar: "+ad.claims.map(c=>NAMES[c.type]).join(", "):"";});
+
+/* ---------- harita ---------- */
+const map=L.map('map',{zoomControl:true}).setView([41.015,28.98],11);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+let pin=null,layer=L.layerGroup().addTo(map);
+function setPin(ll){if(!pin){pin=L.marker(ll,{draggable:true}).addTo(map);pin.on('dragend',()=>setPin(pin.getLatLng()))}else pin.setLatLng(ll);
+ $('pinTxt').textContent=`Seçilen nokta: ${ll.lat.toFixed(5)}, ${ll.lng.toFixed(5)}. Binanın üstünde olduğundan emin ol.`;$('go').disabled=false;$('goTxt').textContent='';}
+map.on('click',e=>setPin(e.latlng));
+$('sf').addEventListener('submit',async e=>{e.preventDefault();const q=$('sq').value.trim();if(!q)return;$('hits').innerHTML='<li class="note">Aranıyor…</li>';
+ try{const r=await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language=tr&q=${encodeURIComponent(q)}`);const js=await r.json();
+  $('hits').innerHTML=js.length?js.map((h,i)=>`<li><button type="button" data-i="${i}">${esc(h.display_name)}</button></li>`).join(''):'<li class="note">Sonuç yok. Daha genel yaz ya da haritada kendin bul.</li>';
+  $('hits').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const h=js[+b.dataset.i];map.setView([+h.lat,+h.lon],18);$('hits').innerHTML='';$('pinTxt').textContent='Şimdi binanın tam üstüne dokun.';};
+ }catch(err){$('hits').innerHTML='<li class="note">Arama servisine ulaşılamadı. Haritada kendin bul.</li>'}});
+
+/* ---------- geometri ---------- */
+let P0;const toXY=(lat,lon)=>[(lon-P0.lon)*Math.cos(P0.lat*R)*111320,(lat-P0.lat)*110540];
+function pip(pt,poly){let ins=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const[xi,yi]=poly[i],[xj,yj]=poly[j];if(((yi>pt[1])!=(yj>pt[1]))&&(pt[0]<(xj-xi)*(pt[1]-yi)/(yj-yi)+xi))ins=!ins}return ins}
+function segDist(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy;let t=l?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l:0;t=Math.max(0,Math.min(1,t));const q=[a[0]+t*dx,a[1]+t*dy];return[Math.hypot(p[0]-q[0],p[1]-q[1]),q]}
+function rayHit(dx,dy,a,b){const ex=b[0]-a[0],ey=b[1]-a[1],den=dx*ey-dy*ex;if(Math.abs(den)<1e-9)return null;const t=(a[0]*ey-a[1]*ex)/den,u=(a[0]*dy-a[1]*dx)/den;return t>0&&u>=0&&u<=1?t:null}
+const bHeight=t=>{const h=parseFloat(String(t.height||'').replace(',','.'));if(h>0)return[h,false];const l=parseFloat(t['building:levels']);if(l>0)return[l*3+(parseFloat(t['roof:levels'])||0)*2,false];
+ if(/^(garage|garages|shed|kiosk|roof|carport)$/.test(t.building))return[3,false];return[12,true]};
+function sunPath(lat,dec){const o=[];for(let m=0;m<=1440;m+=2){const H=(m/60-12)*15*R,p=lat*R,d=dec*R;const alt=Math.asin(Math.sin(p)*Math.sin(d)+Math.cos(p)*Math.cos(d)*Math.cos(H));
+ o.push({m,alt:alt/R,az:(Math.atan2(Math.sin(H),Math.cos(H)*Math.sin(p)-Math.tan(d)*Math.cos(p))/R+540)%360})}return o}
+const rel=(a,f)=>((a-f+540)%360)-180;
+const fmtH=h=>h<0.05?"0 sa":(Math.floor(h)+" sa "+String(Math.round((h%1)*60)).padStart(2,"0")+" dk").replace(/^0 sa /,"").replace(" 00 dk","");
+
+/* ---------- veri çekme ---------- */
+const log=(t,c='')=>{const li=document.createElement('li');li.textContent=t;li.className=c;$('log').appendChild(li);return li};
+async function overpass(q){let last;for(const u of OVERPASS){try{const r=await fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}});if(r.ok)return await r.json();last=r.status}catch(e){last=e}}throw new Error('overpass '+last)}
+async function footRoute(a,b){const u=`https://routing.openstreetmap.de/routed-foot/route/v1/foot/${a.lon},${a.lat};${b.lon},${b.lat}?overview=full&geometries=geojson`;
+ const r=await fetch(u);const js=await r.json();if(js.code!=='Ok'||!js.routes?.length)throw new Error('route');return js.routes[0]}
+async function elev(pts){const lat=pts.map(p=>p.lat.toFixed(5)).join(','),lon=pts.map(p=>p.lon.toFixed(5)).join(',');const r=await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${lat}&longitude=${lon}`);const js=await r.json();if(!Array.isArray(js.elevation))throw new Error('elev');return js.elevation}
+
+/* ---------- analiz ---------- */
+let M=null;
+$('go').addEventListener('click',async()=>{if(!pin)return;const ll=pin.getLatLng();P0={lat:ll.lat,lon:ll.lng};ad=parse($('ad').value);
+ $('go').disabled=true;$('log').innerHTML='';layer.clearLayers();
+ const fl=Math.max(0,+$('fl').value||0),eye=fl*3+1.5,f=+$('fac').value;M={fl,eye,f,lat:P0.lat,assumed:0};
+ const l1=log('Çevredeki binalar, yollar, istasyonlar ve kıyı okunuyor…');
+ let osm;try{osm=await overpass(`[out:json][timeout:40];
+nwr(around:1500,${P0.lat},${P0.lon})[railway~"^(station|halt|tram_stop)$"]->.st;
+way(around:400,${P0.lat},${P0.lon})[highway~"^(motorway|motorway_link|trunk|trunk_link|primary|secondary)$"]->.rd;
+way(around:300,${P0.lat},${P0.lon})[building]->.b;
+way(around:5000,${P0.lat},${P0.lon})[natural=coastline]->.c;
+.st out center tags;.rd out geom tags;.b out geom tags;.c out geom;`);l1.className='ok';l1.textContent=`OpenStreetMap: ${osm.elements.length} öğe okundu.`}
+ catch(e){l1.className='err';l1.textContent='OpenStreetMap sunucusu şu an yanıt vermiyor. Bir dakika sonra tekrar dene.';$('go').disabled=false;return}
+ const P=[0,0],st=[],rd=[],bl=[],cs=[];
+ for(const e of osm.elements){const t=e.tags||{};
+  if(t.railway&&(e.lat||e.center)){const c=e.center||e;st.push({name:t.name||t['name:tr']||'İsimsiz istasyon',lat:c.lat,lon:c.lon,kind:t.railway=='tram_stop'?'tram':(t.station=='subway'||t.subway=='yes')?'metro':(t.station=='light_rail'||t.light_rail=='yes')?'hafif raylı':t.station=='funicular'?'füniküler':'tren',xy:toXY(c.lat,c.lon)})}
+  else if(t.highway&&e.geometry)rd.push({t,g:e.geometry.map(p=>toXY(p.lat,p.lon)),raw:e.geometry});
+  else if(t.building&&e.geometry)bl.push({t,g:e.geometry.map(p=>toXY(p.lat,p.lon)),raw:e.geometry});
+  else if(t.natural=='coastline'&&e.geometry)cs.push(e.geometry.map(p=>({xy:toXY(p.lat,p.lon),lat:p.lat,lon:p.lon})))}
+ // kendi bina
+ const own=bl.find(b=>pip(P,b.g));M.own=own;M.bcount=bl.length;
+ if(own){L.polygon(own.raw.map(p=>[p.lat,p.lon]),{color:'#f2b134',weight:2,fillOpacity:.15}).addTo(layer);const[hh]=bHeight(own.t);M.ownLv=own.t['building:levels']?+own.t['building:levels']:Math.round(hh/3)}
+ // siluet
+ const sky=new Array(180).fill(0),ownExit=new Array(180).fill(0);
+ if(own)for(let k=0;k<180;k++){const az=k*2*R,dx=Math.sin(az),dy=Math.cos(az);let t=0;for(let i=0;i<own.g.length-1;i++){const q=rayHit(dx,dy,own.g[i],own.g[i+1]);if(q!=null&&q>t)t=q}ownExit[k]=t}
+ for(const b of bl){if(b===own)continue;const[h,as]=bHeight(b.t);if(as)M.assumed++;const top=h-eye;if(top<=0)continue;
+  for(let k=0;k<180;k++){const az=k*2*R,dx=Math.sin(az),dy=Math.cos(az);let tmin=1e9;for(let i=0;i<b.g.length-1;i++){const t=rayHit(dx,dy,b.g[i],b.g[i+1]);if(t!=null&&t<tmin)tmin=t}
+   if(tmin<1e9){const ang=Math.atan2(top,Math.max(tmin-ownExit[k],2))/R;if(ang>sky[k])sky[k]=ang}}}
+ M.sky=sky;const skyAt=az=>{const a=((az%360)+360)%360/2,i=Math.floor(a)%180,j=(i+1)%180,fr=a-Math.floor(a);return sky[i]*(1-fr)+sky[j]*fr};M.skyAt=skyAt;
+ const hours=dec=>{let n=0;for(const p of sunPath(P0.lat,dec)){if(p.alt>1&&Math.abs(rel(p.az,f))<85&&p.alt>skyAt(p.az))n+=2}return n/60};
+ M.sun={d:hours(-23.44),m:hours(0),j:hours(23.44)};log(`Güneş hesaplandı (${bl.length} bina${M.assumed?`, ${M.assumed} tanesinin yüksekliği OSM'de yok, 4 kat varsayıldı`:''}).`,'ok');
+ // istasyon + rota
+ st.forEach(s=>s.d=Math.hypot(s.xy[0],s.xy[1]));st.sort((a,b)=>a.d-b.d);
+ const wc=ad.claims.find(c=>c.type=='walk');let pick=st[0];if(wc&&wc.mode!='tram'){const r=st.find(s=>s.kind!='tram');if(r)pick=r}
+ M.st=pick||null;
+ if(pick){L.circleMarker([pick.lat,pick.lon],{radius:8,color:'#ff5a3c',fillOpacity:.9}).bindTooltip(pick.name).addTo(layer);
+  const l2=log('Yürüme rotası hesaplanıyor…');try{const r=await footRoute(P0,pick);M.walk={dist:r.distance,min:r.distance/80,routed:true};
+   L.geoJSON(r.geometry,{style:{color:'#ff5a3c',weight:4,dashArray:'6 8'}}).addTo(layer);l2.className='ok';l2.textContent=`Rota: ${nf(r.distance)} m yürüyüş.`}
+  catch(e){M.walk={dist:pick.d*1.3,min:pick.d*1.3/80,routed:false};l2.className='err';l2.textContent='Rota servisine ulaşılamadı; kuş uçuşu ×1,3 kullanıldı.'}}
+ else log('1,5 km içinde raylı istasyon yok.','ok');
+ // yol gürültüsü
+ const LV={motorway:78,motorway_link:74,trunk:76,trunk_link:72,primary:72,secondary:68};let best=null;
+ for(const r of rd)for(let i=0;i<r.g.length-1;i++){const[d,q]=segDist(P,r.g[i],r.g[i+1]);const L10=LV[r.t.highway]||66,Lp=L10-10*Math.log10(Math.max(d,5)/10);if(!best||Lp>best.L)best={L:Lp,d,name:r.t.name||'',kind:r.t.highway,raw:r.raw}}
+ M.noise=best?best:{L:48,d:null};if(best)L.polyline(best.raw.map(p=>[p.lat,p.lon]),{color:'#f5a524',weight:5,opacity:.8}).bindTooltip('Gürültü kaynağı: '+(best.name||'ana yol')).addTo(layer);
+ // kıyı + görüş
+ let cb=null;for(const c of cs)for(let i=0;i<c.length-1;i++){const[d,q]=segDist(P,c[i].xy,c[i+1].xy);if(!cb||d<cb.d)cb={d,q}}
+ if(cb){const lonq=P0.lon+cb.q[0]/(Math.cos(P0.lat*R)*111320),latq=P0.lat+cb.q[1]/110540;M.coast={d:cb.d,lat:latq,lon:lonq,az:(Math.atan2(cb.q[0],cb.q[1])/R+360)%360};
+  const l3=log('Denize görüş hattı için yükseklik profili okunuyor…');const N=48,pts=[{lat:P0.lat,lon:P0.lon}];for(let i=1;i<=N;i++){const t=i/(N+1);pts.push({lat:P0.lat+(latq-P0.lat)*t,lon:P0.lon+(lonq-P0.lon)*t})}
+  try{const el=await elev(pts);const e0=el[0],D=cb.d,eyeAbs=e0+eye;let worst=null;
+   for(let i=1;i<=N;i++){const t=i/(N+1),d=D*t,line=eyeAbs*(1-t)+0*t;if(el[i]>line&&(!worst||el[i]-line>worst.over))worst={over:el[i]-line,d,what:'arazi'}}
+   const dx=cb.q[0]/D,dy=cb.q[1]/D;
+   for(const b of bl){if(b===own)continue;let tmin=1e9;for(let i=0;i<b.g.length-1;i++){const t=rayHit(dx,dy,b.g[i],b.g[i+1]);if(t!=null&&t<tmin)tmin=t}
+    if(tmin<D){const k=Math.min(N,Math.max(1,Math.round(tmin/D*(N+1)))),g=el[k]??e0,[h]=bHeight(b.t),line=eyeAbs*(1-tmin/D);if(g+h>line&&(!worst||g+h-line>worst.over))worst={over:g+h-line,d:tmin,what:'bina'}}}
+   M.view={e0,eyeAbs,worst,ok:!worst};l3.className='ok';l3.textContent=`Zemin kotu ${nf(e0)} m, göz hizası denizden ${nf(eyeAbs)} m.`}
+  catch(e){M.view=null;l3.className='err';l3.textContent='Yükseklik servisine ulaşılamadı; manzara testi yapılamadı.'}
+  L.polyline([[P0.lat,P0.lon],[latq,lonq]],{color:M.view?.ok?'#34d399':'#ff6a55',weight:3}).bindTooltip('Denize görüş hattı').addTo(layer)}
+ else M.coast=null;
+ map.fitBounds(layer.getLayers().length?L.featureGroup([...layer.getLayers(),pin]).getBounds().pad(.15):map.getBounds(),{maxZoom:17});
+ render();$('go').disabled=false;$('rep').hidden=false;$('intro').hidden=true;
+ if(innerWidth<960)$('rep').scrollIntoView({behavior:'smooth'});
+});
+
+/* ---------- karar ---------- */
+const V=(cls,word)=>({cls,word});
+function judge(c){
+ if(c.type=='sun'){const d=M.sun.d;return{...(d>=2?V('ok','DOĞRU'):d>=.75?V('warn','ABARTILI'):V('bad','YANLIŞ')),msg:`${FAC[M.f]} cephe, ${M.fl}. kat: 21 Aralık'ta ${fmtH(d)}, 21 Haziran'da ${fmtH(M.sun.j)} doğrudan güneş.`,ask:'Kışın salon kaç saat güneş alıyor? Öğleden sonra gezebilir miyiz?'}}
+ if(c.type=='walk'){if(!M.st)return{...V('bad','YANLIŞ'),msg:'1,5 km içinde raylı sistem istasyonu yok.',ask:'İlanda kastedilen istasyon hangisi?'};
+  const cl=c.minutes||5,w=M.walk.min;return{...(w<=cl*1.25?V('ok','DOĞRU'):w<=cl*2?V('warn','ABARTILI'):V('bad','YANLIŞ')),msg:`En yakın ${M.st.kind} istasyonu ${M.st.name}: ${nf(M.walk.dist)} m${M.walk.routed?' yürüme rotası':' (tahmini)'}, yaklaşık ${Math.round(w)} dk. İlanda ${cl} dk yazıyor.`,ask:'Metroya hangi yoldan yürünüyor? Yokuş var mı?'}}
+ if(c.type=='view'){if(!M.coast)return{...V('bad','YANLIŞ'),msg:'5 km içinde deniz kıyısı yok.',ask:'Manzara hangi odadan görünüyor?'};if(!M.view)return{...V('ask','ÖLÇÜLEMEDİ'),msg:'Yükseklik verisi alınamadı.',ask:'Manzaranın fotoğrafını pencereden çekip gönderebilir misiniz?'};
+  const dir=Math.abs(rel(M.coast.az,M.f))<90,w=M.view.worst;let v,msg=`En yakın kıyı ${nf(M.coast.d)} m ${FAC[Math.round(M.coast.az/45)%8*45]} yönünde. `;
+  if(w){v=w.over>6?V('bad','YANLIŞ'):V('warn','KISMEN');msg+=`Görüş hattını ${nf(w.d)} m ötede ${w.what} ${nf(w.over)} m kesiyor.`}else{v=dir?V('ok','DOĞRU'):V('warn','KISMEN');msg+='Görüş hattı açık.'+(dir?'':' Ama deniz seçtiğin cepheye bakmıyor.')}
+  return{...v,msg,ask:'Deniz hangi odadan, ayakta mı oturarak mı görünüyor? Önüne yeni inşaat izni var mı?'}}
+ if(c.type=='noise'){const L=M.noise.L;return{...(L<53?V('ok','DOĞRU'):L<63?V('warn','ABARTILI'):V('bad','YANLIŞ')),msg:M.noise.d!=null?`En yakın ana yol ${M.noise.name?M.noise.name+', ':''}${nf(M.noise.d)} m: cephede tahmini ${Math.round(L)} dB (WHO önerisi 53 dB).`:'400 m içinde ana yol yok; trafik gürültüsü düşük.',ask:'Yatak odaları ana yola mı arka cepheye mi bakıyor? Pencereler ses yalıtımlı mı?'}}
+ if(c.type=='quake'){const y=c.year;return{...V('ask','BELGE İSTE'),msg:y?(y>=2019?`${y} yapımı: 1 Ocak 2019 sonrası ruhsatlı binalarda Türkiye Bina Deprem Yönetmeliği uygulanır. Yine de ruhsat tarihi ve zemin etüdü görülmeli.`:`${y} yapımı: 2019 öncesi yönetmeliklere göre yapılmış. Deprem performans analizi istenmeli.`):'Yapım yılı yok. Uygunluk ancak belgeyle doğrulanır.',ask:'Yapı ruhsatı tarihi, iskân ve zemin etüdü raporunu görebilir miyim?'}}
+ if(c.type=='price'){const p=c.price||ad.price,a=c.area||ad.area,avg=+$('pm').value;if(!p||!a)return{...V('ask','EKSİK'),msg:'İlanda fiyat veya m² bulunamadı.',ask:'Net m² ve son fiyat nedir?'};if(!avg)return{...V('ask','ORTALAMA GİR'),msg:`m² fiyatı ${nf(p/a)} TL. Karşılaştırmak için bölge ortalamasını gir.`,ask:'Bölgede son satılan benzer daireler ne kadara gitti?'};
+  const r=p/a/avg;return{...(r<=.95?V('ok','DOĞRU'):r<=1.1?V('warn','ABARTILI'):V('bad','YANLIŞ')),msg:`m² fiyatı ${nf(p/a)} TL, bölge ortalamasının %${Math.round(r*100)}'i.`,ask:'m² brüt mü net mi? Pazarlık payı var mı?'}}
+}
+function render(){const res=ad.claims.map(c=>({c,...judge(c)}));
+ $('claims').innerHTML=res.length?res.map(r=>`<li><span class="q">${NAMES[r.c.type]}</span><span class="stamp s-${r.cls}">${r.word}</span><span class="m">${r.c.quote?'“'+esc(r.c.quote)+'”<br>':''}${esc(r.msg)}</span></li>`).join(''):'<li><span class="m">İlan metninde test edilebilir iddia bulunamadı. Aşağıdaki ölçümler yine de konumu anlatıyor.</span></li>';
+ const ok=res.filter(r=>r.cls=='ok').length;$('sc').textContent=res.length?`${ok}/${res.length}`:'–';$('scl').textContent=res.length?'iddia ölçümle doğrulandı':'';
+ const asks=res.filter(r=>r.cls!='ok').map(r=>r.ask);$('asks').innerHTML=asks.map(a=>`<li>${esc(a)}</li>`).join('');$('askbox').hidden=!asks.length;
+ const mm=[[fmtH(M.sun.d),'21 Aralık güneş'],[fmtH(M.sun.j),'21 Haziran güneş'],
+  [M.st?`${Math.round(M.walk.min)} dk`:'yok',M.st?`${M.st.name} (${M.st.kind})`:'1,5 km içinde raylı istasyon'],
+  [`${Math.round(M.noise.L)} dB`,'tahmini trafik gürültüsü'],[M.coast?`${nf(M.coast.d/1000,1)} km`:'> 5 km','en yakın deniz kıyısı'],
+  [M.view?`${nf(M.view.eyeAbs)} m`:'–','göz hizası (deniz seviyesinden)']];
+ $('meas').innerHTML=mm.map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+ $('sunT').textContent=`${FAC[M.f]} cephe, ${M.fl}. kat`;
+ $('srcs').textContent=`${M.bcount} bina incelendi${M.assumed?`; ${M.assumed} binanın yüksekliği OpenStreetMap'te kayıtlı değil, 4 kat varsayıldı`:''}. ${M.own?'İğne bir binanın üstünde.':'Uyarı: iğne bir bina üstünde değil; sonuçlar daha az kesin.'} Veri: © OpenStreetMap katkıcıları.`;
+ draw()}
+function draw(){if(!M)return;const s=$('sun'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const f=M.f;
+ const Lm=W<520?30:44,B=30,T=16,Rm=12,X=a=>Lm+(rel(a,f)+90)/180*(W-Lm-Rm),Y=a=>H-B-Math.min(a,80)/80*(H-B-T);let g='';
+ for(let a=0;a<=80;a+=20)g+=`<line x1="${Lm}" x2="${W-Rm}" y1="${Y(a)}" y2="${Y(a)}" stroke="rgba(159,182,200,.16)"/><text x="${Lm-6}" y="${Y(a)+4}" text-anchor="end" font-size="12" fill="#9fb6c8">${a}°</text>`;
+ const nm=["K","KD","D","GD","G","GB","B","KB"];for(let d=-90;d<=90;d+=45){const c=((f+d)%360+360)%360;g+=`<text x="${X(f+d)}" y="${H-10}" text-anchor="middle" font-size="12" fill="#9fb6c8">${nm[c/45]}</text>`}
+ let p=`M${X(f-90)} ${Y(0)}`;for(let d=-90;d<=90;d+=2)p+=` L${X(f+d).toFixed(1)} ${Y(M.skyAt(f+d)).toFixed(1)}`;p+=` L${X(f+90)} ${Y(0)}Z`;g+=`<path d="${p}" fill="#3b4a5e" opacity=".9"/>`;
+ [[-23.44,'Aralık'],[0,'Mart'],[23.44,'Haziran']].forEach(([dec,n])=>{let lit='',dim='',top=null;for(const q of sunPath(M.lat,dec)){const r=rel(q.az,f);if(q.alt<0||Math.abs(r)>=89)continue;const x=X(q.az).toFixed(1),y=Y(q.alt).toFixed(1);
+  if(q.alt>M.skyAt(q.az)&&Math.abs(r)<85)lit+=`M${x} ${y}h.1`;else dim+=`M${x} ${y}h.1`;if(!top||q.alt>top.alt)top={x,y,alt:q.alt}}
+  g+=`<path d="${dim}" stroke="#9fb6c8" stroke-width="3" stroke-linecap="round" opacity=".45"/><path d="${lit}" stroke="#f2b134" stroke-width="6" stroke-linecap="round"/>`;if(top)g+=`<text x="${top.x}" y="${+top.y-11}" text-anchor="middle" font-size="13" font-weight="700" fill="#eef3f8">${n}</text>`});
+ s.innerHTML=g}
+const ro=new ResizeObserver(draw);ro.observe($('fig'));
+$('pm').addEventListener('change',()=>{if(M)render()});
+$('fac').addEventListener('change',()=>{if(!M)return;M.f=+$('fac').value;const hrs=dec=>{let n=0;for(const p of sunPath(M.lat,dec)){if(p.alt>1&&Math.abs(rel(p.az,M.f))<85&&p.alt>M.skyAt(p.az))n+=2}return n/60};M.sun={d:hrs(-23.44),m:hrs(0),j:hrs(23.44)};render()});
+$('fl').addEventListener('change',()=>{if(M)$('goTxt').textContent='Kat değişti: sonucu güncellemek için tekrar Analiz et.'});
+$('copy').addEventListener('click',async()=>{const t=[...$('asks').children].map((l,i)=>`${i+1}. ${l.textContent}`).join('\n');try{await navigator.clipboard.writeText(t);$('copied').textContent='Kopyalandı.'}catch(e){$('copied').textContent='Kopyalanamadı; listeyi seçip kopyala.'}});
+}
+</script>
+<script data-goatcounter="https://inaldigital.goatcounter.com/count" async src="/gc/count.js"></script>
+</body>
+</html>
