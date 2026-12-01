@@ -79,7 +79,7 @@ footer{padding:10px 0 40px;font-size:13px;color:var(--mut)}
   <div>
    <section class="card">
     <h2><span class="n">1</span>İlan metni</h2>
-    <label class="up" id="upL"><input type="file" id="up" accept="image/*" multiple hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg><span><b>İlanın ekran görüntüsünü yükle</b><small>Birden fazla seçebilirsin: başlık, bilgiler ve açıklama</small></span></label>
+    <label class="up" id="upL"><input type="file" id="up" accept="image/*" multiple hidden><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg><span><b>İlanın ekran görüntüsünü yükle</b><small>Başlık, bilgiler, açıklama ve konum. Birden fazla seçebilirsin.</small></span></label>
     <div id="ocrS" class="note" aria-live="polite"></div>
     <p class="note" style="margin:10px 0 6px">ya da metni yapıştır:</p>
     <textarea id="ad" placeholder="İlanın açıklamasını buraya yapıştır. Fiyat, m² ve katı da ekle."></textarea>
@@ -92,6 +92,8 @@ footer{padding:10px 0 40px;font-size:13px;color:var(--mut)}
     <ul id="hits"></ul>
     <div id="map" role="application" aria-label="Harita: binanın üstüne dokun"></div>
     <p class="note" id="pinTxt">Haritada binanın tam üstüne dokun ya da iğneyi sürükle.</p>
+    <details class="note" style="margin-top:6px"><summary style="cursor:pointer;color:var(--ink)">Konumu ekran görüntüsüyle vermek</summary>
+     <p style="margin:6px 0 0">En kesin yol: Google Haritalar'da binanın üstüne <b>basılı tut</b>. Üstte koordinat çıkar (ör. 40.98123, 29.03456). O ekranın görüntüsünü yükle, iğne kendiliğinden yerine konur. Google Haritalar linki de yapıştırabilirsin (kısa <i>maps.app.goo.gl</i> linkleri okunamaz; linki tarayıcıda açıp adres çubuğundaki uzun hâlini kopyala). İlandaki harita görüntüsünde koordinat yoksa sokak adından yaklaşık yer bulunur; iğneyi binaya sen taşırsın.</p></details>
     <div class="f3">
      <label>Pencere / salon cephesi<select id="fac"><option value="0">Kuzey</option><option value="45">Kuzeydoğu</option><option value="90">Doğu</option><option value="135">Güneydoğu</option><option value="180" selected>Güney</option><option value="225">Güneybatı</option><option value="270">Batı</option><option value="315">Kuzeybatı</option></select></label>
      <label>Dairenin katı<input id="fl" type="number" min="0" max="80" value="2"></label>
@@ -167,7 +169,20 @@ $('ad').addEventListener('input',()=>{ad=parse($('ad').value);
  if(ad.floor!=null)$('fl').value=ad.floor;
  if(ad.facade){const k=Object.entries(FAC).find(([,v])=>v==ad.facade);if(k)$('fac').value=k[0]}
  $('found').textContent=ad.claims.length?"Bulunan iddialar: "+ad.claims.map(c=>NAMES[c.type]).join(", "):"";
- if(ad.loc&&!$('sq').value){$('sq').value=ad.loc;$('sf').requestSubmit()}});
+ const co=findCoord($('ad').value);
+ if(co&&(!pin||Math.abs(pin.getLatLng().lat-co[0])>1e-6||Math.abs(pin.getLatLng().lng-co[1])>1e-6)){map.setView(co,18);setPin(L.latLng(co[0],co[1]));$('pinTxt').textContent=`Konum ekran görüntüsünden/linkten alındı: ${co[0].toFixed(5)}, ${co[1].toFixed(5)}. Gerekirse iğneyi binanın üstüne sürükle.`;return}
+ if(!pin&&!$('sq').value){const st=findStreet($('ad').value);if(st||ad.loc){$('sq').value=[st,ad.loc].filter(Boolean).join(', ');$('sf').requestSubmit()}}});
+function findCoord(t){let m;const ok=(a,b)=>Math.abs(a)<=90&&Math.abs(b)<=180&&!(a==0&&b==0)?[a,b]:null;
+ if(m=t.match(/@(-?\d{1,2}\.\d{4,}),(-?\d{1,3}\.\d{4,})/))return ok(+m[1],+m[2]);
+ if(m=t.match(/!3d(-?\d{1,2}\.\d{4,})!4d(-?\d{1,3}\.\d{4,})/))return ok(+m[1],+m[2]);
+ if(m=t.match(/[?&](?:q|ll|query|destination|center|sll)=(-?\d{1,2}\.\d{4,})(?:,|%2C)\s*(-?\d{1,3}\.\d{4,})/i))return ok(+m[1],+m[2]);
+ if(m=t.match(/(\d{1,2})\s*[°º]\s*(\d{1,2})\s*['’′]\s*(\d{1,2}(?:[.,]\d+)?)\s*["”″]?\s*([NSKG])[\s,]+(\d{1,3})\s*[°º]\s*(\d{1,2})\s*['’′]\s*(\d{1,2}(?:[.,]\d+)?)\s*["”″]?\s*([EWDB])/i)){
+  const dm=(d,mi,s)=>+d+ +mi/60+parseFloat(s.replace(',','.'))/3600;let a=dm(m[1],m[2],m[3]),b=dm(m[5],m[6],m[7]);if(/[SG]/i.test(m[4]))a=-a;if(/[WB]/i.test(m[8]))b=-b;return ok(a,b)}
+ if(m=t.match(/(?<![\d.,])(-?\d{1,2}[.]\d{4,})\s*[,;]\s*(-?\d{1,3}[.]\d{4,})(?![\d])/))return ok(+m[1],+m[2]);
+ if(m=t.match(/(?<![\d.,])(-?\d{1,2},\d{4,})\s*[;\s]\s*(-?\d{1,3},\d{4,})(?![\d])/))return ok(+m[1].replace(',','.'),+m[2].replace(',','.'));
+ return null}
+function findStreet(t){const m=t.match(/([A-ZÇĞİÖŞÜ0-9][\wçğıöşüÇĞİÖŞÜ]*(?:[ \t]+[A-ZÇĞİÖŞÜ0-9][\wçğıöşüÇĞİÖŞÜ]*){0,3})[ \t]+(Sokağı|Sokak|Sk\.?|Caddesi|Cad\.?|Cd\.?|Bulvarı|Blv\.?)(?![\wçğıöşü])/);
+ if(!m)return null;const full={"Sk":"Sokak","Sk.":"Sokak","Cad":"Caddesi","Cad.":"Caddesi","Cd":"Caddesi","Cd.":"Caddesi","Blv":"Bulvarı","Blv.":"Bulvarı"}[m[2]]||m[2];return `${m[1]} ${full}`}
 
 /* ---------- ekran görüntüsü okuma (cihazda) ---------- */
 let tessP=null;const loadTess=()=>tessP||(tessP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';s.onload=ok;s.onerror=()=>{tessP=null;no(new Error('load'))};document.head.appendChild(s)}));
