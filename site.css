@@ -173,3 +173,4 @@ a.kick{text-decoration:none;color:var(--mut)}a.kick:hover{border-color:rgba(255,
 .testlink:hover{background:rgba(255,90,60,.14);border-style:solid}
 .testlink b{font:700 12px Barlow;letter-spacing:2px;text-transform:uppercase;color:var(--acc)}
 .testlink span{font:700 20px/1.2 "Barlow Condensed"}
+.testlink.green{border-color:rgba(127,217,154,.55);background:rgba(127,217,154,.07)}.testlink.green:hover{background:rgba(127,217,154,.14)}.testlink.green b{color:#7fd99a}

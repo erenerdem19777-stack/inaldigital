@@ -18,8 +18,8 @@
 <link rel="icon" type="image/png" href="../favicon.png">
 <link rel="apple-touch-icon" href="../favicon.png">
 <link rel="stylesheet" href="../fonts/fonts.css">
-<link rel="stylesheet" href="../site.css?v=20261201c">
-<link rel="stylesheet" href="../page.css?v=20261201b">
+<link rel="stylesheet" href="../site.css?v=20261201d">
+<link rel="stylesheet" href="../page.css?v=20261201e">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -68,6 +68,14 @@
 <figure class="gi rv"><img src="../screen-3d-back.jpg" alt="Oyuncunun arkasından 3B kamera görünümü" loading="lazy"><figcaption data-en="Player-eye 3D camera">Oyuncunun gözünden 3B kamera</figcaption></figure>
 <figure class="gi rv"><img src="../screen-library.jpg" alt="Egzersiz kütüphanesi" loading="lazy"><figcaption data-en="69 academy drills">69 akademi egzersizi</figcaption></figure></div>
 </div></section>
+<section class="band" id="canli"><div class="wrap">
+  <div class="eyebrow" data-en="Try it live">Canlı dene</div>
+  <h2 data-en="Pick a tactic and watch it in 3D, right here.">Bir taktik seç, 3B sahada burada izle.</h2>
+  <p class="lead" data-en="This is the real app running in your browser. Switch between player-eye, behind and broadcast cameras.">Bu, tarayıcında çalışan gerçek uygulama. Oyuncunun gözü, arkadan ve yayın kamerası arasında geçiş yapabilirsin.</p>
+  <div class="lchips" role="tablist"><button type="button" class="on" data-t="korner" data-en="Corner routine">Korner organizasyonu</button><button type="button" data-t="kontra" data-en="Fast counter-attack">Hızlı kontra atak</button><button type="button" data-t="tiki" data-en="Short passing chain">Kısa pas zinciri</button><button type="button" data-t="sahte9" data-en="False 9">Sahte 9</button><button type="button" data-t="gegen" data-en="Counter-press">Karşı pres</button></div>
+  <div class="live3d" id="live3d"><img src="../screen-tactics-3d.jpg" alt="" loading="lazy"><button type="button" class="lplay" id="lplay"><i>▶</i><span data-en="Watch live in 3D">Canlı 3B izle</span></button></div>
+  <p class="lnote" data-en="Loads about 1 MB the first time. Open the full app for all 57 tactics.">İlk açılışta yaklaşık 1 MB yüklenir. 57 taktiğin tamamı için uygulamayı aç.</p>
+</div></section>
 <section class="band" id="film"><div class="wrap">
   <div class="eyebrow" data-en="Launch film">Lansman filmi</div>
   <h2 data-en="Watch Coach Board Pro in 54 seconds.">Coach Board Pro’yu 54 saniyede izle.</h2>
@@ -84,6 +92,9 @@
   <span data-en="© 2026 İNAL Digital · Free your time. Together.">© 2026 İNAL Digital · Dijital hayat. Özgür zaman. Birlikte.</span>
 </div></footer>
 <script src="../site.js?v=20261201b" defer></script>
+<script>(()=>{const box=document.getElementById('live3d'),chips=[...document.querySelectorAll('.lchips button')];let cur='korner',on=false;
+function load(){box.innerHTML='<iframe title="Coach Board Pro canlı 3B" allow="autoplay; fullscreen" src="../app/index.html?embed=1#s='+cur+'"></iframe>';on=true;try{window.goatcounter&&goatcounter.count({path:'/coach/canli-'+cur,event:true})}catch(e){}}
+document.getElementById('lplay').onclick=load;chips.forEach(b=>b.onclick=()=>{chips.forEach(x=>x.classList.toggle('on',x===b));cur=b.dataset.t;load()})})();</script>
 <script data-goatcounter="https://inaldigital.goatcounter.com/count" async src="/gc/count.js"></script>
 </body>
 </html>
