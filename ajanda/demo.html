@@ -625,7 +625,7 @@ body:not(.shop-mode) .gtop .lang { display: none; }
 </main>
 
 
-  <div class="crosslink" style="margin-top:40px"><a href="#siparis"><div><b>Ek özellik: müşteri siparişi</b>Müşteri yazar, yapay zekâ işletmeyi bulur, sipariş WhatsApp'tan esnafa gider. Kimse üye olmaz.</div><span class="go">Müşteri tarafını dene</span></a></div>
+  <div class="crosslink" style="margin-top:40px"><a href="#siparis"><div><b>Ek özellik: müşteri sipariş önerisi</b>Müşteri yazar, yapay zekâ işletmeyi bulur ve bir sipariş önerisi hazırlar; mesajı müşteri kendi WhatsApp'ından gönderir. Kimse üye olmaz.</div><span class="go">Müşteri tarafını dene</span></a></div>
 <footer>
   <div class="wrap">
     <span>© 2026 Ajanda</span>
@@ -665,7 +665,7 @@ body:not(.shop-mode) .gtop .lang { display: none; }
 </main>
 
 <footer class="wrap">
-  Bu sayfa bir ürün demosudur. İşletmeler, puanlar ve fiyatlar örnektir; gerçek sürümde işletme bilgileri internetteki herkese açık kaynaklardan anlık çekilir. "WhatsApp'tan gönder" butonu gerçekten çalışır, demoda alıcıyı sen seçersin.
+  Bu sayfa bir ürün demosudur. İşletmeler, puanlar ve fiyatlar örnektir; gerçek sürümde işletme bilgileri internetteki herkese açık kaynaklardan anlık çekilir. "WhatsApp'tan gönder" butonu gerçekten çalışır, demoda alıcıyı sen seçersin. Ajanda bir sipariş platformu değildir: sipariş almaz, ödeme işlemez, yalnızca mesaj taslağı hazırlar; anlaşma müşteri ile işletme arasındadır.
 </footer>
 
 
@@ -807,7 +807,7 @@ async function pick(i) {
       <span class="step"><button type="button" data-dec="${k}" aria-label="${esc(m[0])} azalt">−</button><span id="q${k}">${S.cart[k] || 0}</span><button type="button" data-inc="${k}" aria-label="${esc(m[0])} artır">+</button></span></div>`).join("")}
     <div class="total"><span>Tahmini toplam</span><b id="tot">${tl(total())}</b></div>
     <p class="note">Fiyatlar işletmenin internetteki menüsünden alınır; işletme WhatsApp'ta teyit eder.</p>
-    <div class="row"><button type="button" class="btn btn-main" id="toDetails" ${total() ? "" : "disabled"}>Siparişi hazırla</button></div></div>`);
+    <div class="row"><button type="button" class="btn btn-main" id="toDetails" ${total() ? "" : "disabled"}>Sipariş önerisini hazırla</button></div></div>`);
 }
 
 function total() { return Object.entries(S.cart).reduce((s, [k, q]) => s + S.biz.menu[k][2] * q, 0); }
@@ -858,9 +858,9 @@ async function finish(e) {
   const msg = buildMessage(d);
   // GERÇEK SÜRÜM: "https://wa.me/" + isletmeNumarasi + "?text=" — demoda alıcıyı müşteri seçer.
   const url = "https://wa.me/?text=" + encodeURIComponent(msg);
-  await ai("Hazır. Mesajın aşağıda; butona basınca kendi WhatsApp'ın açılır, sen gönderirsin.");
-  wide(`<div class="wa-preview"><div class="lbl">${esc(S.biz.name)} işletmesine gidecek mesaj</div><div class="wa-bubble">${esc(msg)}</div>
-    <div class="row"><a class="btn btn-wa" href="${url}" target="_blank" rel="noopener" id="waBtn">WhatsApp'tan gönder</a><button type="button" class="btn btn-ghost" id="copyMsg">Mesajı kopyala</button></div></div>`);
+  await ai("Sipariş önerin hazır. Mesaj taslağı aşağıda; butona basınca kendi WhatsApp'ın açılır, göndermek senin elinde.");
+  wide(`<div class="wa-preview"><div class="lbl">${esc(S.biz.name)} için sipariş önerisi · mesaj taslağı</div><div class="wa-bubble">${esc(msg)}</div>
+    <div class="row"><a class="btn btn-wa" href="${url}" target="_blank" rel="noopener" id="waBtn">WhatsApp'tan gönder</a><button type="button" class="btn btn-ghost" id="copyMsg">Mesajı kopyala</button></div><p class="note" style="margin-top:10px">Ajanda sipariş almaz ve ödeme işlemez; bu yalnızca bir mesaj taslağıdır. Fiyat, teslimat ve ödeme, işletme ile senin aranda.</p></div>`);
   document.getElementById("copyMsg").onclick = () => navigator.clipboard && navigator.clipboard.writeText(msg).then(() => document.getElementById("copyMsg").textContent = "Kopyalandı");
   document.getElementById("waBtn").addEventListener("click", () => setTimeout(() => ai("Gönderdiysen tamam. İşletme cevabını doğrudan WhatsApp'ına yazacak; sohbet orada devam eder. Başka bir şey ister misin?"), 400));
 }
