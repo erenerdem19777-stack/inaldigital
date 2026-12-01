@@ -175,3 +175,7 @@ a.kick{text-decoration:none;color:var(--mut)}a.kick:hover{border-color:rgba(255,
 .testlink b{font:700 12px Barlow;letter-spacing:2px;text-transform:uppercase;color:var(--acc)}
 .testlink span{font:700 20px/1.2 "Barlow Condensed"}
 .testlink.green{border-color:rgba(127,217,154,.55);background:rgba(127,217,154,.07)}.testlink.green:hover{background:rgba(127,217,154,.14)}.testlink.green b{color:#7fd99a}
+
+.narr{margin-top:12px;min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--ln);background:rgba(255,255,255,.04);color:var(--mut);font:600 15px Barlow;cursor:pointer}
+.narr:hover{color:#fff;background:rgba(255,255,255,.08)}
+.narr[aria-pressed=true]{color:#fff}

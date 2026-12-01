@@ -18,7 +18,7 @@
 <link rel="icon" type="image/png" href="../favicon.png">
 <link rel="apple-touch-icon" href="../favicon.png">
 <link rel="stylesheet" href="../fonts/fonts.css">
-<link rel="stylesheet" href="../site.css?v=20261201e">
+<link rel="stylesheet" href="../site.css?v=20261201f">
 <link rel="stylesheet" href="../page.css?v=20261201e">
 </head>
 <body>
@@ -78,7 +78,8 @@
 <section class="band" id="film"><div class="wrap">
   <div class="eyebrow" data-en="Launch film">Lansman filmi</div>
   <h2 data-en="Watch Ajanda in 34 seconds.">Ajanda’yı 34 saniyede izle.</h2>
-  <div class="vid rv"><video controls playsinline preload="none" poster="../poster_a.jpg"><source src="../ajanda-launch.mp4" type="video/mp4"></video></div>
+  <p class="lead" style="margin-top:10px" data-en="Narrated by your device’s own voice, just like Coach Board Pro.">Anlatım, Coach Board Pro’daki gibi cihazının kendi sesiyle yapılır.</p>
+  <div class="vid rv"><video controls playsinline preload="none" poster="../poster_a.jpg" data-narr="ajanda"><source src="../ajanda-launch.mp4" type="video/mp4"></video></div>
 </div></section>
 <section class="cta"><div class="wrap">
   <h2 data-en="Let’s introduce your business to AI together.">İşletmeni yapay zekâya birlikte tanıtalım.</h2>
@@ -91,6 +92,7 @@
   <span data-en="© 2026 İNAL Digital · Free your time. Together.">© 2026 İNAL Digital · Dijital hayat. Özgür zaman. Birlikte.</span>
 </div></footer>
 <script src="../site.js?v=20261201b" defer></script>
+<script src="../narr.js?v=1" defer></script>
 <script>
 document.addEventListener('DOMContentLoaded',()=>{const fix=()=>{const en=document.documentElement.lang==='en';document.querySelectorAll('a[href^="demo.html"]').forEach(a=>{a.dataset.base=a.dataset.base||a.getAttribute('href');a.setAttribute('href',en?a.dataset.base.replace('demo.html','demo.html?lang=en'):a.dataset.base)})};fix();document.getElementById('lang').addEventListener('click',()=>setTimeout(fix,0))});
 </script>
