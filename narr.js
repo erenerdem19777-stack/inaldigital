@@ -45,12 +45,14 @@ const siteLang=()=>document.documentElement.lang==='en'?'en':'tr';
 let voices=[];const listeners=[];
 const load=()=>{try{voices=speechSynthesis.getVoices()||[]}catch(e){voices=[]}listeners.forEach(f=>f())};
 if(ok){load();try{speechSynthesis.addEventListener('voiceschanged',load)}catch(e){speechSynthesis.onvoiceschanged=load}}
-const vfor=l=>voices.filter(v=>new RegExp('^'+l,'i').test(v.lang));
+const EN_PREF=/female|sonia|libby|serena|kate|martha|hazel|susan|stephanie|maisie|amy|emma/i;
+const vfor=l=>{const all=voices.filter(v=>new RegExp('^'+l,'i').test(v.lang));if(l!=='en')return all;
+  const sc=x=>(/^en[-_]gb/i.test(x.lang)?0:2)+(EN_PREF.test(x.name)?0:1);return all.slice().sort((a,b)=>sc(a)-sc(b))};
 // Coach Board Pro ile aynı seçim: dildeki ilk ses; kullanıcı başka bir ses seçtiyse o
 const pickVoice=l=>{const want=store('inal.voice.'+l);const list=vfor(l);return list.find(v=>v.name===want)||list[0]||null};
 const rate=()=>+(store('inal.rate')||'1');
 let current=null;
-function say(text,l,v){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=l==='en'?'en-US':'tr-TR';const vc=pickVoice(l);if(vc)u.voice=vc;u.rate=rate();current=v;speechSynthesis.speak(u)}catch(e){}}
+function say(text,l,v){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=l==='en'?'en-GB':'tr-TR';const vc=pickVoice(l);if(vc){try{u.voice=vc}catch(e){}}u.rate=rate();current=v;speechSynthesis.speak(u)}catch(e){}}
 const T={tr:{nar:'Anlatım',orig:'Orijinal ses',tr:'🇹🇷 Türkçe',en:'🇬🇧 English',off:'🔇 Kapalı',voice:'Ses',speed:'Hız',none:'Cihazında bu dilde ses yok; cihaz sesi kullanılacak',test:'Dene'},
          en:{nar:'Narration',orig:'Original audio',tr:'🇹🇷 Turkish',en:'🇬🇧 English',off:'🔇 Off',voice:'Voice',speed:'Speed',none:'No voice for this language on your device; the default voice will be used',test:'Try'}};
 document.querySelectorAll('video[data-narr]').forEach(v=>{

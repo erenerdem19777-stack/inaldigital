@@ -471,6 +471,7 @@
       <div class="vbar" id="vbar">
         <span class="vst" id="vstat"><i></i><span data-i18n="vChk">Ses kontrol ediliyor…</span></span>
         <label class="vchk"><input type="checkbox" id="vOn" checked> <span data-i18n="vNarr">Sesli anlatım</span></label>
+        <label class="vsel"><span data-i18n="vLangL">Dil</span><select id="vLangSel"><option value="tr">🇹🇷 Türkçe</option><option value="en">🇬🇧 English</option></select></label>
         <label class="vsel"><span data-i18n="vVoice">Ses</span><select id="vVoice"></select></label>
         <label class="vsel"><span data-i18n="vSpeed">Hız</span><select id="vRate"><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option></select></label>
         <button type="button" class="btn btn-ghost btn-sm" id="vAll" data-i18n="vAll">🔊 Adımları sırayla dinle</button>
@@ -617,7 +618,7 @@ const I18N = {
   en: {
     navBuild: "Your details",
     buildP: "Enter your details once: what you do, your prices, your hours. Your storefront appears on the right. The guide below shows, step by step, how to add them to Google and other places.",
-    sayRes: "🔊 Listen to the result", vChk: "Checking voice…", vNarr: "Voice narration", vVoice: "Voice", vSpeed: "Speed", vAll: "🔊 Listen to the steps in order",
+    sayRes: "🔊 Listen to the result", vLangL: "Language", vChk: "Checking voice…", vNarr: "Voice narration", vVoice: "Voice", vSpeed: "Speed", vAll: "🔊 Listen to the steps in order",
     gH: "Introduce yourself to AI, step by step", gP: "You entered your details above. Now you'll add them where AI assistants look. Everything is free. The text is ready; just copy and paste.",
     gQ: "Does your business have a website?", gQs: "We'll show the steps that fit you.", gNo: "No, it doesn't", gYes: "Yes, it does",
     gNote: "Öncü AI sends this information nowhere; it all stays in your browser. You register on Google's and Microsoft's own pages, and you own your profile. There is no guarantee AI assistants will recommend you, but these steps make it much more likely.",
@@ -1080,12 +1081,9 @@ const gsave = () => { try { localStorage.setItem("oncu.guide", JSON.stringify(GS
 function gcopyBlock(label, text, code) {
   return `<div class="gc"><div><span>${esc(label)}</span><button type="button" data-copy>${esc(GTXT[lang].copy)}</button></div><pre class="${code ? "code" : ""}">${esc(text)}</pre></div>`;
 }
-function renderGuide() {
-  const T = GTXT[lang]; const p = profile();
-  document.querySelectorAll(".gqb [data-web]").forEach(b => b.setAttribute("aria-pressed", String(GS._site === b.dataset.web)));
-  const box = $("gSteps");
-  if (GS._site === undefined) { box.innerHTML = ""; $("gProg").hidden = true; return; }
-  const cat = T.cats[p.cat.id] || (lang === "en" ? p.cat.en : p.cat.tr);
+function buildSteps(L) {
+  const T = GTXT[L]; const p = profile();
+  const cat = T.cats[p.cat.id] || (L === "en" ? p.cat.en : p.cat.tr);
   const sun = p.sunClosed ? T.closedW : `${p.sOpen}–${p.sClose}`;
   const hours = `${T.days[0]}: ${p.wOpen}–${p.wClose}\n${T.days[1]}: ${p.sOpen}–${p.sClose}\n${T.days[2]}: ${sun}`;
   const menu = p.services.map(s => `${s.name} — ${s.max && s.max !== s.min ? s.min + "–" + s.max : s.min} TL`).join("\n");
@@ -1097,6 +1095,14 @@ function renderGuide() {
   ];
   if (GS._site === "1") steps.push({ id: "web", t: T.w_t, w: T.w_w, s: T.w_s, copy: [[T.k_code, code, true]], tip: T.w_tip });
   steps.push({ id: "check", t: T.c_t, w: T.c_w, s: T.c_s, copy: [[T.k_ask, T.ask(p, cat)]] });
+  return steps;
+}
+function renderGuide() {
+  const T = GTXT[lang]; const p = profile();
+  document.querySelectorAll(".gqb [data-web]").forEach(b => b.setAttribute("aria-pressed", String(GS._site === b.dataset.web)));
+  const box = $("gSteps");
+  if (GS._site === undefined) { box.innerHTML = ""; $("gProg").hidden = true; return; }
+  const steps = buildSteps(lang);
   GSTEPS = steps;
   box.innerHTML = steps.map(st => `<li class="gstep ${GS[st.id] ? "done" : ""}" data-step="${st.id}">
     <header><div><h3>${esc(st.t)}</h3><p class="why">${esc(st.w)}</p></div></header>
@@ -1123,14 +1129,19 @@ let GSTEPS = [];
 const VOK = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
 const vStore = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
 let vList = [];
-const vLang = () => lang === "en" ? "en" : "tr";
-const vPick = () => { const l = vLang(); const all = vList.filter(x => new RegExp("^" + l, "i").test(x.lang)); const want = vStore("inal.voice." + l); return all.find(x => x.name === want) || all[0] || null; };
+const vLang = () => { const v = vStore("oncu.narr.lang"); return v === "en" || v === "tr" ? v : (lang === "en" ? "en" : "tr"); };
+const EN_PREF = /female|sonia|libby|serena|kate|martha|hazel|susan|stephanie|maisie|amy|emma/i;
+const vAll = l => { const all = vList.filter(x => new RegExp("^" + l, "i").test(x.lang));
+  if (l !== "en") return all;
+  const score = x => (/^en[-_]gb/i.test(x.lang) ? 0 : 2) + (EN_PREF.test(x.name) ? 0 : 1);
+  return all.slice().sort((a, b) => score(a) - score(b)); };
+const vPick = () => { const l = vLang(); const all = vAll(l); const want = vStore("inal.voice." + l); return all.find(x => x.name === want) || all[0] || null; };
 function vRender() {
   const T = GTXT[lang]; const st = $("vstat");
   if (!VOK) { st.innerHTML = `<i style="background:#C4372C"></i>${esc(T.vNo)}`; ["vOn", "vVoice", "vRate", "vAll"].forEach(id => $(id).disabled = true); return; }
-  const l = vLang(); const all = vList.filter(x => new RegExp("^" + l, "i").test(x.lang)); const pv = vPick();
+  const l = vLang(); const all = vAll(l); const pv = vPick(); $("vLangSel").value = l;
   $("vVoice").innerHTML = all.length ? all.map(x => `<option${pv && x.name === pv.name ? " selected" : ""}>${esc(x.name)}</option>`).join("") : "<option>—</option>";
-  st.innerHTML = `<i></i>${esc(pv ? T.vReady(pv.name) : T.vNone)}`;
+  const TL = GTXT[l]; st.innerHTML = `<i></i>${esc(pv ? TL.vReady(pv.name) : TL.vNone)}`;
 }
 function vLoad() { try { vList = speechSynthesis.getVoices() || []; } catch (e) { vList = []; } vRender(); }
 if (VOK) { vLoad(); try { speechSynthesis.addEventListener("voiceschanged", vLoad); } catch (e) { speechSynthesis.onvoiceschanged = vLoad; } } else vRender();
@@ -1139,27 +1150,28 @@ $("vRate").value = vStore("inal.rate") || "1";
 $("vOn").addEventListener("change", () => { vStore("oncu.narr", $("vOn").checked ? "1" : "0"); if (!$("vOn").checked) vStop(); });
 $("vVoice").addEventListener("change", () => { vStore("inal.voice." + vLang(), $("vVoice").value); vRender(); });
 $("vRate").addEventListener("change", () => vStore("inal.rate", $("vRate").value));
+$("vLangSel").addEventListener("change", () => { vStore("oncu.narr.lang", $("vLangSel").value); vStop(); vRender(); });
 function vStop() { try { speechSynthesis.cancel(); } catch (e) {} document.querySelectorAll(".gsay").forEach(b => b.setAttribute("aria-pressed", "false")); }
 function vSpeak(texts, onEach) {
   if (!VOK || !$("vOn").checked) return;
   vStop(); const pv = vPick(); const rate = +($("vRate").value || 1);
-  texts.forEach((t, i) => { const u = new SpeechSynthesisUtterance(t); u.lang = vLang() === "en" ? "en-US" : "tr-TR"; if (pv) { try { u.voice = pv; } catch (e) {} } u.rate = rate; if (onEach) u.onstart = () => onEach(i); if (i === texts.length - 1) u.onend = () => vStop(); speechSynthesis.speak(u); });
+  texts.forEach((t, i) => { const u = new SpeechSynthesisUtterance(t); u.lang = vLang() === "en" ? "en-GB" : "tr-TR"; if (pv) { try { u.voice = pv; } catch (e) {} } u.rate = rate; if (onEach) u.onstart = () => onEach(i); if (i === texts.length - 1) u.onend = () => vStop(); speechSynthesis.speak(u); });
 }
 const stepText = st => [st.t + ".", st.w, ...st.s.map((x, i) => `${i + 1}. ${x}`), st.tip || ""].filter(Boolean).join(" ");
 $("gSteps").addEventListener("click", (e) => {
   const b = e.target.closest("[data-say]"); if (!b) return;
   if (b.getAttribute("aria-pressed") === "true") { vStop(); return; }
-  const st = GSTEPS.find(x => x.id === b.dataset.say); if (!st) return;
+  const st = buildSteps(vLang()).find(x => x.id === b.dataset.say); if (!st) return;
   if (!$("vOn").checked) { $("vOn").checked = true; vStore("oncu.narr", "1"); }
   vSpeak([stepText(st)]); b.setAttribute("aria-pressed", "true");
 });
 $("vAll").addEventListener("click", () => {
   if (GS._site === undefined) { vSpeak([GTXT[lang].vAsk || (lang === "en" ? "First, tell us whether your business has a website." : "Önce işletmenin web sitesi olup olmadığını seç.")]); return; }
   if (!$("vOn").checked) { $("vOn").checked = true; vStore("oncu.narr", "1"); }
-  vSpeak(GSTEPS.map(stepText), i => { document.querySelectorAll(".gsay").forEach((b, j) => b.setAttribute("aria-pressed", String(i === j))); const li = document.querySelectorAll(".gstep")[i]; if (li) li.scrollIntoView({ behavior: "smooth", block: "start" }); });
+  vSpeak(buildSteps(vLang()).map(stepText), i => { document.querySelectorAll(".gsay").forEach((b, j) => b.setAttribute("aria-pressed", String(i === j))); const li = document.querySelectorAll(".gstep")[i]; if (li) li.scrollIntoView({ behavior: "smooth", block: "start" }); });
 });
 
-$("sayResult").addEventListener("click", () => { if (!$("vOn").checked) { $("vOn").checked = true; vStore("oncu.narr", "1"); } vSpeak([$("verdict").textContent + ".", $("agentText").textContent, ...[...$("fixes").children].map(li => li.textContent)]); });
+$("sayResult").addEventListener("click", () => { if (!$("vOn").checked) { $("vOn").checked = true; vStore("oncu.narr", "1"); } const keep = vStore("oncu.narr.lang"); vStore("oncu.narr.lang", lang === "en" ? "en" : "tr"); vSpeak([$("verdict").textContent + ".", $("agentText").textContent, ...[...$("fixes").children].map(li => li.textContent)]); if (keep) vStore("oncu.narr.lang", keep); else try { localStorage.removeItem("oncu.narr.lang"); } catch (e) {} });
 /* ---------- Simulation ---------- */
 let simTimers = [];
 function renderTrace(play) {
