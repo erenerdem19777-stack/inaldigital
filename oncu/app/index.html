@@ -291,6 +291,26 @@
   .toast { position: fixed; bottom: 20px; left: 50%; transform: translate(-50%, 140%); background: var(--ink); color: #fff; padding: 11px 18px; border-radius: 12px; font-weight: 600; transition: transform 0.25s, opacity 0.25s; z-index: 10; opacity: 0; pointer-events: none; }
   .toast.show { transform: translate(-50%, 0); opacity: 1; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  /* wizard */
+  .wiz { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0 4px; padding: 0; counter-reset: none; }
+  .wiz button { width: 100%; display: flex; align-items: center; gap: 10px; background: #fff; border: 1.5px solid #D9DFEA; border-radius: 14px; padding: 10px 12px; font: 600 .95rem var(--body); color: var(--ink-soft); cursor: pointer; text-align: left; }
+  .wiz b { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #E9EDF4; color: var(--ink); font-size: .9rem; }
+  .wiz li[aria-current="step"] button { border-color: var(--ink); color: var(--ink); box-shadow: 0 4px 14px rgba(23,32,51,.08); }
+  .wiz li[aria-current="step"] b { background: var(--ink); color: #fff; }
+  .wiz li.ok b { background: #17885C; color: #fff; }
+  .wiz button:disabled { opacity: .5; cursor: default; }
+  @media (max-width: 560px) { .wiz button { flex-direction: column; text-align: center; gap: 4px; font-size: .78rem; padding: 8px 4px; } }
+  .st2 .gq { max-width: 760px; margin: 0 auto; text-align: center; }
+  .st2 .gqb { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 22px 0 18px; }
+  @media (max-width: 600px) { .st2 .gqb { grid-template-columns: 1fr; } }
+  .gbig { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px 18px; border-radius: 18px; border: 2px solid #D9DFEA; background: #fff; cursor: pointer; font: inherit; color: var(--ink); transition: border-color .15s, transform .15s; }
+  .gbig:hover, .gbig[aria-pressed="true"] { border-color: var(--ink); transform: translateY(-2px); }
+  .gbig i { font-style: normal; font-size: 2.4rem; line-height: 1; }
+  .gbig b { font-size: 1.2rem; }
+  .gbig span { color: var(--ink-soft); font-size: .95rem; }
+  .st3h { padding-top: 28px; }
+  .st3h .sec-p { margin-bottom: 12px; }
 </style>
 </head>
 <body>
@@ -298,9 +318,7 @@
 <header class="wrap topbar">
   <a class="logo" href="../" aria-label="Öncü AI"><img src="../../oncu-icon.png" alt="" width="34" height="34" style="border-radius:9px"><span class="lockup">Öncü<small>AI</small></span></a>
   <nav class="nav">
-    <a href="#checkForm" data-i18n="navTest">Hazırlık testi</a>
-    <a href="#olustur" data-i18n="navBuild">Bilgilerin</a>
-    <a href="#rehber" data-i18n="navGuide">Rehber</a>
+    <a href="../" data-i18n="navAbout">Öncü AI nedir?</a>
             <div class="lang" role="group" aria-label="Dil / Language">
       <button type="button" data-lang="tr" aria-pressed="true">TR</button>
       <button type="button" data-lang="en" aria-pressed="false">EN</button>
@@ -309,8 +327,13 @@
 </header>
 
 <main id="top">
+  <div class="wrap"><ol class="wiz" id="wiz" aria-label="Aşamalar">
+    <li data-st="1"><button type="button" data-go="1"><b>1</b><span data-i18n="wz1">Testi yap</span></button></li>
+    <li data-st="2"><button type="button" data-go="2"><b>2</b><span data-i18n="wz2">Web siten var mı?</span></button></li>
+    <li data-st="3"><button type="button" data-go="3"><b>3</b><span data-i18n="wz3">Çözümü uygula</span></button></li>
+  </ol></div>
   <!-- HERO: the readiness check -->
-  <div class="wrap hero">
+  <div class="wrap hero" data-stage="1">
     <div>
       <h1 data-i18n="heroH">Müşterinin yapay zekâsı seni bulabiliyor mu?</h1>
       <p class="lede" data-i18n="heroP">İnsanlar artık arama yapmıyor, asistanlarına iş veriyor. Asistan fiyatını, saatini ve menünü okuyamadığı dükkânı atlıyor. Öncü AI, esnafa yapay zekâ asistanlarında nasıl görüneceğini adım adım gösterir ve yazacağı her şeyi hazırlar.</p>
@@ -358,17 +381,39 @@
         <div class="agent-says"><b data-i18n="agentSays">Bir asistanın vereceği muhtemel cevap</b><span id="agentText"></span></div>
         <ul class="fixes" id="fixes"></ul>
         <button type="button" class="btn btn-ghost btn-sm" id="sayResult" style="margin-top:10px" data-i18n="sayRes">🔊 Sonucu dinle</button>
-        <a class="btn btn-sign full" href="#olustur" data-i18n="fixBtn">Eksikleri adım adım tamamla</a>
+        <button type="button" class="btn btn-sign full" id="toStep2" data-i18n="fixBtn">Devam et: çözümünü göster</button>
         <p class="honest" data-i18n="honest">Bu test verdiğin cevaplara göre hesaplanır; canlı bir yapay zekâ sorgusu yapmaz. Ölçüt: asistanların bir işletmeyi önermek için ihtiyaç duyduğu bilgiler.</p>
       </div>
     </form>
   </div>
 
-  <!-- BUILDER -->
-  <section class="block alt" id="olustur">
+  <!-- STAGE 2: website? -->
+  <section class="block st2" id="soru" data-stage="2" hidden>
     <div class="wrap">
-      <h2 class="sec-h" data-i18n="buildH">Dükkânını yapay zekâya tanıt</h2>
-      <p class="sec-p" data-i18n="buildP">Bilgilerini bir kere yaz: ne iş yaptığın, fiyatların, saatlerin. Sağda vitrinin oluşur. Aşağıdaki rehber, bunları Google’a ve diğer yerlere nasıl ekleyeceğini adım adım gösterir.</p>
+      <div class="gq panel">
+        <h2 class="sec-h" data-i18n="gQ">İşletmenin bir web sitesi var mı?</h2>
+        <p class="sub" data-i18n="gQs">Cevabına göre sana uygun çözümü getireceğiz. İkisi de kolay.</p>
+        <div class="gqb">
+          <button type="button" class="gbig" data-web="0"><i aria-hidden="true">🏪</i><b data-i18n="gNo">Hayır, sitem yok</b><span data-i18n="gNoS">Sorun değil. Sadece Google ve Bing'e kayıt yapacaksın.</span></button>
+          <button type="button" class="gbig" data-web="1"><i aria-hidden="true">🌐</i><b data-i18n="gYes">Evet, sitem var</b><span data-i18n="gYesS">Kayıtlara ek olarak sitene hazır bir kod ekleyeceksin.</span></button>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" data-go="1" data-i18n="back1">← Teste dön</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 3 intro -->
+  <div class="wrap st3h" data-stage="3" hidden>
+    <h2 class="sec-h" id="solH"></h2>
+    <p class="sec-p" id="solP"></p>
+    <button type="button" class="btn btn-ghost btn-sm" data-go="2" data-i18n="chg">Cevabımı değiştir</button>
+  </div>
+
+  <!-- BUILDER -->
+  <section class="block alt" id="olustur" data-stage="3" hidden>
+    <div class="wrap">
+      <h2 class="sec-h" data-i18n="buildH">Önce: bilgilerin doğru mu?</h2>
+      <p class="sec-p" data-i18n="buildP">Testte yazdıkların buraya geldi. Telefonunu, saatlerini ve fiyatlarını kendine göre düzelt. Aşağıdaki adımlarda bunları kopyalayıp yapıştıracaksın.</p>
 
       <div class="builder">
         <form class="panel" id="buildForm" novalidate>
@@ -459,15 +504,10 @@
 
 
   <!-- GUIDE: introduce the business to AI, step by step -->
-  <section class="block" id="rehber">
+  <section class="block" id="rehber" data-stage="3" hidden>
     <div class="wrap">
-      <h2 class="sec-h" data-i18n="gH">Yapay zekâya tanıt: adım adım</h2>
-      <p class="sec-p" data-i18n="gP">Yukarıda bilgilerini bir kere yazdın. Şimdi bunları yapay zekâ asistanlarının baktığı yerlere ekleyeceksin. Hepsi ücretsiz. Yazacakların hazır; sadece kopyala ve yapıştır.</p>
-      <div class="gq panel">
-        <h3 data-i18n="gQ">İşletmenin bir web sitesi var mı?</h3>
-        <p class="sub" data-i18n="gQs">Cevabına göre sana uygun adımları göstereceğiz.</p>
-        <div class="gqb"><button type="button" class="btn btn-ghost" data-web="0" data-i18n="gNo">Hayır, yok</button><button type="button" class="btn btn-ghost" data-web="1" data-i18n="gYes">Evet, var</button></div>
-      </div>
+      <h2 class="sec-h" data-i18n="gH">Sonra: bu adımları sırayla yap</h2>
+      <p class="sec-p" data-i18n="gP">Hepsi ücretsiz. Yazacakların hazır; sadece kopyala ve yapıştır. Bitirdiğin adımı işaretle.</p>
       <div class="vbar" id="vbar">
         <span class="vst" id="vstat"><i></i><span data-i18n="vChk">Ses kontrol ediliyor…</span></span>
         <label class="vchk"><input type="checkbox" id="vOn" checked> <span data-i18n="vNarr">Sesli anlatım</span></label>
@@ -503,7 +543,7 @@
   </section>
 
   <!-- HOW -->
-  <section class="block alt">
+  <section class="block alt" data-stage="1">
     <div class="wrap">
       <h2 class="sec-h" data-i18n="howH">Üç adımda görünür ol</h2>
       <div class="steps">
@@ -545,7 +585,7 @@
   </section>
 
   <!-- MANIFESTO -->
-  <section class="block manifesto">
+  <section class="block manifesto" data-stage="1">
     <div class="wrap">
       <p class="big" data-i18n="manH">Yapay zekâ çağında hiçbir esnaf görünmez kalmasın.</p>
       <p style="margin-top:14px;font-size:1.15rem;color:#DDE4F5;max-width:52ch" data-i18n="manFut">Yarın yapay zekâ asistanları sipariş de verecek. Bilgileri bugünden hazır olan işletme, o gün ilk sırada olur.</p>
@@ -616,20 +656,20 @@ const QUESTIONS = [
 const I18N = {
   en: {
     navBuild: "Your details",
-    buildP: "Enter your details once: what you do, your prices, your hours. Your storefront appears on the right. The guide below shows, step by step, how to add them to Google and other places.",
+    buildP: "What you typed in the check is here. Fix your phone, hours and prices. In the steps below you'll copy and paste them.",
     sayRes: "🔊 Listen to the result", vLangL: "Language", vChk: "Checking voice…", vNarr: "Voice narration", vVoice: "Voice", vSpeed: "Speed", vAll: "🔊 Listen to the steps in order",
-    gH: "Introduce yourself to AI, step by step", gP: "You entered your details above. Now you'll add them where AI assistants look. Everything is free. The text is ready; just copy and paste.",
-    gQ: "Does your business have a website?", gQs: "We'll show the steps that fit you.", gNo: "No, it doesn't", gYes: "Yes, it does",
+    gH: "Then: do these steps in order", gP: "All free. The text is ready; just copy and paste. Tick each step when you finish it.",
+    gQ: "Does your business have a website?", gQs: "We'll bring you the solution that fits. Both are easy.", gNo: "No, I don't have one", gYes: "Yes, I have one", gNoS: "No problem. You'll only register on Google and Bing.", gYesS: "On top of the registrations, you'll add one ready-made code to your site.", back1: "← Back to the check", chg: "Change my answer", wz1: "Take the check", wz2: "Website?", wz3: "Apply the fix",
     gNote: "Öncü AI sends this information nowhere; it all stays in your browser. You register on Google's and Microsoft's own pages, and you own your profile. There is no guarantee AI assistants will recommend you, but these steps make it much more likely.",
-    fixBtn: "Fix the gaps step by step", s3h: "Get found", navSim: "How it works", navPlans: "Plans",
+    fixBtn: "Continue: show my solution", s3h: "Get found", navSim: "How it works", navPlans: "Plans",
     heroH: "Can your customer's AI find you?",
     heroP: "People no longer search; they hand the job to their assistant. Assistants skip any shop whose prices, hours and menu they can't read. Öncü AI shows small businesses, step by step, how to appear in AI assistants and prepares everything they need to type.",
     promptLabel: "A customer types this to their assistant today:",
     checkH: "Readiness check", checkSub: "In one minute, see how well AI assistants can read your business.",
     fName: "Business name", fCat: "What do you do?", fArea: "Area / city", checkBtn: "Measure my readiness",
-    agentSays: "What an assistant would likely answer", fixBtn: "Fix the gaps in two minutes",
+    agentSays: "What an assistant would likely answer", fixBtn: "Continue: show my solution",
     honest: "This check is calculated from your answers; it doesn't query a live AI. The criteria are the facts assistants need before recommending a business.",
-    buildH: "Introduce your shop to AI",
+    buildH: "First: are your details right?",
     buildP_old: "Fill in the form. Two things appear on the right: the storefront customers see and the machine language assistants read. The sign flips by itself with your opening hours; you don't have to do anything.",
     fPhone: "Phone", fDistrict: "District", fCity: "City", fHours: "Opening hours", weekdays: "Weekdays", saturday: "Saturday", sunClosed: "Closed on Sundays",
     fSvc: "Services and price range (₺)", addSvc: "Add service", svcHint: "Exact prices aren't required; a range is enough for assistants to recommend you.",
@@ -650,7 +690,7 @@ const I18N = {
     visionH: "Vision", visionP: "A market where the neighbourhood craftsman sits in the same AI storefront as the world's largest chains.",
     missionH: "Mission", missionP: "Make small businesses findable, understandable and bookable by AI assistants, with no technical skill, in two minutes.",
     wlLabel: "Phone or email", wlPh: "Phone or email", wlBtn: "Write to us with questions or ideas", wlNote: "Öncü AI collects no data; we only get your email if you send it.",
-    footNote: "Öncü AI collects no data; what you type stays in your browser.", navTest: "Readiness check", navGuide: "Guide",
+    footNote: "Öncü AI collects no data; what you type stays in your browser.", navTest: "Readiness check", navGuide: "Guide", navAbout: "What is Öncü AI?",
     yes: "Yes", no: "No",
     v1: "Assistants can recommend you", v2: "Assistants find you, but hesitate", v3: "Assistants mostly skip you",
     vSub: "Readiness score out of 100",
@@ -1113,7 +1153,7 @@ function renderGuide() {
   const n = steps.filter(st => GS[st.id]).length;
   $("gProg").hidden = false; $("gBar").style.width = (100 * n / steps.length) + "%"; $("gProgT").textContent = T.prog(n, steps.length);
 }
-document.querySelector(".gqb").addEventListener("click", (e) => { const b = e.target.closest("[data-web]"); if (!b) return; GS._site = b.dataset.web; gsave(); renderGuide(); });
+document.querySelector(".gqb").addEventListener("click", (e) => { const b = e.target.closest("[data-web]"); if (!b) return; GS._site = b.dataset.web; gsave(); go(3); });
 $("gSteps").addEventListener("change", (e) => { const c = e.target.closest("[data-done]"); if (!c) return; GS[c.dataset.done] = c.checked; gsave(); renderGuide(); });
 $("gSteps").addEventListener("click", (e) => {
   const b = e.target.closest("[data-copy]"); if (!b) return;
@@ -1221,9 +1261,39 @@ function setLang(l) {
   if (typeof vRender === "function") { vStop(); vRender(); }
   if ($("result").classList.contains("show")) scoreIt();
   if (typerRestart) typerRestart();
+  if (STAGE === 3) solRender();
 }
 document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
 
+
+/* ---------- Wizard: 1 test → 2 website? → 3 solution ---------- */
+let STAGE = 1, REACHED = 1;
+const SOLT = {
+  tr: { h0: "Sitesi olmayan işletme için çözüm", p0: "İki kayıt yapacaksın: Google ve Bing. Web sitesi gerekmez. Önce bilgilerini kontrol et, sonra adımları sırayla yap.",
+        h1: "Sitesi olan işletme için çözüm", p1: "İki kayıt yapacak, sitene de hazır bir kod ekleyeceksin. Önce bilgilerini kontrol et, sonra adımları sırayla yap." },
+  en: { h0: "The fix for a business without a website", p0: "You'll make two registrations: Google and Bing. No website needed. Check your details first, then do the steps in order.",
+        h1: "The fix for a business with a website", p1: "You'll make two registrations and add one ready-made code to your site. Check your details first, then do the steps in order." }
+};
+function solRender() {
+  const k = GS._site === "1" ? "1" : "0", T = SOLT[lang] || SOLT.tr;
+  $("solH").textContent = T["h" + k]; $("solP").textContent = T["p" + k];
+}
+function go(n, scroll = true) {
+  if (n === 3 && GS._site === undefined) n = 2;
+  STAGE = n; REACHED = Math.max(REACHED, n);
+  document.querySelectorAll("[data-stage]").forEach(el => el.hidden = el.dataset.stage !== String(n));
+  document.querySelectorAll("#wiz li").forEach(li => {
+    const k = +li.dataset.st; li.toggleAttribute("aria-current", false);
+    if (k === n) li.setAttribute("aria-current", "step");
+    li.classList.toggle("ok", k < n);
+    li.querySelector("button").disabled = k > REACHED;
+  });
+  if (n === 3) { solRender(); renderGuide(); }
+  if (typeof vStop === "function") vStop();
+  if (scroll) window.scrollTo({ top: 0, behavior: "smooth" });
+}
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b && !b.disabled) go(+b.dataset.go); });
+$("toStep2").addEventListener("click", () => go(2));
 /* ---------- Init ---------- */
 fillCats();
 $("bName").value = $("cName").value;
@@ -1232,6 +1302,7 @@ renderQuestions();
 renderSvcRows();
 updateAll();
 try { const q = new URLSearchParams(location.search).get("lang"); const st = localStorage.getItem("inal.lang"); if (q === "en" || (!q && st === "en")) setLang("en"); } catch (e) {}
+go(1, false);
 </script>
 <script data-goatcounter="https://inaldigital.goatcounter.com/count" async src="/gc/count.js"></script>
 </body>
