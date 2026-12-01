@@ -169,3 +169,7 @@ a.kick{text-decoration:none;color:var(--mut)}a.kick:hover{border-color:rgba(255,
 .tarimart .stamp{z-index:3;left:5%;top:auto;bottom:12%;transform:rotate(-10deg);background:rgba(23,67,31,.92);border:2px solid #7fd99a;color:#d9ffe4;letter-spacing:1px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 @media (max-width:900px){.pick{grid-template-columns:minmax(0,1fr);gap:10px;max-width:520px}.pick a{padding:12px 14px 12px 12px}.pick img{width:48px;height:48px}.pick b{font-size:21px}}
 .contact .ctas{gap:12px}
+.testlink{display:flex;flex-direction:column;gap:2px;margin-top:18px;padding:14px 18px;border-radius:16px;border:1px dashed rgba(255,90,60,.55);background:rgba(255,90,60,.07);text-decoration:none;color:#fff;max-width:440px;transition:background .2s,border-color .2s}
+.testlink:hover{background:rgba(255,90,60,.14);border-style:solid}
+.testlink b{font:700 12px Barlow;letter-spacing:2px;text-transform:uppercase;color:var(--acc)}
+.testlink span{font:700 20px/1.2 "Barlow Condensed"}
