@@ -20,3 +20,4 @@
 .gi{margin:0}.gi img{width:100%;border-radius:20px;border:1px solid var(--ln);box-shadow:0 30px 70px rgba(0,0,0,.45)}
 .gi figcaption{margin-top:12px;color:var(--mut);font-weight:600}
 @media (max-width:900px){.pgrid,.fgrid,.steps,.gal{grid-template-columns:minmax(0,1fr)}}
+.gal .gi:nth-child(3){grid-column:1/-1;max-width:420px;justify-self:center;width:100%}
