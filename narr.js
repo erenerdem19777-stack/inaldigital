@@ -45,14 +45,14 @@ const siteLang=()=>document.documentElement.lang==='en'?'en':'tr';
 let voices=[];const listeners=[];
 const load=()=>{try{voices=speechSynthesis.getVoices()||[]}catch(e){voices=[]}listeners.forEach(f=>f())};
 if(ok){load();try{speechSynthesis.addEventListener('voiceschanged',load)}catch(e){speechSynthesis.onvoiceschanged=load}}
-const EN_PREF=/female|sonia|libby|serena|kate|martha|hazel|susan|stephanie|maisie|amy|emma/i;
+const EN_PREF=/google us english|samantha|zira|aria|jenny|ava|allison|female/i;
 const vfor=l=>{const all=voices.filter(v=>new RegExp('^'+l,'i').test(v.lang));if(l!=='en')return all;
-  const sc=x=>(/^en[-_]gb/i.test(x.lang)?0:2)+(EN_PREF.test(x.name)?0:1);return all.slice().sort((a,b)=>sc(a)-sc(b))};
+  const sc=x=>(/^en[-_]us/i.test(x.lang)?0:2)+(EN_PREF.test(x.name)?0:1);return all.slice().sort((a,b)=>sc(a)-sc(b))};
 // Coach Board Pro ile aynı seçim: dildeki ilk ses; kullanıcı başka bir ses seçtiyse o
-const pickVoice=l=>{const want=store('inal.voice.'+l);const list=vfor(l);return list.find(v=>v.name===want)||list[0]||null};
+const pickVoice=l=>vfor(l)[0]||null;
 const rate=()=>+(store('inal.rate')||'1');
 let current=null;
-function say(text,l,v){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=l==='en'?'en-GB':'tr-TR';const vc=pickVoice(l);if(vc){try{u.voice=vc}catch(e){}}u.rate=rate();current=v;speechSynthesis.speak(u)}catch(e){}}
+function say(text,l,v){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=l==='en'?'en-US':'tr-TR';const vc=pickVoice(l);if(vc){try{u.voice=vc}catch(e){}}u.rate=rate();current=v;speechSynthesis.speak(u)}catch(e){}}
 const T={tr:{nar:'Anlatım',orig:'Orijinal ses',tr:'🇹🇷 Türkçe',en:'🇬🇧 English',off:'🔇 Kapalı',voice:'Ses',speed:'Hız',none:'Cihazında bu dilde ses yok; cihaz sesi kullanılacak',test:'Dene'},
          en:{nar:'Narration',orig:'Original audio',tr:'🇹🇷 Turkish',en:'🇬🇧 English',off:'🔇 Off',voice:'Voice',speed:'Speed',none:'No voice for this language on your device; the default voice will be used',test:'Try'}};
 document.querySelectorAll('video[data-narr]').forEach(v=>{
@@ -70,15 +70,14 @@ document.querySelectorAll('video[data-narr]').forEach(v=>{
   const render=()=>{const L=T[siteLang()];const cur=mode==='auto'?siteLang():mode;
     const list=active()?vfor(lang()):[];const pv=pickVoice(lang());
     g.innerHTML='<span>'+L.nar+'</span>'+modes.map(m=>`<button type="button" class="narr" data-m="${m}" aria-pressed="${cur===m}">${m==='orig'?'🔈 '+L.orig:L[m]}</button>`).join('')+
-      (active()?`<label class="nsel"><span>${L.voice}</span><select data-k="voice">${list.length?list.map(x=>`<option${pv&&x.name===pv.name?' selected':''}>${x.name.replace(/</g,'')}</option>`).join(''):`<option>—</option>`}</select></label>
-       <label class="nsel"><span>${L.speed}</span><select data-k="rate">${['0.75','1','1.25','1.5'].map(r=>`<option value="${r}"${+r===rate()?' selected':''}>${r}x</option>`).join('')}</select></label>
+      (active()?`<label class="nsel"><span>${L.speed}</span><select data-k="rate">${['0.75','1','1.25','1.5'].map(r=>`<option value="${r}"${+r===rate()?' selected':''}>${r}x</option>`).join('')}</select></label>
        <button type="button" class="narr" data-test>▶ ${L.test}</button>`+(list.length?'':`<small class="nnote">${L.none}</small>`):'')};
   const applyAudio=()=>{if(opt){v.muted=mode==='tr'}else{const b=v.dataset.vol?+v.dataset.vol:(v.dataset.vol=v.volume,v.volume);v.volume=active()?Math.min(b,.45):b}};
   let last=-1;
   g.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){mode=b.dataset.m;store(key,mode);try{speechSynthesis.cancel()}catch(x){}last=-1;applyAudio();render();return}
     if(e.target.closest('[data-test]')){const c=set[lang()]||set.tr;say(c[0][1],lang(),null)}});
   g.addEventListener('change',e=>{const s=e.target.closest('select');if(!s)return;
-    if(s.dataset.k==='voice')store('inal.voice.'+lang(),s.value);else store('inal.rate',s.value);
+    store('inal.rate',s.value);
     try{speechSynthesis.cancel()}catch(x){}last=-1});
   listeners.push(render);render();(box||v).insertAdjacentElement('afterend',g);
   const lb=document.getElementById('lang');if(lb)lb.addEventListener('click',()=>setTimeout(render,0));

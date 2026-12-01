@@ -472,7 +472,6 @@
         <span class="vst" id="vstat"><i></i><span data-i18n="vChk">Ses kontrol ediliyor…</span></span>
         <label class="vchk"><input type="checkbox" id="vOn" checked> <span data-i18n="vNarr">Sesli anlatım</span></label>
         <label class="vsel"><span data-i18n="vLangL">Dil</span><select id="vLangSel"><option value="tr">🇹🇷 Türkçe</option><option value="en">🇬🇧 English</option></select></label>
-        <label class="vsel"><span data-i18n="vVoice">Ses</span><select id="vVoice"></select></label>
         <label class="vsel"><span data-i18n="vSpeed">Hız</span><select id="vRate"><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option></select></label>
         <button type="button" class="btn btn-ghost btn-sm" id="vAll" data-i18n="vAll">🔊 Adımları sırayla dinle</button>
       </div>
@@ -1130,17 +1129,16 @@ const VOK = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
 const vStore = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
 let vList = [];
 const vLang = () => { const v = vStore("oncu.narr.lang"); return v === "en" || v === "tr" ? v : (lang === "en" ? "en" : "tr"); };
-const EN_PREF = /female|sonia|libby|serena|kate|martha|hazel|susan|stephanie|maisie|amy|emma/i;
+const EN_PREF = /google us english|samantha|zira|aria|jenny|ava|allison|female/i;
 const vAll = l => { const all = vList.filter(x => new RegExp("^" + l, "i").test(x.lang));
   if (l !== "en") return all;
-  const score = x => (/^en[-_]gb/i.test(x.lang) ? 0 : 2) + (EN_PREF.test(x.name) ? 0 : 1);
+  const score = x => (/^en[-_]us/i.test(x.lang) ? 0 : 2) + (EN_PREF.test(x.name) ? 0 : 1);
   return all.slice().sort((a, b) => score(a) - score(b)); };
-const vPick = () => { const l = vLang(); const all = vAll(l); const want = vStore("inal.voice." + l); return all.find(x => x.name === want) || all[0] || null; };
+const vPick = () => vAll(vLang())[0] || null;
 function vRender() {
   const T = GTXT[lang]; const st = $("vstat");
-  if (!VOK) { st.innerHTML = `<i style="background:#C4372C"></i>${esc(T.vNo)}`; ["vOn", "vVoice", "vRate", "vAll"].forEach(id => $(id).disabled = true); return; }
+  if (!VOK) { st.innerHTML = `<i style="background:#C4372C"></i>${esc(T.vNo)}`; ["vOn", "vLangSel", "vRate", "vAll"].forEach(id => $(id).disabled = true); return; }
   const l = vLang(); const all = vAll(l); const pv = vPick(); $("vLangSel").value = l;
-  $("vVoice").innerHTML = all.length ? all.map(x => `<option${pv && x.name === pv.name ? " selected" : ""}>${esc(x.name)}</option>`).join("") : "<option>—</option>";
   const TL = GTXT[l]; st.innerHTML = `<i></i>${esc(pv ? TL.vReady(pv.name) : TL.vNone)}`;
 }
 function vLoad() { try { vList = speechSynthesis.getVoices() || []; } catch (e) { vList = []; } vRender(); }
@@ -1148,14 +1146,13 @@ if (VOK) { vLoad(); try { speechSynthesis.addEventListener("voiceschanged", vLoa
 $("vOn").checked = vStore("oncu.narr") !== "0";
 $("vRate").value = vStore("inal.rate") || "1";
 $("vOn").addEventListener("change", () => { vStore("oncu.narr", $("vOn").checked ? "1" : "0"); if (!$("vOn").checked) vStop(); });
-$("vVoice").addEventListener("change", () => { vStore("inal.voice." + vLang(), $("vVoice").value); vRender(); });
 $("vRate").addEventListener("change", () => vStore("inal.rate", $("vRate").value));
 $("vLangSel").addEventListener("change", () => { vStore("oncu.narr.lang", $("vLangSel").value); vStop(); vRender(); });
 function vStop() { try { speechSynthesis.cancel(); } catch (e) {} document.querySelectorAll(".gsay").forEach(b => b.setAttribute("aria-pressed", "false")); }
 function vSpeak(texts, onEach) {
   if (!VOK || !$("vOn").checked) return;
   vStop(); const pv = vPick(); const rate = +($("vRate").value || 1);
-  texts.forEach((t, i) => { const u = new SpeechSynthesisUtterance(t); u.lang = vLang() === "en" ? "en-GB" : "tr-TR"; if (pv) { try { u.voice = pv; } catch (e) {} } u.rate = rate; if (onEach) u.onstart = () => onEach(i); if (i === texts.length - 1) u.onend = () => vStop(); speechSynthesis.speak(u); });
+  texts.forEach((t, i) => { const u = new SpeechSynthesisUtterance(t); u.lang = vLang() === "en" ? "en-US" : "tr-TR"; if (pv) { try { u.voice = pv; } catch (e) {} } u.rate = rate; if (onEach) u.onstart = () => onEach(i); if (i === texts.length - 1) u.onend = () => vStop(); speechSynthesis.speak(u); });
 }
 const stepText = st => [st.t + ".", st.w, ...st.s.map((x, i) => `${i + 1}. ${x}`), st.tip || ""].filter(Boolean).join(" ");
 $("gSteps").addEventListener("click", (e) => {
