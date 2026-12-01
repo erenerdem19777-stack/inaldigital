@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Ajanda demo · İNAL Digital</title>
+<title>Ajanda · İNAL Digital</title>
 <meta name="description" content="Esnafı yapay zekâ asistanlarının bulabildiği, anlayabildiği ve iş verebildiği hale getirir. Ek olarak müşteriler üyeliksiz sipariş verir." />
 <link rel="icon" type="image/png" href="../ajanda-icon.png" />
 <link rel="canonical" href="https://inaldigital.com/ajanda/demo.html" />
@@ -372,6 +372,33 @@ body:not(.shop-mode) .gtop .lang { display: none; }
   #v-shop .waitlist input { flex: 1 1 240px; }
   #v-shop .wl-msg { margin-top: 12px; font-weight: 600; color: var(--acik); min-height: 1.4em; }
 
+  #v-shop [hidden] { display: none !important; }
+  #v-shop .gq { max-width: 720px; margin-top: 30px; }
+  #v-shop .gq h3 { font-family: var(--display); font-size: 1.5rem; line-height: 1.15; }
+  #v-shop .gqb { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  #v-shop .gqb .btn[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  #v-shop .gprog { display: flex; align-items: center; gap: 14px; margin-top: 26px; max-width: 720px; font-weight: 600; }
+  #v-shop .gbar { flex: 1; height: 10px; border-radius: 999px; background: #dde3ea; overflow: hidden; }
+  #v-shop .gbar i { display: block; height: 100%; width: 0; background: var(--acik); transition: width .3s; }
+  #v-shop .gsteps { list-style: none; margin-top: 18px; display: grid; gap: 16px; max-width: 860px; counter-reset: gs; }
+  #v-shop .gstep { background: var(--card); border: 1.5px solid var(--line); border-radius: 20px; padding: 22px 22px 18px; counter-increment: gs; }
+  #v-shop .gstep.done { border-color: var(--acik); }
+  #v-shop .gstep > header { display: flex; gap: 14px; align-items: flex-start; }
+  #v-shop .gstep > header::before { content: counter(gs); flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--cini); color: #fff; display: grid; place-items: center; font: 800 1.05rem var(--display); }
+  #v-shop .gstep.done > header::before { content: "✓"; background: var(--acik); }
+  #v-shop .gstep h3 { font-family: var(--display); font-size: 1.3rem; line-height: 1.2; }
+  #v-shop .gstep .why { color: var(--ink-soft); margin-top: 4px; font-size: 0.97rem; }
+  #v-shop .gstep ol.how { margin: 14px 0 0 22px; display: grid; gap: 6px; font-size: 0.98rem; }
+  #v-shop .gcopy { margin-top: 14px; display: grid; gap: 10px; }
+  #v-shop .gc { border: 1.5px solid var(--line); border-radius: 12px; overflow: hidden; }
+  #v-shop .gc > div { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 7px 10px 7px 14px; background: #F3F5F8; font-size: 0.85rem; font-weight: 700; color: var(--ink-soft); }
+  #v-shop .gc pre { margin: 0; padding: 12px 14px; font: 0.92rem/1.5 var(--body); white-space: pre-wrap; word-break: break-word; background: #fff; }
+  #v-shop .gc pre.code { font: 0.78rem/1.5 ui-monospace, Menlo, Consolas, monospace; max-height: 220px; overflow: auto; }
+  #v-shop .gc button { border: 0; background: var(--cini); color: #fff; font: 700 0.82rem var(--body); padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+  #v-shop .gtip { margin-top: 12px; background: #FFF6DC; border-radius: 12px; padding: 10px 14px; font-size: 0.92rem; }
+  #v-shop .gact { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 16px; }
+  #v-shop .gact label { display: flex; gap: 8px; align-items: center; font-weight: 600; cursor: pointer; }
+  #v-shop .gact input { width: 20px; height: 20px; accent-color: var(--acik); }
   #v-shop footer { padding: 36px 0 48px; color: var(--ink-soft); font-size: 0.88rem; }
   #v-shop footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 
@@ -404,7 +431,7 @@ body:not(.shop-mode) .gtop .lang { display: none; }
   <div class="wrap hero">
     <div>
       <h1 data-i18n="heroH">Müşterinin yapay zekâsı seni bulabiliyor mu?</h1>
-      <p class="lede" data-i18n="heroP">İnsanlar artık arama yapmıyor, asistanlarına iş veriyor. Asistan fiyatını, saatini ve müsaitliğini okuyamadığı dükkânı atlıyor. Ajanda, esnafı yapay zekânın görebildiği ve randevu verebildiği hale getirir.</p>
+      <p class="lede" data-i18n="heroP">İnsanlar artık arama yapmıyor, asistanlarına iş veriyor. Asistan fiyatını, saatini ve menünü okuyamadığı dükkânı atlıyor. Ajanda, esnafa yapay zekâ asistanlarında nasıl görüneceğini adım adım gösterir ve yazacağı her şeyi hazırlar.</p>
       <div class="prompt-strip" aria-live="off">
         <small data-i18n="promptLabel">Bir müşteri bugün asistanına şunu yazıyor:</small>
         <span class="typed" id="typed"></span>
@@ -448,7 +475,7 @@ body:not(.shop-mode) .gtop .lang { display: none; }
         </div>
         <div class="agent-says"><b data-i18n="agentSays">Bir asistanın vereceği muhtemel cevap</b><span id="agentText"></span></div>
         <ul class="fixes" id="fixes"></ul>
-        <a class="btn btn-sign full" href="#olustur" data-i18n="fixBtn">Eksikleri iki dakikada tamamla</a>
+        <a class="btn btn-sign full" href="#olustur" data-i18n="fixBtn">Eksikleri adım adım tamamla</a>
         <p class="honest" data-i18n="honest">Bu test verdiğin cevaplara göre hesaplanır; canlı bir yapay zekâ sorgusu yapmaz. Ölçüt: asistanların bir işletmeyi önermek için ihtiyaç duyduğu bilgiler.</p>
       </div>
     </form>
@@ -458,7 +485,7 @@ body:not(.shop-mode) .gtop .lang { display: none; }
   <section class="block alt" id="olustur">
     <div class="wrap">
       <h2 class="sec-h" data-i18n="buildH">Dükkânını yapay zekâya tanıt</h2>
-      <p class="sec-p" data-i18n="buildP">Formu doldur. Sağda iki şey birden oluşur: müşterinin gördüğü vitrin ve asistanların okuduğu makine dili. Tabela çalışma saatlerine göre kendiliğinden döner; senin bir şey yapmana gerek yok.</p>
+      <p class="sec-p" data-i18n="buildP">Bilgilerini bir kere yaz: ne iş yaptığın, fiyatların, saatlerin. Sağda vitrinin oluşur. Aşağıdaki rehber, bunları Google’a ve diğer yerlere nasıl ekleyeceğini adım adım gösterir.</p>
 
       <div class="builder">
         <form class="panel" id="buildForm" novalidate>
@@ -529,12 +556,12 @@ body:not(.shop-mode) .gtop .lang { display: none; }
             <div class="hours-line" id="pHours"></div>
           </div>
 
-          <div class="tabs" role="tablist" aria-label="Çıktılar">
+          <div class="tabs" role="tablist" aria-label="Çıktılar" hidden>
             <button class="tab" role="tab" aria-selected="true" data-tab="jsonld" data-i18n="tabSchema">Arama motorları</button>
             <button class="tab" role="tab" aria-selected="false" data-tab="llms" data-i18n="tabLlms">Yapay zekâ özeti</button>
             <button class="tab" role="tab" aria-selected="false" data-tab="agent" data-i18n="tabAgent">Ajan kartı</button>
           </div>
-          <div class="codebox" role="tabpanel">
+          <div class="codebox" role="tabpanel" hidden>
             <p class="what" id="codeWhat"></p>
             <pre id="codeOut"></pre>
             <div class="code-actions">
@@ -547,8 +574,25 @@ body:not(.shop-mode) .gtop .lang { display: none; }
     </div>
   </section>
 
+
+  <!-- GUIDE: introduce the business to AI, step by step -->
+  <section class="block" id="rehber">
+    <div class="wrap">
+      <h2 class="sec-h" data-i18n="gH">Yapay zekâya tanıt: adım adım</h2>
+      <p class="sec-p" data-i18n="gP">Yukarıda bilgilerini bir kere yazdın. Şimdi bunları yapay zekâ asistanlarının baktığı yerlere ekleyeceksin. Hepsi ücretsiz. Yazacakların hazır; sadece kopyala ve yapıştır.</p>
+      <div class="gq panel">
+        <h3 data-i18n="gQ">İşletmenin bir web sitesi var mı?</h3>
+        <p class="sub" data-i18n="gQs">Cevabına göre sana uygun adımları göstereceğiz.</p>
+        <div class="gqb"><button type="button" class="btn btn-ghost" data-web="0" data-i18n="gNo">Hayır, yok</button><button type="button" class="btn btn-ghost" data-web="1" data-i18n="gYes">Evet, var</button></div>
+      </div>
+      <div class="gprog" id="gProg" hidden><div class="gbar"><i id="gBar"></i></div><span id="gProgT"></span></div>
+      <ol class="gsteps" id="gSteps"></ol>
+      <p class="honest" data-i18n="gNote">Ajanda bu bilgileri hiçbir yere göndermez; hepsi senin tarayıcında kalır. Kayıtları Google ve Microsoft'un kendi sayfalarında sen yaparsın, profilin sahibi de sen olursun. Yapay zekâ asistanlarının seni önermesinin garantisi yoktur, ama bu adımlar bulunma ihtimalini çok artırır.</p>
+    </div>
+  </section>
+
   <!-- SIMULATION -->
-  <section class="block" id="simulasyon">
+  <section class="block" id="simulasyon" hidden>
     <div class="wrap">
       <h2 class="sec-h" data-i18n="simH">Bir asistan seni nasıl buluyor?</h2>
       <p class="sec-p" data-i18n="simP">Aşağıdaki canlandırma, yukarıda oluşturduğun profili kullanır. Esnafın WhatsApp'tan vereceği cevabı seç ve oynat.</p>
@@ -574,14 +618,14 @@ body:not(.shop-mode) .gtop .lang { display: none; }
       <h2 class="sec-h" data-i18n="howH">Üç adımda görünür ol</h2>
       <div class="steps">
         <div class="step"><div class="n">1</div><h3 data-i18n="s1h">Ölç</h3><p data-i18n="s1p">Hazırlık testi, asistanların seni neden atladığını gösterir.</p></div>
-        <div class="step"><div class="n">2</div><h3 data-i18n="s2h">Tanıt</h3><p data-i18n="s2p">İki dakikalık form, dükkânını hem insanların hem yapay zekânın okuyabileceği tek bir profile çevirir.</p></div>
-        <div class="step"><div class="n">3</div><h3 data-i18n="s3h">İş al</h3><p data-i18n="s3p">Asistanlardan gelen talepler WhatsApp'ına düşer. Onayla ya da başka saat öner; programa girmen gerekmez.</p></div>
+        <div class="step"><div class="n">2</div><h3 data-i18n="s2h">Tanıt</h3><p data-i18n="s2p">Bilgilerini bir kere yaz; Ajanda, Google’a ve Bing’e eklemen gereken her şeyi kopyala-yapıştır hazır verir.</p></div>
+        <div class="step"><div class="n">3</div><h3 data-i18n="s3h">Bulun</h3><p data-i18n="s3p">Müşteriler seni Google’da, Haritalar’da ve yapay zekâ asistanlarında bulur; sana telefonla ya da WhatsApp’tan ulaşır.</p></div>
       </div>
     </div>
   </section>
 
   <!-- PLANS -->
-  <section class="block" id="planlar">
+  <section class="block" id="planlar" hidden>
     <div class="wrap">
       <h2 class="sec-h" data-i18n="plansH">Görünür olmak ücretsiz</h2>
       <p class="sec-p" data-i18n="plansP">Profil, vitrin sayfası ve yapay zekâ çıktıları her zaman ücretsiz. Ücret yalnızca sana iş getirdiğimizde başlar.</p>
@@ -618,8 +662,8 @@ body:not(.shop-mode) .gtop .lang { display: none; }
         <div><h3 data-i18n="visionH">Vizyon</h3><p data-i18n="visionP">Mahalledeki ustanın, dünyanın en büyük zincirleriyle aynı yapay zekâ vitrininde yer aldığı bir pazar.</p></div>
         <div><h3 data-i18n="missionH">Misyon</h3><p data-i18n="missionP">Küçük işletmeleri, yapay zekâ asistanlarının bulabildiği, anlayabildiği ve iş verebildiği hale getirmek; bunu teknik bilgi gerektirmeden, iki dakikada yapmak.</p></div>
       </div>
-      <div class="waitlist"><a class="btn btn-sign" href="mailto:inaldigitaltr@gmail.com?subject=Ajanda%20erken%20eri%C5%9Fim" data-i18n="wlBtn">Erken erişim için bize yaz</a></div>
-      <p class="wl-msg" data-i18n="wlNote" style="color:#DDE4F5;font-weight:500">Bu demo hiçbir bilgi toplamaz; e-postan yalnızca sen gönderirsen bize ulaşır.</p>
+      <div class="waitlist"><a class="btn btn-sign" href="mailto:inaldigitaltr@gmail.com?subject=Ajanda" data-i18n="wlBtn">Soru ya da öneri için bize yaz</a></div>
+      <p class="wl-msg" data-i18n="wlNote" style="color:#DDE4F5;font-weight:500">Ajanda hiçbir bilgi toplamaz; e-postan yalnızca sen gönderirsen bize ulaşır.</p>
     </div>
   </section>
 </main>
@@ -943,16 +987,21 @@ const QUESTIONS = [
 
 const I18N = {
   en: {
-    navBuild: "Build profile", navSim: "How it works", navPlans: "Plans",
+    navBuild: "Build profile",
+    buildP: "Enter your details once: what you do, your prices, your hours. Your storefront appears on the right. The guide below shows, step by step, how to add them to Google and other places.",
+    gH: "Introduce yourself to AI, step by step", gP: "You entered your details above. Now you'll add them where AI assistants look. Everything is free. The text is ready; just copy and paste.",
+    gQ: "Does your business have a website?", gQs: "We'll show the steps that fit you.", gNo: "No, it doesn't", gYes: "Yes, it does",
+    gNote: "Ajanda sends this information nowhere; it all stays in your browser. You register on Google's and Microsoft's own pages, and you own your profile. There is no guarantee AI assistants will recommend you, but these steps make it much more likely.",
+    fixBtn: "Fix the gaps step by step", s3h: "Get found", navSim: "How it works", navPlans: "Plans",
     heroH: "Can your customer's AI find you?",
-    heroP: "People no longer search, they hand the job to their assistant. Assistants skip any shop whose prices, hours and availability they can't read. Ajanda makes small businesses visible and bookable to AI.",
+    heroP: "People no longer search; they hand the job to their assistant. Assistants skip any shop whose prices, hours and menu they can't read. Ajanda shows small businesses, step by step, how to appear in AI assistants and prepares everything they need to type.",
     promptLabel: "A customer types this to their assistant today:",
     checkH: "Readiness check", checkSub: "In one minute, see how well AI assistants can read your business.",
     fName: "Business name", fCat: "What do you do?", fArea: "Area / city", checkBtn: "Measure my readiness",
     agentSays: "What an assistant would likely answer", fixBtn: "Fix the gaps in two minutes",
     honest: "This check is calculated from your answers; it doesn't query a live AI. The criteria are the facts assistants need before recommending a business.",
     buildH: "Introduce your shop to AI",
-    buildP: "Fill in the form. Two things appear on the right: the storefront customers see and the machine language assistants read. The sign flips by itself with your opening hours; you don't have to do anything.",
+    buildP_old: "Fill in the form. Two things appear on the right: the storefront customers see and the machine language assistants read. The sign flips by itself with your opening hours; you don't have to do anything.",
     fPhone: "Phone", fDistrict: "District", fCity: "City", fHours: "Opening hours", weekdays: "Weekdays", saturday: "Saturday", sunClosed: "Closed on Sundays",
     fSvc: "Services and price range (₺)", addSvc: "Add service", svcHint: "Exact prices aren't required; a range is enough for assistants to recommend you.",
     acceptBook: "Accept booking requests from assistants", speakEn: "I also serve customers in English",
@@ -963,15 +1012,15 @@ const I18N = {
     simH: "How does an assistant find you?", simP: "This walkthrough uses the profile you built above. Pick the owner's WhatsApp reply and play it.",
     phoneTop: "Customer's assistant · walkthrough", traceH: "What the assistant does behind the scenes", play: "Play walkthrough",
     howH: "Get visible in three steps", s1h: "Measure", s1p: "The readiness check shows why assistants skip you.",
-    s2h: "Introduce", s2p: "A two-minute form turns your shop into one profile that both people and AI can read.",
-    s3h: "Get work", s3p: "Requests from assistants land in your WhatsApp. Confirm or suggest another time; no need to open the app.",
+    s2h: "Introduce", s2p: "Enter your details once; Ajanda gives you everything to add to Google and Bing, ready to copy and paste.",
+    s3h: "Get work", s3p: "Customers find you on Google, Maps and AI assistants, and reach you by phone or WhatsApp.",
     plansH: "Being visible is free", plansP: "Your profile, storefront page and AI outputs are always free. You only pay once we bring you work.",
     freeH: "Shop", freePrice: "Free", f1: "Readiness check and monthly report", f2: "Storefront page and AI profile", f3: "Automatic open / closed from your hours", f4: "10 booking requests a month",
     proH: "Shop Pro", proPrice: "At launch", proPriceSub: "price to be announced", p1: "Unlimited booking requests", p2: "One-tap confirmation in WhatsApp", p3: "Weekly report on which questions you were recommended for", p4: "Multilingual profile, visible to tourists",
     manH: "In the age of AI, no small business should be invisible.",
     visionH: "Vision", visionP: "A market where the neighbourhood craftsman sits in the same AI storefront as the world's largest chains.",
     missionH: "Mission", missionP: "Make small businesses findable, understandable and bookable by AI assistants, with no technical skill, in two minutes.",
-    wlLabel: "Phone or email", wlPh: "Phone or email", wlBtn: "Write to us for early access", wlNote: "This demo collects no data; we only get your email if you send it.",
+    wlLabel: "Phone or email", wlPh: "Phone or email", wlBtn: "Write to us with questions or ideas", wlNote: "Ajanda collects no data; we only get your email if you send it.",
     footNote: "Ajanda is a working name. This page is a product demo.",
     yes: "Yes", no: "No",
     v1: "Assistants can recommend you", v2: "Assistants find you, but hesitate", v3: "Assistants mostly skip you",
@@ -1297,6 +1346,7 @@ function updateAll() {
   $("codeOut").textContent = out;
   $("codeWhat").textContent = state.tab === "jsonld" ? t("whatJsonld") : state.tab === "llms" ? t("whatLlms") : t("whatAgent");
   renderTrace(false);
+  if (typeof renderGuide === "function") renderGuide();
 }
 
 document.querySelectorAll(".tab").forEach(tb => tb.addEventListener("click", () => {
@@ -1336,6 +1386,105 @@ a.b{display:block;text-align:center;margin-top:16px;background:#F4C430;color:#17
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${p.slug}.html`;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   toast(t("downloaded"));
+});
+
+
+/* ---------- Guide: introduce the business to AI ---------- */
+const GTXT = {
+  tr: {
+    prog: (a, b) => `${b} adımdan ${a} tanesi tamam`,
+    done: "Bunu yaptım", copy: "Kopyala", copied: "Kopyalandı",
+    g_t: "Google İşletme Profili’ni aç (en önemli adım)",
+    g_w: "Google Arama, Google Haritalar ve Google’ın yapay zekâsı işletme bilgisini buradan alır. Ücretsizdir.",
+    g_s: ["Aşağıdaki düğmeye bas ve Gmail hesabınla giriş yap.", "İşletmenin adını yaz. Google işletmeni zaten tanıyorsa “Bu benim işletmem” de.", "Kategori, telefon ve adres sorulunca aşağıdaki hazır bilgileri kopyalayıp yapıştır.", "Google, işletmenin sahibi olduğunu doğrulamak isteyecek (kısa bir video, telefon ya da posta). Bu birkaç gün sürebilir.", "Onaylanınca “Profili düzenle”ye gir: saatlerini, açıklamanı ve menünü yapıştır. Birkaç fotoğraf ekle."],
+    g_b: "Google İşletme Profili’ni aç",
+    g_tip: "Kolay yol: menünün net bir fotoğrafını “Menü” bölümüne yükle; Google fiyatlarıyla birlikte listeye çevirebilir. Sonra kontrol et.",
+    b_t: "Bing Places’e tek tuşla aktar",
+    b_w: "Microsoft’un yapay zekâsı Copilot ve Bing’i kullanan diğer asistanlar buraya bakar. Ücretsizdir.",
+    b_s: ["Aşağıdaki düğmeye bas.", "“Google’dan içe aktar” seçeneğini seç ve aynı Gmail hesabınla giriş yap.", "İşletmeni seç ve onayla. Bilgilerin Google’dan kendiliğinden gelir."],
+    b_b: "Bing Places’i aç",
+    b_tip: "Bu adımı Google profilin onaylandıktan sonra yap.",
+    w_t: "Web sitene tek kod ekle",
+    w_w: "Siten varsa, yapay zekânın siteni doğru okuması için bu kodu ekle. Sitende bir değişiklik görünmez.",
+    w_s: ["Aşağıdaki kodu kopyala.", "Sitenin yönetim paneline gir. “Başlık kodu”, “Head kodu” ya da “Özel kod” alanını bul. WordPress kullanıyorsan “WPCode” gibi ücretsiz bir eklenti bu alanı verir.", "Kodu oraya yapıştır ve kaydet.", "Sitende menün, fiyatların ve saatlerin düz yazıyla da yazsın; sadece resim olarak değil."],
+    w_tip: "Siteni bir firma yaptıysa bu kodu onlara gönder; iki dakikalık bir iştir.",
+    c_t: "Kontrol et",
+    c_w: "Birkaç gün sonra işletmen yapay zekâda ve haritada görünüyor mu, bak.",
+    c_s: ["Telefonunda Google Haritalar’ı aç, işletmenin adını yaz. Saatlerin, menün ve telefonun doğru görünüyor mu?", "Bir yapay zekâ asistanına (ChatGPT, Gemini, Copilot) aşağıdaki soruyu sor.", "Bilgilerin değişince (fiyat, saat) Google profilini de güncelle."],
+    k_cat: "Kategori", k_desc: "Açıklama", k_phone: "Telefon", k_addr: "Adres", k_hours: "Çalışma saatleri", k_menu: "Menü / hizmetler ve fiyatlar", k_code: "Web siteni için kod", k_ask: "Asistana soracağın soru",
+    addrNote: "(Sokak ve kapı numaranı da ekle.)",
+    cats: { food: "Hamburger restoranı", auto: "Oto elektrikçi", barber: "Berber", vet: "Veteriner", plumb: "Tesisatçı", elec: "Elektrikçi", tailor: "Terzi", dent: "Diş kliniği" },
+    desc: (p, c) => `${p.name}, ${p.district}${p.city ? ", " + p.city : ""} bölgesinde ${c.toLocaleLowerCase("tr")}. ${p.services.map(s => s.name).join(", ")}.${p.phone ? " Bilgi ve sipariş için: " + p.phone + "." : ""}`,
+    days: ["Pazartesi–Cuma", "Cumartesi", "Pazar"], closedW: "kapalı",
+    ask: (p, c) => `${p.district || p.city}'de iyi bir ${c.toLocaleLowerCase("tr")} önerir misin?`
+  },
+  en: {
+    prog: (a, b) => `${a} of ${b} steps done`,
+    done: "I did this", copy: "Copy", copied: "Copied",
+    g_t: "Open a Google Business Profile (the most important step)",
+    g_w: "Google Search, Google Maps and Google's AI take business details from here. It's free.",
+    g_s: ["Press the button below and sign in with your Gmail account.", "Type your business name. If Google already knows your business, choose “This is my business”.", "When asked for category, phone and address, copy and paste the ready details below.", "Google will ask you to verify you own the business (a short video, a call or a postcard). This can take a few days.", "Once verified, open “Edit profile”: paste your hours, description and menu, and add a few photos."],
+    g_b: "Open Google Business Profile",
+    g_tip: "Easy way: upload a clear photo of your menu under “Menu”; Google can turn it into a list with prices. Then check it.",
+    b_t: "Copy it to Bing Places in one click",
+    b_w: "Microsoft's AI, Copilot, and other assistants that use Bing look here. It's free.",
+    b_s: ["Press the button below.", "Choose “Import from Google” and sign in with the same Gmail account.", "Pick your business and confirm. Your details come over from Google."],
+    b_b: "Open Bing Places",
+    b_tip: "Do this after your Google profile is verified.",
+    w_t: "Add one piece of code to your website",
+    w_w: "If you have a website, add this code so AI reads it correctly. Nothing changes on your site visually.",
+    w_s: ["Copy the code below.", "Open your site's admin panel and find a “Header code”, “Head code” or “Custom code” field. On WordPress, a free plugin such as “WPCode” gives you this field.", "Paste the code there and save.", "Make sure your menu, prices and hours are also written as text on your site, not only as images."],
+    w_tip: "If a company built your site, send them this code; it takes two minutes.",
+    c_t: "Check it",
+    c_w: "After a few days, check whether your business shows up on the map and in AI.",
+    c_s: ["Open Google Maps on your phone and type your business name. Are your hours, menu and phone correct?", "Ask an AI assistant (ChatGPT, Gemini, Copilot) the question below.", "When your details change (prices, hours), update your Google profile too."],
+    k_cat: "Category", k_desc: "Description", k_phone: "Phone", k_addr: "Address", k_hours: "Opening hours", k_menu: "Menu / services and prices", k_code: "Code for your website", k_ask: "Question to ask the assistant",
+    addrNote: "(Add your street and number too.)",
+    cats: { food: "Hamburger restaurant", auto: "Auto electrician", barber: "Barber shop", vet: "Veterinarian", plumb: "Plumber", elec: "Electrician", tailor: "Tailor", dent: "Dental clinic" },
+    desc: (p, c) => `${p.name} is a ${c.toLowerCase()} in ${p.district}${p.city ? ", " + p.city : ""}. ${p.services.map(s => s.name).join(", ")}.${p.phone ? " Info and orders: " + p.phone + "." : ""}`,
+    days: ["Monday–Friday", "Saturday", "Sunday"], closedW: "closed",
+    ask: (p, c) => `Can you recommend a good ${c.toLowerCase()} in ${p.district || p.city}?`
+  }
+};
+const GS = (() => { let st = {}; try { st = JSON.parse(localStorage.getItem("ajanda.guide") || "{}"); } catch (e) {} return st; })();
+const gsave = () => { try { localStorage.setItem("ajanda.guide", JSON.stringify(GS)); } catch (e) {} };
+function gcopyBlock(label, text, code) {
+  return `<div class="gc"><div><span>${esc(label)}</span><button type="button" data-copy>${esc(GTXT[lang].copy)}</button></div><pre class="${code ? "code" : ""}">${esc(text)}</pre></div>`;
+}
+function renderGuide() {
+  const T = GTXT[lang]; const p = profile();
+  document.querySelectorAll(".gqb [data-web]").forEach(b => b.setAttribute("aria-pressed", String(GS._site === b.dataset.web)));
+  const box = $("gSteps");
+  if (GS._site === undefined) { box.innerHTML = ""; $("gProg").hidden = true; return; }
+  const cat = T.cats[p.cat.id] || (lang === "en" ? p.cat.en : p.cat.tr);
+  const sun = p.sunClosed ? T.closedW : `${p.sOpen}–${p.sClose}`;
+  const hours = `${T.days[0]}: ${p.wOpen}–${p.wClose}\n${T.days[1]}: ${p.sOpen}–${p.sClose}\n${T.days[2]}: ${sun}`;
+  const menu = p.services.map(s => `${s.name} — ${s.max && s.max !== s.min ? s.min + "–" + s.max : s.min} TL`).join("\n");
+  const ld = JSON.parse(buildJsonLd(p)); delete ld["@id"]; delete ld.url; delete ld.potentialAction;
+  const code = `<script type="application/ld+json">\n${JSON.stringify(ld, null, 2).replace(/</g, "\\u003c")}\n</` + `script>`;
+  const steps = [
+    { id: "google", t: T.g_t, w: T.g_w, s: T.g_s, copy: [[T.k_cat, cat], [T.k_phone, p.phone], [T.k_addr, `${p.district}${p.city ? ", " + p.city : ""} ${T.addrNote}`], [T.k_hours, hours], [T.k_desc, T.desc(p, cat)], [T.k_menu, menu]], link: ["https://business.google.com/", T.g_b], tip: T.g_tip },
+    { id: "bing", t: T.b_t, w: T.b_w, s: T.b_s, link: ["https://www.bing.com/forbusiness", T.b_b], tip: T.b_tip }
+  ];
+  if (GS._site === "1") steps.push({ id: "web", t: T.w_t, w: T.w_w, s: T.w_s, copy: [[T.k_code, code, true]], tip: T.w_tip });
+  steps.push({ id: "check", t: T.c_t, w: T.c_w, s: T.c_s, copy: [[T.k_ask, T.ask(p, cat)]] });
+  box.innerHTML = steps.map(st => `<li class="gstep ${GS[st.id] ? "done" : ""}" data-step="${st.id}">
+    <header><div><h3>${esc(st.t)}</h3><p class="why">${esc(st.w)}</p></div></header>
+    <ol class="how">${st.s.map(x => `<li>${esc(x)}</li>`).join("")}</ol>
+    ${st.copy ? `<div class="gcopy">${st.copy.map(c => gcopyBlock(c[0], c[1], c[2])).join("")}</div>` : ""}
+    ${st.tip ? `<p class="gtip">${esc(st.tip)}</p>` : ""}
+    <div class="gact">${st.link ? `<a class="btn btn-main" href="${st.link[0]}" target="_blank" rel="noopener">${esc(st.link[1])}</a>` : ""}
+      <label><input type="checkbox" data-done="${st.id}" ${GS[st.id] ? "checked" : ""}> ${esc(T.done)}</label></div></li>`).join("");
+  const n = steps.filter(st => GS[st.id]).length;
+  $("gProg").hidden = false; $("gBar").style.width = (100 * n / steps.length) + "%"; $("gProgT").textContent = T.prog(n, steps.length);
+}
+document.querySelector(".gqb").addEventListener("click", (e) => { const b = e.target.closest("[data-web]"); if (!b) return; GS._site = b.dataset.web; gsave(); renderGuide(); });
+$("gSteps").addEventListener("change", (e) => { const c = e.target.closest("[data-done]"); if (!c) return; GS[c.dataset.done] = c.checked; gsave(); renderGuide(); });
+$("gSteps").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-copy]"); if (!b) return;
+  const txt = b.closest(".gc").querySelector("pre").textContent;
+  const ok = () => { b.textContent = GTXT[lang].copied; setTimeout(() => b.textContent = GTXT[lang].copy, 1500); };
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).then(ok).catch(() => {}); else { const r = document.createRange(); r.selectNodeContents(b.closest(".gc").querySelector("pre")); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); }
 });
 
 /* ---------- Simulation ---------- */
