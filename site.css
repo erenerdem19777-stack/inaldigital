@@ -200,3 +200,4 @@ a.kick{text-decoration:none;color:var(--mut)}a.kick:hover{border-color:rgba(255,
 .win:hover .go{background:var(--acc);border-color:var(--acc);color:#1d0702}
 @media (max-width:900px){.apps4{grid-template-columns:minmax(0,1fr)}.win{aspect-ratio:4/5}}
 @media (max-width:420px){.win{aspect-ratio:3/4}.win p{font-size:15px}}
+.narrg .nsel{display:inline-flex;align-items:center;gap:6px;color:var(--mut);font:600 15px Barlow}.narrg select{min-height:40px;border-radius:12px;border:1px solid var(--ln);background:var(--bg2);color:#fff;font:600 15px Barlow;padding:0 10px;max-width:220px}.narrg .nnote{flex-basis:100%;color:var(--mut);font-size:13px}

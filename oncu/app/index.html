@@ -254,6 +254,15 @@
   .gq h3 { font-family: var(--display); font-size: 1.5rem; line-height: 1.15; }
   .gqb { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
   .gqb .btn[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .vbar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-top: 18px; max-width: 860px; background: var(--card); border: 1.5px solid var(--line); border-radius: 16px; padding: 12px 16px; }
+  .vst { display: inline-flex; align-items: center; gap: 8px; font-size: 0.9rem; color: var(--ink-soft); flex-basis: 100%; }
+  .vst i { width: 9px; height: 9px; border-radius: 50%; background: var(--acik); flex: none; }
+  .vchk { display: flex; gap: 8px; align-items: center; font-weight: 600; cursor: pointer; }
+  .vchk input { width: 18px; height: 18px; accent-color: var(--cini); }
+  .vsel { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 0.92rem; }
+  .vsel select { width: auto; padding: 7px 10px; font-size: 0.9rem; max-width: 220px; }
+  .gsay { border: 1.5px solid var(--line); background: #fff; border-radius: 10px; padding: 7px 12px; font: 600 0.85rem var(--body); cursor: pointer; color: var(--ink); }
+  .gsay[aria-pressed="true"] { background: var(--cini); color: #fff; border-color: var(--cini); }
   .gprog { display: flex; align-items: center; gap: 14px; margin-top: 26px; max-width: 720px; font-weight: 600; }
   .gbar { flex: 1; height: 10px; border-radius: 999px; background: #dde3ea; overflow: hidden; }
   .gbar i { display: block; height: 100%; width: 0; background: var(--acik); transition: width .3s; }
@@ -348,6 +357,7 @@
         </div>
         <div class="agent-says"><b data-i18n="agentSays">Bir asistanın vereceği muhtemel cevap</b><span id="agentText"></span></div>
         <ul class="fixes" id="fixes"></ul>
+        <button type="button" class="btn btn-ghost btn-sm" id="sayResult" style="margin-top:10px" data-i18n="sayRes">🔊 Sonucu dinle</button>
         <a class="btn btn-sign full" href="#olustur" data-i18n="fixBtn">Eksikleri adım adım tamamla</a>
         <p class="honest" data-i18n="honest">Bu test verdiğin cevaplara göre hesaplanır; canlı bir yapay zekâ sorgusu yapmaz. Ölçüt: asistanların bir işletmeyi önermek için ihtiyaç duyduğu bilgiler.</p>
       </div>
@@ -457,6 +467,13 @@
         <h3 data-i18n="gQ">İşletmenin bir web sitesi var mı?</h3>
         <p class="sub" data-i18n="gQs">Cevabına göre sana uygun adımları göstereceğiz.</p>
         <div class="gqb"><button type="button" class="btn btn-ghost" data-web="0" data-i18n="gNo">Hayır, yok</button><button type="button" class="btn btn-ghost" data-web="1" data-i18n="gYes">Evet, var</button></div>
+      </div>
+      <div class="vbar" id="vbar">
+        <span class="vst" id="vstat"><i></i><span data-i18n="vChk">Ses kontrol ediliyor…</span></span>
+        <label class="vchk"><input type="checkbox" id="vOn" checked> <span data-i18n="vNarr">Sesli anlatım</span></label>
+        <label class="vsel"><span data-i18n="vVoice">Ses</span><select id="vVoice"></select></label>
+        <label class="vsel"><span data-i18n="vSpeed">Hız</span><select id="vRate"><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option></select></label>
+        <button type="button" class="btn btn-ghost btn-sm" id="vAll" data-i18n="vAll">🔊 Adımları sırayla dinle</button>
       </div>
       <div class="gprog" id="gProg" hidden><div class="gbar"><i id="gBar"></i></div><span id="gProgT"></span></div>
       <ol class="gsteps" id="gSteps"></ol>
@@ -600,6 +617,7 @@ const I18N = {
   en: {
     navBuild: "Your details",
     buildP: "Enter your details once: what you do, your prices, your hours. Your storefront appears on the right. The guide below shows, step by step, how to add them to Google and other places.",
+    sayRes: "🔊 Listen to the result", vChk: "Checking voice…", vNarr: "Voice narration", vVoice: "Voice", vSpeed: "Speed", vAll: "🔊 Listen to the steps in order",
     gH: "Introduce yourself to AI, step by step", gP: "You entered your details above. Now you'll add them where AI assistants look. Everything is free. The text is ready; just copy and paste.",
     gQ: "Does your business have a website?", gQs: "We'll show the steps that fit you.", gNo: "No, it doesn't", gYes: "Yes, it does",
     gNote: "Öncü AI sends this information nowhere; it all stays in your browser. You register on Google's and Microsoft's own pages, and you own your profile. There is no guarantee AI assistants will recommend you, but these steps make it much more likely.",
@@ -1003,7 +1021,7 @@ a.b{display:block;text-align:center;margin-top:16px;background:#F4C430;color:#17
 /* ---------- Guide: introduce the business to AI ---------- */
 const GTXT = {
   tr: {
-    prog: (a, b) => `${b} adımdan ${a} tanesi tamam`,
+    prog: (a, b) => `${b} adımdan ${a} tanesi tamam`, listen: "Dinle", vReady: (n) => `Sesli anlatım hazır · Türkçe ses: ${n}`, vNone: "Sesli anlatım hazır · Türkçe ses bulunamadı, cihaz sesi kullanılacak", vNo: "Bu tarayıcı sesli anlatımı desteklemiyor; adımlar ekranda yazılı.",
     done: "Bunu yaptım", copy: "Kopyala", copied: "Kopyalandı",
     g_t: "Google İşletme Profili’ni aç (en önemli adım)",
     g_w: "Google Arama, Google Haritalar ve Google’ın yapay zekâsı işletme bilgisini buradan alır. Ücretsizdir.",
@@ -1030,7 +1048,7 @@ const GTXT = {
     ask: (p, c) => `${p.district || p.city}'de iyi bir ${c.toLocaleLowerCase("tr")} önerir misin?`
   },
   en: {
-    prog: (a, b) => `${a} of ${b} steps done`,
+    prog: (a, b) => `${a} of ${b} steps done`, listen: "Listen", vReady: (n) => `Voice narration ready · English voice: ${n}`, vNone: "Voice narration ready · no English voice found, the device voice will be used", vNo: "This browser does not support voice narration; the steps are written on screen.",
     done: "I did this", copy: "Copy", copied: "Copied",
     g_t: "Open a Google Business Profile (the most important step)",
     g_w: "Google Search, Google Maps and Google's AI take business details from here. It's free.",
@@ -1079,12 +1097,13 @@ function renderGuide() {
   ];
   if (GS._site === "1") steps.push({ id: "web", t: T.w_t, w: T.w_w, s: T.w_s, copy: [[T.k_code, code, true]], tip: T.w_tip });
   steps.push({ id: "check", t: T.c_t, w: T.c_w, s: T.c_s, copy: [[T.k_ask, T.ask(p, cat)]] });
+  GSTEPS = steps;
   box.innerHTML = steps.map(st => `<li class="gstep ${GS[st.id] ? "done" : ""}" data-step="${st.id}">
     <header><div><h3>${esc(st.t)}</h3><p class="why">${esc(st.w)}</p></div></header>
     <ol class="how">${st.s.map(x => `<li>${esc(x)}</li>`).join("")}</ol>
     ${st.copy ? `<div class="gcopy">${st.copy.map(c => gcopyBlock(c[0], c[1], c[2])).join("")}</div>` : ""}
     ${st.tip ? `<p class="gtip">${esc(st.tip)}</p>` : ""}
-    <div class="gact">${st.link ? `<a class="btn btn-main" href="${st.link[0]}" target="_blank" rel="noopener">${esc(st.link[1])}</a>` : ""}
+    <div class="gact"><button type="button" class="gsay" data-say="${st.id}">🔊 ${esc(T.listen)}</button>${st.link ? `<a class="btn btn-main" href="${st.link[0]}" target="_blank" rel="noopener">${esc(st.link[1])}</a>` : ""}
       <label><input type="checkbox" data-done="${st.id}" ${GS[st.id] ? "checked" : ""}> ${esc(T.done)}</label></div></li>`).join("");
   const n = steps.filter(st => GS[st.id]).length;
   $("gProg").hidden = false; $("gBar").style.width = (100 * n / steps.length) + "%"; $("gProgT").textContent = T.prog(n, steps.length);
@@ -1098,6 +1117,49 @@ $("gSteps").addEventListener("click", (e) => {
   if (navigator.clipboard) navigator.clipboard.writeText(txt).then(ok).catch(() => {}); else { const r = document.createRange(); r.selectNodeContents(b.closest(".gc").querySelector("pre")); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); }
 });
 
+
+/* ---------- Voice narration (same approach as Coach Board Pro: the device's own voice) ---------- */
+let GSTEPS = [];
+const VOK = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+const vStore = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
+let vList = [];
+const vLang = () => lang === "en" ? "en" : "tr";
+const vPick = () => { const l = vLang(); const all = vList.filter(x => new RegExp("^" + l, "i").test(x.lang)); const want = vStore("inal.voice." + l); return all.find(x => x.name === want) || all[0] || null; };
+function vRender() {
+  const T = GTXT[lang]; const st = $("vstat");
+  if (!VOK) { st.innerHTML = `<i style="background:#C4372C"></i>${esc(T.vNo)}`; ["vOn", "vVoice", "vRate", "vAll"].forEach(id => $(id).disabled = true); return; }
+  const l = vLang(); const all = vList.filter(x => new RegExp("^" + l, "i").test(x.lang)); const pv = vPick();
+  $("vVoice").innerHTML = all.length ? all.map(x => `<option${pv && x.name === pv.name ? " selected" : ""}>${esc(x.name)}</option>`).join("") : "<option>—</option>";
+  st.innerHTML = `<i></i>${esc(pv ? T.vReady(pv.name) : T.vNone)}`;
+}
+function vLoad() { try { vList = speechSynthesis.getVoices() || []; } catch (e) { vList = []; } vRender(); }
+if (VOK) { vLoad(); try { speechSynthesis.addEventListener("voiceschanged", vLoad); } catch (e) { speechSynthesis.onvoiceschanged = vLoad; } } else vRender();
+$("vOn").checked = vStore("oncu.narr") !== "0";
+$("vRate").value = vStore("inal.rate") || "1";
+$("vOn").addEventListener("change", () => { vStore("oncu.narr", $("vOn").checked ? "1" : "0"); if (!$("vOn").checked) vStop(); });
+$("vVoice").addEventListener("change", () => { vStore("inal.voice." + vLang(), $("vVoice").value); vRender(); });
+$("vRate").addEventListener("change", () => vStore("inal.rate", $("vRate").value));
+function vStop() { try { speechSynthesis.cancel(); } catch (e) {} document.querySelectorAll(".gsay").forEach(b => b.setAttribute("aria-pressed", "false")); }
+function vSpeak(texts, onEach) {
+  if (!VOK || !$("vOn").checked) return;
+  vStop(); const pv = vPick(); const rate = +($("vRate").value || 1);
+  texts.forEach((t, i) => { const u = new SpeechSynthesisUtterance(t); u.lang = vLang() === "en" ? "en-US" : "tr-TR"; if (pv) { try { u.voice = pv; } catch (e) {} } u.rate = rate; if (onEach) u.onstart = () => onEach(i); if (i === texts.length - 1) u.onend = () => vStop(); speechSynthesis.speak(u); });
+}
+const stepText = st => [st.t + ".", st.w, ...st.s.map((x, i) => `${i + 1}. ${x}`), st.tip || ""].filter(Boolean).join(" ");
+$("gSteps").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-say]"); if (!b) return;
+  if (b.getAttribute("aria-pressed") === "true") { vStop(); return; }
+  const st = GSTEPS.find(x => x.id === b.dataset.say); if (!st) return;
+  if (!$("vOn").checked) { $("vOn").checked = true; vStore("oncu.narr", "1"); }
+  vSpeak([stepText(st)]); b.setAttribute("aria-pressed", "true");
+});
+$("vAll").addEventListener("click", () => {
+  if (GS._site === undefined) { vSpeak([GTXT[lang].vAsk || (lang === "en" ? "First, tell us whether your business has a website." : "Önce işletmenin web sitesi olup olmadığını seç.")]); return; }
+  if (!$("vOn").checked) { $("vOn").checked = true; vStore("oncu.narr", "1"); }
+  vSpeak(GSTEPS.map(stepText), i => { document.querySelectorAll(".gsay").forEach((b, j) => b.setAttribute("aria-pressed", String(i === j))); const li = document.querySelectorAll(".gstep")[i]; if (li) li.scrollIntoView({ behavior: "smooth", block: "start" }); });
+});
+
+$("sayResult").addEventListener("click", () => { if (!$("vOn").checked) { $("vOn").checked = true; vStore("oncu.narr", "1"); } vSpeak([$("verdict").textContent + ".", $("agentText").textContent, ...[...$("fixes").children].map(li => li.textContent)]); });
 /* ---------- Simulation ---------- */
 let simTimers = [];
 function renderTrace(play) {
@@ -1147,6 +1209,7 @@ function setLang(l) {
   const cat = catById($("bCat").value);
   state.services.forEach(s => { const m = cat.svc.find(x => x[0] === s.name || x[1] === s.name); if (m) s.name = l === "en" ? m[1] : m[0]; });
   renderSvcRows(); updateAll();
+  if (typeof vRender === "function") { vStop(); vRender(); }
   if ($("result").classList.contains("show")) scoreIt();
   if (typerRestart) typerRestart();
 }

@@ -1,8 +1,6 @@
-/* Lansman filmleri için sesli anlatım.
-   Coach Board Pro ile aynı yöntem: cihazın kendi sesi konuşur (speechSynthesis).
-   - data-narr="oncu": filmde konuşma yok; anlatım her zaman açık (TR/EN, sitenin diline göre).
-   - data-narr="quality|tarim|coach" + data-narr-opt: filmin kendi seslendirmesi var;
-     "Türkçe anlatım" seçeneği açılınca film sesi kısılır, Türkçe anlatım okunur. */
+/* Lansman filmleri için sesli anlatım — Coach Board Pro ile aynı ses ve seçenekler.
+   Cihazın kendi sesi konuşur (speechSynthesis). Seçenekler: anlatım dili / kapalı,
+   ses (cihazdaki seslerden), hız. Seçimler yalnızca tarayıcıda saklanır. */
 {
 const END_TR="İNAL Digital. Dijital hayat, özgür zaman.";
 const CUES={
@@ -42,58 +40,50 @@ const CUES={
         [44.5,END_TR]]}
 };
 const ok='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
-let voices=[];const load=()=>{try{voices=speechSynthesis.getVoices()}catch(e){}};
-if(ok){load();speechSynthesis.onvoiceschanged=load}
-const siteLang=()=>document.documentElement.lang==='en'?'en':'tr';
-const pick=l=>voices.find(v=>new RegExp('^'+l,'i').test(v.lang))||null;
 const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const siteLang=()=>document.documentElement.lang==='en'?'en':'tr';
+let voices=[];const listeners=[];
+const load=()=>{try{voices=speechSynthesis.getVoices()||[]}catch(e){voices=[]}listeners.forEach(f=>f())};
+if(ok){load();try{speechSynthesis.addEventListener('voiceschanged',load)}catch(e){speechSynthesis.onvoiceschanged=load}}
+const vfor=l=>voices.filter(v=>new RegExp('^'+l,'i').test(v.lang));
+// Coach Board Pro ile aynı seçim: dildeki ilk ses; kullanıcı başka bir ses seçtiyse o
+const pickVoice=l=>{const want=store('inal.voice.'+l);const list=vfor(l);return list.find(v=>v.name===want)||list[0]||null};
+const rate=()=>+(store('inal.rate')||'1');
 let current=null;
-function say(text,l,v){
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);
-    u.lang=l==='en'?'en-US':'tr-TR';const vc=pick(l);if(vc)u.voice=vc;u.rate=1.02;
-    current=v;speechSynthesis.speak(u)}catch(e){}
-}
+function say(text,l,v){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=l==='en'?'en-US':'tr-TR';const vc=pickVoice(l);if(vc)u.voice=vc;u.rate=rate();current=v;speechSynthesis.speak(u)}catch(e){}}
+const T={tr:{nar:'Anlatım',orig:'Orijinal ses',tr:'🇹🇷 Türkçe',en:'🇬🇧 English',off:'🔇 Kapalı',voice:'Ses',speed:'Hız',none:'Cihazında bu dilde ses yok; cihaz sesi kullanılacak',test:'Dene'},
+         en:{nar:'Narration',orig:'Original audio',tr:'🇹🇷 Turkish',en:'🇬🇧 English',off:'🔇 Off',voice:'Voice',speed:'Speed',none:'No voice for this language on your device; the default voice will be used',test:'Try'}};
 document.querySelectorAll('video[data-narr]').forEach(v=>{
-  const set=CUES[v.dataset.narr];if(!set||!ok)return;
-  const opt=v.hasAttribute('data-narr-opt');           // filmin kendi sesi var, Türkçe anlatım seçmeli
+  const set=CUES[v.dataset.narr];if(!set)return;
+  const opt=v.hasAttribute('data-narr-opt');   // filmin kendi seslendirmesi var
+  const key='inal.narr.'+(opt?'tr':v.dataset.narr);
+  let mode=store(key)||(opt?'orig':'auto');
+  if(opt&&mode==='1')mode='tr'; if(opt&&mode==='0')mode='orig';
+  const lang=()=>mode==='en'||mode==='tr'?mode:(opt?'tr':siteLang());
+  const active=()=>opt?mode==='tr':mode!=='off';
   const box=v.closest('.vid');
-  let last=-1, on, mode;
-  const base=()=>v.dataset.vol?+v.dataset.vol:(v.dataset.vol=v.volume,v.volume);
-  let applyAudio, lang;
-  if(opt){
-    const key='inal.narr.tr'; on=store(key)==='1';
-    lang=()=>'tr';
-    applyAudio=()=>{v.muted=on};
-    const b=document.createElement('button');b.type='button';b.className='narr';
-    const lab=()=>{const en=siteLang()==='en';b.textContent=(on?'🇹🇷 ':'🔈 ')+(en?(on?'Turkish narration: on':'Turkish narration'):(on?'Türkçe anlatım: açık':'Türkçe anlatım'));b.setAttribute('aria-pressed',on)};
-    b.onclick=()=>{on=!on;store(key,on?'1':'0');if(!on){try{speechSynthesis.cancel()}catch(e){}}else last=-1;applyAudio();lab()};
-    lab();(box||v).insertAdjacentElement('afterend',b);
-    const lb=document.getElementById('lang');if(lb)lb.addEventListener('click',()=>setTimeout(lab,0));
-  }else{
-    // Ajanda: anlatım dili seçilebilir (Türkçe / English / kapalı)
-    const key='inal.narr.'+v.dataset.narr; mode=store(key)||'auto';
-    lang=()=>mode==='en'||mode==='tr'?mode:siteLang();
-    applyAudio=()=>{v.volume=mode!=='off'?Math.min(base(),.45):base()};
-    const g=document.createElement('div');g.className='narrg';g.setAttribute('role','group');
-    const opts=[['tr','🇹🇷 Türkçe','🇹🇷 Turkish'],['en','🇬🇧 English','🇬🇧 English'],['off','🔇 Kapalı','🔇 Off']];
-    const render=()=>{const en=siteLang()==='en';const cur=mode==='auto'?siteLang():mode;
-      g.setAttribute('aria-label',en?'Narration':'Anlatım');
-      g.innerHTML='<span>'+(en?'Narration':'Anlatım')+'</span>'+opts.map(o=>`<button type="button" class="narr" data-m="${o[0]}" aria-pressed="${cur===o[0]}">${en?o[2]:o[1]}</button>`).join('')};
-    g.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;store(key,mode);
-      try{speechSynthesis.cancel()}catch(x){}last=-1;applyAudio();render()});
-    render();(box||v).insertAdjacentElement('afterend',g);
-    const lb=document.getElementById('lang');if(lb)lb.addEventListener('click',()=>setTimeout(render,0));
-  }
-  const active=()=>opt?on:mode!=='off';
+  const g=document.createElement('div');g.className='narrg';
+  if(!ok){g.innerHTML='<span>'+(siteLang()==='en'?'Voice narration is not supported in this browser.':'Bu tarayıcı sesli anlatımı desteklemiyor.')+'</span>';(box||v).insertAdjacentElement('afterend',g);return}
+  const modes=opt?['orig','tr']:['tr','en','off'];
+  const render=()=>{const L=T[siteLang()];const cur=mode==='auto'?siteLang():mode;
+    const list=active()?vfor(lang()):[];const pv=pickVoice(lang());
+    g.innerHTML='<span>'+L.nar+'</span>'+modes.map(m=>`<button type="button" class="narr" data-m="${m}" aria-pressed="${cur===m}">${m==='orig'?'🔈 '+L.orig:L[m]}</button>`).join('')+
+      (active()?`<label class="nsel"><span>${L.voice}</span><select data-k="voice">${list.length?list.map(x=>`<option${pv&&x.name===pv.name?' selected':''}>${x.name.replace(/</g,'')}</option>`).join(''):`<option>—</option>`}</select></label>
+       <label class="nsel"><span>${L.speed}</span><select data-k="rate">${['0.75','1','1.25','1.5'].map(r=>`<option value="${r}"${+r===rate()?' selected':''}>${r}x</option>`).join('')}</select></label>
+       <button type="button" class="narr" data-test>▶ ${L.test}</button>`+(list.length?'':`<small class="nnote">${L.none}</small>`):'')};
+  const applyAudio=()=>{if(opt){v.muted=mode==='tr'}else{const b=v.dataset.vol?+v.dataset.vol:(v.dataset.vol=v.volume,v.volume);v.volume=active()?Math.min(b,.45):b}};
+  let last=-1;
+  g.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){mode=b.dataset.m;store(key,mode);try{speechSynthesis.cancel()}catch(x){}last=-1;applyAudio();render();return}
+    if(e.target.closest('[data-test]')){const c=set[lang()]||set.tr;say(c[0][1],lang(),null)}});
+  g.addEventListener('change',e=>{const s=e.target.closest('select');if(!s)return;
+    if(s.dataset.k==='voice')store('inal.voice.'+lang(),s.value);else store('inal.rate',s.value);
+    try{speechSynthesis.cancel()}catch(x){}last=-1});
+  listeners.push(render);render();(box||v).insertAdjacentElement('afterend',g);
+  const lb=document.getElementById('lang');if(lb)lb.addEventListener('click',()=>setTimeout(render,0));
   v.addEventListener('play',()=>{document.querySelectorAll('video').forEach(o=>{if(o!==v&&!o.paused)o.pause()});applyAudio()});
-  v.addEventListener('timeupdate',()=>{
-    if(!active()||v.paused)return;
-    const cues=set[lang()],t=v.currentTime;
-    let k=-1;cues.forEach((c,i)=>{if(t>=c[0])k=i});
-    if(k!==last){last=k;if(k>=0&&t-cues[k][0]<0.8)say(cues[k][1],lang(),v)}
-  });
+  v.addEventListener('timeupdate',()=>{if(!active()||v.paused)return;const cues=set[lang()]||set.tr,t=v.currentTime;let k=-1;cues.forEach((c,i)=>{if(t>=c[0])k=i});
+    if(k!==last){last=k;if(k>=0&&t-cues[k][0]<0.8)say(cues[k][1],lang(),v)}});
   const stop=()=>{if(current===v){try{speechSynthesis.cancel()}catch(e){}}};
-  v.addEventListener('pause',stop);v.addEventListener('ended',()=>{stop();last=-1});
-  v.addEventListener('seeking',()=>{stop();last=-1});
+  v.addEventListener('pause',stop);v.addEventListener('ended',()=>{stop();last=-1});v.addEventListener('seeking',()=>{stop();last=-1});
 });
 }
