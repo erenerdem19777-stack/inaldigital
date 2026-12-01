@@ -7,18 +7,18 @@
 const END_TR="İNAL Digital. Dijital hayat, özgür zaman.";
 const CUES={
   oncu:{
-    tr:[[3.2,"Öncü AI. Yapay zekâ çağına bugünden hazır ol."],
-        [6.9,"Müşteriler artık yapay zekâya soruyor. Ama yapay zekâ menünü okuyamazsa, seni atlıyor."],
-        [13.5,"Öncü AI, işletmeni Google’a, Bing’e ve web sitene sade adımlarla ekletir. Yazacağın her şey hazır."],
-        [20.3,"Artık yapay zekâ seni öneriyor. Müşteri seni buluyor ve sana ulaşıyor."],
-        [27.7,"Yakın gelecekte yapay zekâ sipariş de verecek. Bugünden hazır ol, öncü ol."],
-        [34.6,"Öncü AI. "+END_TR]],
-    en:[[3.2,"Öncü AI. Get ready for the AI era today."],
-        [6.9,"Customers now ask AI. But if it can't read your menu, it skips you."],
-        [13.5,"Öncü AI walks you through adding your business to Google, Bing and your website, in plain steps."],
-        [20.3,"Now AI recommends you, and customers find you and get in touch."],
-        [27.7,"Soon, AI will place orders too. Be ready today. Be a pioneer."],
-        [34.6,"Öncü AI, by İNAL Digital. Free your time."]]
+    tr:[[3.3,"Bugün sipariş için uygulama açıyoruz, menü kaydırıyoruz, sepete ekliyoruz."],
+        [9.0,"Yarın sadece söyleyeceğiz; siparişi yapay zekâ verecek. Okuyamadığı işletmeyi atlayacak."],
+        [14.8,"İşte burada Öncü AI devreye giriyor. Yapay zekâ çağına bugünden hazır ol."],
+        [19.6,"Öncü AI, işletmeni Google’a, Bing’e ve web sitene sade adımlarla ekletir. Yazacağın her şey hazır."],
+        [26.4,"Artık yapay zekâ seni de görüyor. Bugün öneriyor, yarın senden sipariş veriyor."],
+        [33.4,"Öncü AI. "+END_TR]],
+    en:[[3.3,"Today, we open an app, scroll the menu and fill the basket."],
+        [9.0,"Tomorrow, we'll just say it, and AI will place the order. It will skip the businesses it can't read."],
+        [14.8,"That's where Öncü AI comes in. Get ready for the AI era today."],
+        [19.6,"Öncü AI walks you through adding your business to Google, Bing and your website, in plain steps."],
+        [26.4,"Now AI sees you too. Today it recommends you; tomorrow it orders from you."],
+        [33.4,"Öncü AI, by İNAL Digital. Free your time."]]
   },
   quality:{tr:[[0.8,"İNAL Digital sunar."],
         [3.6,"Quality Pro. Gıda güvenliği artık dijital."],

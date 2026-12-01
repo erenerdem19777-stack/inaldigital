@@ -417,7 +417,7 @@
                   <span class="face back"><strong data-i18n="closed">KAPALI</strong><span data-i18n="closedSub">Mesai dışı</span></span>
                 </div>
               </div>
-              <div class="sign-help" id="signHelp"><b data-i18n="signH">Tabela kendiliğinden döner</b><span data-i18n="signP">Çalışma saatlerinde AÇIK, dışında KAPALI görünür. Doluysan gelen talebe WhatsApp'tan "başka saat" demen yeterli.</span>
+              <div class="sign-help" id="signHelp"><b data-i18n="signH">Tabela kendiliğinden döner</b><span data-i18n="signP">Çalışma saatlerinde AÇIK, dışında KAPALI görünür. Saatlerini Google profiline de aynı şekilde yaz.</span>
                 <div class="demo-clock"><label for="demoTime"><span data-i18n="clockL">Denemek için saati kaydır:</span> <b id="demoTimeTxt"></b></label>
                   <input type="range" id="demoTime" min="0" max="1425" step="15" />
                   <select id="demoDay" aria-label="Gün"><option value="wk" data-i18n="dWk">Hafta içi</option><option value="sat" data-i18n="dSat">Cumartesi</option><option value="sun" data-i18n="dSun">Pazar</option></select></div></div>
@@ -585,15 +585,15 @@ const QUESTIONS = [
   { id: "services", w: 14, tr: "Hangi işleri yaptığın tek tek listelenmiş mi?", en: "Are your services listed one by one?",
     fixTr: "Hizmetlerini tek tek, müşterinin kullandığı kelimelerle yaz.", fixEn: "List each service in your customers' words.",
     missTr: "bu işi yapıp yapmadıklarını bilmiyorum", missEn: "I don't know if they offer this" },
-  { id: "booking", w: 20, tr: "Telefon dışında randevu / sipariş alabiliyor musun?", en: "Can you take bookings other than by phone?",
-    fixTr: "Asistanların gönderebileceği bir randevu talebi kanalı aç.", fixEn: "Open a booking channel assistants can use.",
-    missTr: "benim yerime randevu alamıyorum, aramanız gerekecek", missEn: "I can't book for you; you'd have to call" },
+  { id: "booking", w: 18, tr: "İşletmenin güncel fotoğrafları internette var mı?", en: "Are there recent photos of your business online?",
+    fixTr: "Dükkânının ve ürünlerinin birkaç güncel fotoğrafını Google profiline ekle.", fixEn: "Add a few recent photos of your shop and products to your Google profile.",
+    missTr: "işletmeyi tanıyamıyorum", missEn: "I can't recognise the business" },
   { id: "maps",   w: 12, tr: "Harita uygulamalarında kaydın var mı?", en: "Are you listed on map apps?",
     fixTr: "Harita kaydını doğrula, adresini tutarlı yaz.", fixEn: "Verify your map listing and keep the address consistent.",
     missTr: "konumunu doğrulayamıyorum", missEn: "I can't verify the location" },
-  { id: "live",   w: 12, tr: "Gelen talepler doğrudan WhatsApp'ına düşüyor mu?", en: "Do requests reach your WhatsApp directly?",
-    fixTr: "Talepleri WhatsApp'ına yönlendir; tek dokunuşla onayla ya da başka saat öner.", fixEn: "Route requests to your WhatsApp; confirm or suggest another time with one tap.",
-    missTr: "seninle hızlıca iletişim kuramıyorum", missEn: "I can't reach them quickly" }
+  { id: "live",   w: 14, tr: "Bing / Microsoft haritalarında da kaydın var mı?", en: "Are you also listed on Bing / Microsoft maps?",
+    fixTr: "Google profilini Bing Places'e tek tuşla aktar.", fixEn: "Copy your Google profile to Bing Places in one click.",
+    missTr: "Microsoft'un asistanında hiç görünmüyorsun", missEn: "you don't appear in Microsoft's assistant at all" }
 ];
 
 const I18N = {
@@ -617,7 +617,7 @@ const I18N = {
     fSvc: "Services and price range (₺)", addSvc: "Add service", svcHint: "Exact prices aren't required; a range is enough for assistants to recommend you.",
     acceptBook: "Accept booking requests from assistants", speakEn: "I also serve customers in English",
     open: "OPEN", openSub: "Come in, I'm available", closed: "CLOSED", closedSub: "Outside hours",
-    signH: "The sign flips by itself", signP: "OPEN during your hours, CLOSED outside them. If you're busy, just reply \"another time\" on WhatsApp.", clockL: "Slide the time to try:", dWk: "Weekday", dSat: "Saturday", dSun: "Sunday", replyL: "Owner's WhatsApp reply:", rOk: "Confirm", rAlt: "Suggest another time",
+    signH: "The sign flips by itself", signP: "OPEN during your hours, CLOSED outside them. Enter the same hours in your Google profile.", clockL: "Slide the time to try:", dWk: "Weekday", dSat: "Saturday", dSun: "Sunday", replyL: "Owner's WhatsApp reply:", rOk: "Confirm", rAlt: "Suggest another time",
     priceList: "Price list", tabSchema: "Search engines", tabLlms: "AI summary", tabAgent: "Agent card",
     copy: "Copy", download: "Download storefront page (.html)",
     simH: "How does an assistant find you?", simP: "This walkthrough uses the profile you built above. Pick the owner's WhatsApp reply and play it.",
