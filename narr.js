@@ -1,52 +1,85 @@
 /* Lansman filmleri için sesli anlatım.
-   Coach Board Pro ile aynı yöntem: cihazın kendi Türkçe (veya İngilizce) sesi
-   konuşur (speechSynthesis). Video oynarken, sahne sahne metni okur. */
+   Coach Board Pro ile aynı yöntem: cihazın kendi sesi konuşur (speechSynthesis).
+   - data-narr="ajanda": filmde konuşma yok; anlatım her zaman açık (TR/EN, sitenin diline göre).
+   - data-narr="quality|tarim|coach" + data-narr-opt: filmin kendi seslendirmesi var;
+     "Türkçe anlatım" seçeneği açılınca film sesi kısılır, Türkçe anlatım okunur. */
 {
+const END_TR="İNAL Digital. Dijital hayat, özgür zaman.";
 const CUES={
   ajanda:{
     tr:[[3.2,"Ajanda. Yapay zekâ seni bulsun."],
         [6.9,"Müşteriler artık yapay zekâya soruyor. Ama yapay zekâ menünü okuyamazsa, seni atlıyor."],
-        [13.5,"Menünü, fiyatlarını ve saatlerini iki dakikada gir. Yapay zekâ seni görsün."],
-        [20.3,"Artık yapay zekâ seni buluyor. Sipariş, tutarıyla birlikte WhatsApp’ına düşüyor."],
-        [27.8,"Ajanda. İNAL Digital. Dijital hayat, özgür zaman."]],
+        [13.5,"Ajanda ile işletmeni yapay zekâya tanıt. Menünü, fiyatlarını ve saatlerini iki dakikada gir."],
+        [20.3,"Artık yapay zekâ seni öneriyor. Sipariş, tutarıyla birlikte WhatsApp’ına düşüyor."],
+        [27.7,"Üstelik müşteriler sitemizde de yazarak sipariş verebiliyor. Üyelik gerekmiyor."],
+        [34.6,"Ajanda. "+END_TR]],
     en:[[3.2,"Ajanda. Let AI find you."],
         [6.9,"Customers now ask AI. But if it can't read your menu, it skips you."],
-        [13.5,"Add your menu, prices and hours in two minutes. Let AI see you."],
-        [20.3,"Now AI finds you, and every order lands in your WhatsApp."],
-        [27.8,"Ajanda, by İNAL Digital. Free your time."]]
-  }
+        [13.5,"With Ajanda, introduce your business to AI. Add your menu, prices and hours in two minutes."],
+        [20.3,"Now AI recommends you, and every order lands in your WhatsApp."],
+        [27.7,"Customers can also order on our site, just by typing. No sign-up needed."],
+        [34.6,"Ajanda, by İNAL Digital. Free your time."]]
+  },
+  quality:{tr:[[0.8,"İNAL Digital sunar."],
+        [3.6,"Quality Pro. Gıda güvenliği artık dijital."],
+        [7.0,"Her kontrol, tek dokunuşla. Sıcaklık haritası, LOT takibi, hijyen ve mal kabul."],
+        [13.8,"Limit mi aşıldı? Quality Pro hemen uyarır; düzeltici faaliyet anında kayda geçer."],
+        [19.8,"Her gün denetime hazır. Yüz on altı maddelik liste, tek dokunuşla PDF rapor."],
+        [27.4,END_TR]]},
+  tarim:{tr:[[0.8,"İNAL Digital sunar."],
+        [3.6,"Tarım Dilekçem. Dilekçen dakikalar içinde hazır."],
+        [7.0,"Önce başvurunu seç. Hayvancılık, tarım, gıda ve su; resmî dilekçe formatlarıyla."],
+        [13.8,"Sonra birkaç soruyu yanıtla. Adım adım, sade Türkçe."],
+        [19.8,"Kaydet, çıktı al, başvur. İmzaya hazır PDF, telefonunda saklı."],
+        [27.4,END_TR]]},
+  coach:{tr:[[3.2,"Oyun değişiyor."],
+        [7.0,"Tanıtıyoruz: Coach Board Pro. Futbol antrenörleri için yapılmış taktik tahtası."],
+        [12.0,"Elli yedi taktik. Üç boyutlu animasyon ve sesli anlatım."],
+        [19.5,"Planı maçtan önce, takımınla sahada izle."],
+        [25.5,"Dünyanın önde gelen akademilerinden esinlenen altmış dokuz egzersiz."],
+        [32.0,"Planla. Sun. Çalıştır."],
+        [37.8,"Sekiz yaştan on dokuz yaşa, her antrenör için ücretsiz. Web’de yayında, Android yakında."],
+        [44.5,END_TR]]}
 };
-const KEY='inal.narr';
-let on=true;try{on=localStorage.getItem(KEY)!=='0'}catch(e){}
 const ok='speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
 let voices=[];const load=()=>{try{voices=speechSynthesis.getVoices()}catch(e){}};
 if(ok){load();speechSynthesis.onvoiceschanged=load}
-const lang=()=>document.documentElement.lang==='en'?'en':'tr';
+const siteLang=()=>document.documentElement.lang==='en'?'en':'tr';
 const pick=l=>voices.find(v=>new RegExp('^'+l,'i').test(v.lang))||null;
-function say(text,v){
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);const l=lang();
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+let current=null;
+function say(text,l,v){
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);
     u.lang=l==='en'?'en-US':'tr-TR';const vc=pick(l);if(vc)u.voice=vc;u.rate=1.02;
-    const base=v.dataset.vol?+v.dataset.vol:v.volume;v.dataset.vol=base;v.volume=Math.min(base,.35);
-    u.onend=u.onerror=()=>{v.volume=+v.dataset.vol};speechSynthesis.speak(u)}catch(e){}
+    current=v;speechSynthesis.speak(u)}catch(e){}
 }
 document.querySelectorAll('video[data-narr]').forEach(v=>{
-  const set=CUES[v.dataset.narr];if(!set)return;
+  const set=CUES[v.dataset.narr];if(!set||!ok)return;
+  const opt=v.hasAttribute('data-narr-opt');           // filmin kendi sesi var, Türkçe anlatım seçmeli
+  const key='inal.narr.'+(opt?'tr':'auto');
+  let on=opt?store(key)==='1':store(key)!=='0';
   let last=-1;
+  const lang=()=>opt?'tr':(set[siteLang()]?siteLang():'tr');
   const box=v.closest('.vid');
-  if(ok&&box){
-    const b=document.createElement('button');b.type='button';b.className='narr';
-    const lab=()=>{const en=lang()==='en';b.textContent=(on?'🔊 ':'🔇 ')+(en?(on?'Voice narration: on':'Voice narration: off'):(on?'Sesli anlatım: açık':'Sesli anlatım: kapalı'));b.setAttribute('aria-pressed',on)};
-    lab();b.onclick=()=>{on=!on;try{localStorage.setItem(KEY,on?'1':'0')}catch(e){}if(!on){try{speechSynthesis.cancel()}catch(e){}v.volume=v.dataset.vol?+v.dataset.vol:v.volume}lab()};
-    box.insertAdjacentElement('afterend',b);
-    const lb=document.getElementById('lang');if(lb)lb.addEventListener('click',()=>setTimeout(lab,0));
-  }
+  const b=document.createElement('button');b.type='button';b.className='narr';
+  const lab=()=>{const en=siteLang()==='en';
+    b.textContent=opt?((on?'🇹🇷 ':'🔈 ')+(en?(on?'Turkish narration: on':'Turkish narration'):(on?'Türkçe anlatım: açık':'Türkçe anlatım'))):
+      ((on?'🔊 ':'🔇 ')+(en?(on?'Voice narration: on':'Voice narration: off'):(on?'Sesli anlatım: açık':'Sesli anlatım: kapalı')));
+    b.setAttribute('aria-pressed',on)};
+  const base=()=>v.dataset.vol?+v.dataset.vol:(v.dataset.vol=v.volume,v.volume);
+  const applyAudio=()=>{if(opt){v.muted=on}else{v.volume=on?Math.min(base(),.45):base()}};
+  b.onclick=()=>{on=!on;store(key,on?'1':'0');if(!on){try{speechSynthesis.cancel()}catch(e){}}
+    else if(!v.paused){last=-1}applyAudio();lab()};
+  lab();(box||v).insertAdjacentElement('afterend',b);
+  const lb=document.getElementById('lang');if(lb)lb.addEventListener('click',()=>setTimeout(lab,0));
+  v.addEventListener('play',()=>{document.querySelectorAll('video').forEach(o=>{if(o!==v&&!o.paused)o.pause()});applyAudio()});
   v.addEventListener('timeupdate',()=>{
-    if(!ok||!on||v.paused)return;
+    if(!on||v.paused)return;
     const cues=set[lang()],t=v.currentTime;
     let k=-1;cues.forEach((c,i)=>{if(t>=c[0])k=i});
-    if(k!==last){last=k;if(k>=0&&t-cues[k][0]<0.8)say(cues[k][1],v)}
+    if(k!==last){last=k;if(k>=0&&t-cues[k][0]<0.8)say(cues[k][1],lang(),v)}
   });
-  const stop=()=>{try{speechSynthesis.cancel()}catch(e){}};
+  const stop=()=>{if(current===v){try{speechSynthesis.cancel()}catch(e){}}};
   v.addEventListener('pause',stop);v.addEventListener('ended',()=>{stop();last=-1});
   v.addEventListener('seeking',()=>{stop();last=-1});
 });

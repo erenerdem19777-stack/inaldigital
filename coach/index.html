@@ -79,7 +79,7 @@
 <section class="band" id="film"><div class="wrap">
   <div class="eyebrow" data-en="Launch film">Lansman filmi</div>
   <h2 data-en="Watch Coach Board Pro in 54 seconds.">Coach Board Pro’yu 54 saniyede izle.</h2>
-  <div class="vid rv"><video controls playsinline preload="none" poster="../video-poster.jpg"><source src="../launch.mp4" type="video/mp4"></video></div>
+  <div class="vid rv"><video controls playsinline preload="none" poster="../video-poster.jpg" data-narr="coach" data-narr-opt><source src="../launch.mp4" type="video/mp4"></video></div>
 </div></section>
 <section class="cta"><div class="wrap">
   <h2 data-en="Try Coach Board Pro free, right now.">Coach Board Pro’yu şimdi ücretsiz dene.</h2>
@@ -92,6 +92,7 @@
   <span data-en="© 2026 İNAL Digital · Free your time. Together.">© 2026 İNAL Digital · Dijital hayat. Özgür zaman. Birlikte.</span>
 </div></footer>
 <script src="../site.js?v=20261201b" defer></script>
+<script src="../narr.js?v=2" defer></script>
 <script>(()=>{const box=document.getElementById('live3d'),chips=[...document.querySelectorAll('.lchips button')];let cur='korner',on=false;
 function load(){box.innerHTML='<iframe title="Coach Board Pro canlı 3B" allow="autoplay; fullscreen" src="../app/index.html?embed=1#s='+cur+'"></iframe>';on=true;try{window.goatcounter&&goatcounter.count({path:'/coach/canli-'+cur,event:true})}catch(e){}}
 document.getElementById('lplay').onclick=load;chips.forEach(b=>b.onclick=()=>{chips.forEach(x=>x.classList.toggle('on',x===b));cur=b.dataset.t;load()})})();</script>
