@@ -166,8 +166,37 @@ export function analyse(html, finalUrl) {
   const scripts = (html.match(/<script\b/gi) || []).length;
   const jsOnly = text.length < 250 && scripts >= 3;
 
+  // --- extracted details, so the owner doesn't have to type them again (their own public info, sent only to their browser) ---
+  const str = v => (v == null ? "" : String(Array.isArray(v) ? v[0] : (typeof v === "object" ? (v.name || v["@value"] || "") : v))).trim();
+  const ldAddr = biz && biz.address ? (typeof biz.address === "string" ? { streetAddress: biz.address } : biz.address) : null;
+  const phoneM = text.match(/(?:\+90|0)\s?\(?[2-5]\d{2}\)?[\s.-]?\d{3}[\s.-]?\d{2}[\s.-]?\d{2}\b|\b444\s?\d\s?\d{3}\b/);
+  const telM = html.match(/href=["']tel:([+\d\s().-]{7,20})["']/i);
+  const addrLine = (lines.find(l => l.length < 110 && /(mah\.|mahallesi|cad\.|caddesi|sok\.|sokak|sk\.|bulvar|blv\.|no\s?:\s?\d)/i.test(l)) || "").slice(0, 110);
+  const ranges = []; const rg = new RegExp(timeRange.source, "g"); let mm;
+  while ((mm = rg.exec(text)) && ranges.length < 4) ranges.push(mm[0]);
+  const ldHours = biz ? [].concat(biz.openingHours || []).map(String).slice(0, 7) : [];
+  const ldSpec = biz && biz.openingHoursSpecification ? [].concat(biz.openingHoursSpecification).slice(0, 7).map(o => ({ d: [].concat(o.dayOfWeek || []).map(x => String(x).replace(/^.*\//, "")), o: o.opens || "", c: o.closes || "" })) : [];
+  const priceNum = s => { const m = s.replace(/₺/g, " ").match(/(\d{1,3}(?:[.,]\d{3})*|\d+)(?:[.,](\d{1,2}))?\s*(?:TL|tl|TRY)?\s*$/) || s.match(/₺\s?(\d{1,3}(?:[.,]\d{3})*|\d+)/); if (!m) return null; return parseFloat(m[1].replace(/[.,](?=\d{3}\b)/g, "")); };
+  const items = [];
+  for (const l of itemLines) {
+    const pm = l.match(new RegExp(priceRe.source)); if (!pm) continue;
+    const n = l.replace(pm[0], "").replace(/[\s.:·•\-–—|]+$/, "").replace(/^[\s.:·•\-–—|]+/, "").trim();
+    const pv = priceNum(pm[0]);
+    if (n.length >= 3 && n.length <= 50 && pv && pv < 100000 && !items.some(x => x.n === n)) items.push({ n, p: pv });
+    if (items.length >= 30) break;
+  }
+  const extract = {
+    name: name || title.split(/\s[|–—-]\s|\s·\s/)[0].trim().slice(0, 80),
+    phone: str(biz && biz.telephone) || (telM ? telM[1].trim() : "") || (phoneM ? phoneM[0] : ""),
+    address: ldAddr ? [str(ldAddr.streetAddress), str(ldAddr.addressLocality), str(ldAddr.addressRegion)].filter(Boolean).join(", ").slice(0, 140) : addrLine,
+    district: ldAddr ? str(ldAddr.addressLocality).slice(0, 40) : "",
+    city: ldAddr ? str(ldAddr.addressRegion).slice(0, 40) : "",
+    hours: { ld: ldHours, spec: ldSpec, ranges },
+    items,
+  };
+
   return {
-    finalUrl, title, name,
+    finalUrl, title, name, extract,
     textChars: text.length, jsOnly,
     checks: {
       prices: { found: prices.length >= 2 || ldOffers.length > 0 || !!priceRange, count: prices.length, examples, priceRange },

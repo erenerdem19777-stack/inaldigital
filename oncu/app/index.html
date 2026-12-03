@@ -332,6 +332,16 @@
   .kerr { margin-top: 14px; background: #FCE9E7; color: #8A241C; border-radius: 12px; padding: 12px; }
   .kmeta { font-size: .85rem; color: var(--ink-soft); margin-top: 8px; word-break: break-all; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  .sread { margin-top: 14px; }
+  .linklike { background: none; border: 0; color: var(--cini); font: 600 1rem var(--body); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 12px 0 4px; }
+  .mh { font-family: var(--display); font-size: 1.15rem; margin: 18px 0 4px; }
+  .readsum { margin-top: 14px; background: #F4F6FA; border-radius: 14px; padding: 12px 14px; }
+  .readsum b { display: block; margin-bottom: 6px; }
+  .readsum ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; font-size: .95rem; }
+  .readsum li.ok::before { content: "✓ "; color: var(--acik); font-weight: 800; }
+  .readsum li.no::before { content: "✕ "; color: var(--kapali); font-weight: 800; }
+  .q.locked .lockv { color: var(--acik); font-weight: 700; font-size: .92rem; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -349,7 +359,7 @@
 
 <main id="top">
   <div class="wrap"><ol class="wiz" id="wiz" aria-label="Aşamalar">
-    <li data-st="1"><button type="button" data-go="1"><b>1</b><span data-i18n="wz1">Testi yap</span></button></li>
+    <li data-st="1"><button type="button" data-go="1"><b>1</b><span data-i18n="wz1">Başla</span></button></li>
     <li data-st="2"><button type="button" data-go="2"><b>2</b><span data-i18n="wz2">Web siten var mı?</span></button></li>
     <li data-st="3"><button type="button" data-go="3"><b>3</b><span data-i18n="wz3">Çözümü uygula</span></button></li>
   </ol></div>
@@ -365,8 +375,17 @@
     </div>
 
     <form class="panel" id="checkForm" novalidate>
-      <h2 data-i18n="checkH">Hazırlık testi</h2>
-      <p class="sub" data-i18n="checkSub">Bir dakikada, yapay zekâ asistanlarının işletmeni ne kadar iyi okuyabildiğini gör.</p>
+      <h2 data-i18n="startH">İşletmenin internette bir sayfası var mı?</h2>
+      <p class="sub" data-i18n="startSub">Web siten ya da internette bir menü sayfan varsa linkini yapıştır, bilgilerini oradan biz okuyalım. Yoksa birkaç soruyla başlarız.</p>
+      <div class="krow sread">
+        <label class="sr-only" for="sUrl" data-i18n="kL">Sayfanın adresi</label>
+        <input id="sUrl" type="text" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="ornek: koseburgerevi.com" />
+        <button type="button" class="btn btn-main" id="sBtn" data-i18n="sBtn">Sayfamı oku</button>
+      </div>
+      <button type="button" class="linklike" id="noLink" data-i18n="noLink">Linkim yok, sorularla devam et</button>
+      <div id="sOut" aria-live="polite"></div>
+      <div id="manualBox" hidden>
+      <h3 class="mh" id="manualH" data-i18n="checkH">Hazırlık testi</h3>
 
       <label class="f" for="cName" data-i18n="fName">İşletme adı</label>
       <input type="text" id="cName" value="Köşe Burger Evi" autocomplete="organization" />
@@ -385,6 +404,7 @@
       <div class="qs" id="questions"></div>
 
       <button type="submit" class="btn btn-main full" data-i18n="checkBtn">Hazırlığımı ölç</button>
+      </div>
 
       <div class="result" id="result" aria-live="polite">
         <div class="score-line">
@@ -704,7 +724,7 @@ const I18N = {
     buildP: "What you typed in the check is here. Fix your phone, hours and prices. In the steps below you'll copy and paste them.",
     sayRes: "🔊 Listen to the result", vLangL: "Language", vChk: "Checking voice…", vNarr: "Voice narration", vVoice: "Voice", vSpeed: "Speed", vAll: "🔊 Listen to the steps in order",
     gH: "Then: do these steps in order", gP: "All free. The text is ready; just copy and paste. Tick each step when you finish it.",
-    gQ: "Does your business have a website?", gQs: "We'll bring you the solution that fits. Both are easy.", gNo: "No, I don't have one", gYes: "Yes, I have one", gNoS: "No problem. You'll only register on Google and Bing.", gYesS: "On top of the registrations, you'll add one ready-made code to your site.", back1: "← Back to the check", kH: "Finally: check your page", kP: "Paste the link to your menu or website. Öncü reads the page and tells you what an assistant can find there. After you make changes, check again and see your progress.", kL: "Page address", kBtn: "Check", kNote: "We look only at the page you paste and save nothing. We read public pages only; we don't read pages that need a login, block robots or show an “I'm not a robot” check. Instagram, Facebook and Google pages don't allow automated reading, so they can't be checked.", chg: "Change my answer", wz1: "Take the check", wz2: "Website?", wz3: "Apply the fix",
+    gQ: "Does your business have a website?", gQs: "We'll bring you the solution that fits. Both are easy.", gNo: "No, I don't have one", gYes: "Yes, I have one", gNoS: "No problem. You'll only register on Google and Bing.", gYesS: "On top of the registrations, you'll add one ready-made code to your site.", back1: "← Back to the check", startH: "Does your business have a page online?", startSub: "If you have a website or an online menu page, paste the link and we'll read your details from it. If not, we'll start with a few questions.", sBtn: "Read my page", noLink: "I don't have a link, continue with questions", kH: "Finally: check your page", kP: "Paste the link to your menu or website. Öncü reads the page and tells you what an assistant can find there. After you make changes, check again and see your progress.", kL: "Page address", kBtn: "Check", kNote: "We look only at the page you paste and save nothing. We read public pages only; we don't read pages that need a login, block robots or show an “I'm not a robot” check. Instagram, Facebook and Google pages don't allow automated reading, so they can't be checked.", chg: "Change my answer", wz1: "Start", wz2: "Website?", wz3: "Apply the fix",
     gNote: "Öncü AI sends this information nowhere; it all stays in your browser. You register on Google's and Microsoft's own pages, and you own your profile. There is no guarantee AI assistants will recommend you, but these steps make it much more likely.",
     fixBtn: "Continue: show my solution", s3h: "Get found", navSim: "How it works", navPlans: "Plans",
     heroH: "Can your customer's AI find you?",
@@ -849,7 +869,15 @@ function loadCatServices(id) {
 
 /* ---------- Readiness check ---------- */
 function renderQuestions() {
-  $("questions").innerHTML = QUESTIONS.map(q => `
+  const en = lang === "en";
+  const siteQ = state.fromLink ? `
+    <div class="q"><span id="ql-_site">${en ? "Is this link your own website (you can add code to it)?" : "Bu link senin kendi web siten mi (koda ekleme yapabiliyor musun)?"}</span>
+      <span class="yn" role="group" aria-labelledby="ql-_site">
+        <button type="button" class="y" data-q="_site" data-v="1" aria-pressed="${GS._site === "1"}">${t("yes")}</button>
+        <button type="button" class="n" data-q="_site" data-v="0" aria-pressed="${GS._site === "0"}">${t("no")}</button>
+      </span></div>` : "";
+  $("questions").innerHTML = siteQ + QUESTIONS.map(q => state.fromPage && state.fromPage[q.id] ? `
+    <div class="q locked"><span>${esc(en ? q.en : q.tr)}</span><span class="lockv">${en ? "Read from your page ✓" : "Sayfandan okundu ✓"}</span></div>` : `
     <div class="q"><span id="ql-${q.id}">${esc(lang === "en" ? q.en : q.tr)}</span>
       <span class="yn" role="group" aria-labelledby="ql-${q.id}">
         <button type="button" class="y" data-q="${q.id}" data-v="1" aria-pressed="${state.answers[q.id]}">${t("yes")}</button>
@@ -858,6 +886,7 @@ function renderQuestions() {
 }
 $("questions").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-q]"); if (!b) return;
+  if (b.dataset.q === "_site") { GS._site = b.dataset.v; gsave(); renderQuestions(); return; }
   state.answers[b.dataset.q] = b.dataset.v === "1";
   renderQuestions();
   if ($("result").classList.contains("show")) scoreIt();
@@ -898,7 +927,7 @@ $("checkForm").addEventListener("submit", (e) => {
   const [d, c] = $("cCity").value.split(",").map(s => s.trim());
   if (d) $("bDistrict").value = d;
   if (c) $("bCity").value = c;
-  if ($("bCat").value !== $("cCat").value) { $("bCat").value = $("cCat").value; state.catId = $("cCat").value; loadCatServices(state.catId); renderSvcRows(); }
+  if (!state.fromLink && $("bCat").value !== $("cCat").value) { $("bCat").value = $("cCat").value; state.catId = $("cCat").value; loadCatServices(state.catId); renderSvcRows(); }
   updateAll();
 });
 $("cCat").addEventListener("change", () => state.catId = $("cCat").value);
@@ -1392,7 +1421,67 @@ $("kForm").addEventListener("submit", async (e) => {
     $("kOut").innerHTML = `<div class="kerr">${en ? "The check service didn't answer. Try again in a minute." : "Kontrol servisi cevap vermedi. Bir dakika sonra tekrar dene."}</div>`;
   } finally { b.disabled = false; b.textContent = old; }
 });
-try { const last = localStorage.getItem("oncu.kontrol.last"); if (last) $("kUrl").value = last; } catch (e) {}
+try { const last = localStorage.getItem("oncu.kontrol.last"); if (last) { $("kUrl").value = last; $("sUrl").value = last; } } catch (e) {}
+
+
+/* ---------- Link first: read the owner's page and fill everything we can ---------- */
+function showManual(focusEl) { $("manualBox").hidden = false; renderQuestions(); if (focusEl) setTimeout(() => focusEl.focus(), 50); }
+$("noLink").addEventListener("click", () => {
+  state.fromLink = false; state.fromPage = null;
+  $("manualH").textContent = lang === "en" ? "A few quick questions" : "Birkaç kısa soru";
+  showManual($("cName"));
+});
+const hm = s => { const m = String(s || "").match(/([01]?\d|2[0-3])[:.]([0-5]\d)/g); return m ? m.map(x => x.replace(".", ":").padStart(5, "0")) : []; };
+function applyExtract(ex) {
+  if (!ex) return;
+  if (ex.name) { $("cName").value = ex.name; $("bName").value = ex.name; }
+  let district = ex.district || "", city = ex.city || "";
+  if (!city && ex.address) { const last = ex.address.replace(/[\d/.,:]+\s*$/, "").trim().split(/[\s,]+/).pop() || ""; if (/^[A-ZÇĞİÖŞÜ][a-zçğıöşü]{2,}$/.test(last)) city = last; }
+  // never keep the demo's Kadıköy/İstanbul for a real business
+  $("cCity").value = [district, city].filter(Boolean).join(", ");
+  $("bDistrict").value = district; $("bCity").value = city;
+  if (ex.phone) $("bPhone").value = ex.phone;
+  const h = ex.hours || {};
+  let times = [];
+  if (h.spec && h.spec.length && h.spec[0].o) times = [h.spec[0].o, h.spec[0].c].map(x => String(x).slice(0, 5));
+  else if (h.ld && h.ld.length) times = hm(h.ld[0]);
+  else if (h.ranges && h.ranges.length) times = hm(h.ranges[0]);
+  if (times.length >= 2) { $("wOpen").value = times[0]; $("wClose").value = times[1] === "24:00" ? "23:59" : times[1]; $("sOpen").value = $("wOpen").value; $("sClose").value = $("wClose").value; $("sunClosed").checked = false; }
+  if (ex.items && ex.items.length) { state.services = ex.items.slice(0, 12).map(x => ({ name: x.n, min: x.p, max: x.p })); renderSvcRows(); }
+  updateAll();
+}
+async function readPage() {
+  const url = $("sUrl").value.trim(), en = lang === "en";
+  if (!url) { $("sUrl").focus(); return; }
+  const b = $("sBtn"), old = b.textContent; b.disabled = true; b.textContent = en ? "Reading…" : "Okunuyor…";
+  $("sOut").innerHTML = "";
+  try {
+    const r = await (await fetch(KAPI + encodeURIComponent(url), { headers: { Accept: "application/json" } })).json();
+    if (!r.ok) { $("sOut").innerHTML = `<div class="kerr">${esc(r.message || "")} ${en ? "You can continue with questions instead." : "İstersen sorularla devam edebilirsin."}</div>`; return; }
+    const c = r.checks;
+    state.fromLink = true;
+    state.fromPage = { hours: c.hours.found, prices: c.prices.found, services: c.items.found };
+    Object.keys(state.answers).forEach(k => state.answers[k] = !!state.fromPage[k]);
+    if (c.code.found) { GS._site = "1"; gsave(); } else if (GS._site !== undefined) { delete GS._site; gsave(); }
+    applyExtract(r.extract);
+    const ex = r.extract || {}, n = (ex.items || []).length;
+    const row = (ok, tr, enT) => `<li class="${ok ? "ok" : "no"}">${esc(en ? enT : tr)}</li>`;
+    $("sOut").innerHTML = `<div class="readsum"><b>${en ? "What I read from your page" : "Sayfandan okuduklarım"}${ex.name ? ": " + esc(ex.name) : ""}</b><ul>
+      ${row(c.prices.found, n ? `Fiyatlar (${n} ürün, bilgilerine ekledim)` : "Fiyatlar", n ? `Prices (${n} items, added to your details)` : "Prices")}
+      ${row(c.hours.found, c.hours.found ? "Çalışma saatleri" : "Çalışma saatleri bulunamadı", c.hours.found ? "Opening hours" : "Opening hours not found")}
+      ${row(c.phone.found, c.phone.found ? "Telefon" : "Telefon bulunamadı", c.phone.found ? "Phone" : "Phone not found")}
+      ${row(c.address.found, c.address.found ? "Adres" : "Adres bulunamadı", c.address.found ? "Address" : "Address not found")}
+      </ul><p class="hint" style="margin-top:8px">${en ? "Answer the remaining questions below; I filled in the rest for you." : "Aşağıda sadece kalan soruları cevapla; gerisini senin yerine doldurdum."}</p></div>`;
+    $("manualH").textContent = en ? "Just a few more questions" : "Kalan birkaç soru";
+    showManual();
+    $("kUrl").value = url; kRender(r, url);
+    try { localStorage.setItem("oncu.kontrol.last", url); } catch (e) {}
+  } catch (err) {
+    $("sOut").innerHTML = `<div class="kerr">${en ? "The reading service didn't answer. Try again or continue with questions." : "Okuma servisi cevap vermedi. Tekrar dene ya da sorularla devam et."}</div>`;
+  } finally { b.disabled = false; b.textContent = old; }
+}
+$("sBtn").addEventListener("click", readPage);
+$("sUrl").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); readPage(); } });
 
 /* ---------- Wizard: 1 test → 2 website? → 3 solution ---------- */
 let STAGE = 1, REACHED = 1;
@@ -1421,7 +1510,7 @@ function go(n, scroll = true) {
   if (scroll) window.scrollTo({ top: 0, behavior: "smooth" });
 }
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b && !b.disabled) go(+b.dataset.go); });
-$("toStep2").addEventListener("click", () => go(2));
+$("toStep2").addEventListener("click", () => go(state.fromLink && GS._site !== undefined ? 3 : 2));
 /* ---------- Init ---------- */
 fillCats();
 $("bName").value = $("cName").value;
