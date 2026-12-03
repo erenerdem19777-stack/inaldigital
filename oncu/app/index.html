@@ -312,6 +312,26 @@
   .gbig span { color: var(--ink-soft); font-size: .95rem; }
   .st3h { padding-top: 28px; }
   .st3h .sec-p { margin-bottom: 12px; }
+
+  /* page check */
+  .kform { margin-top: 22px; }
+  .krow { display: flex; gap: 10px; }
+  .krow input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 12px; }
+  @media (max-width: 480px) { .krow { flex-direction: column; } }
+  .kres { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 16px; }
+  .kres h3 { font-family: var(--display); font-size: 1.2rem; margin-bottom: 4px; }
+  .kres .kfirst { font-weight: 700; margin-bottom: 10px; }
+  .klist { list-style: none; display: grid; gap: 10px; margin: 12px 0; padding: 0; }
+  .klist li { display: grid; grid-template-columns: 28px 1fr; gap: 8px; align-items: start; }
+  .klist .ic { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: .9rem; }
+  .klist .ok .ic { background: var(--acik); } .klist .no .ic { background: var(--kapali); } .klist .mid .ic { background: #C99A0E; }
+  .klist b { display: block; }
+  .klist span.d { color: var(--ink-soft); font-size: .95rem; }
+  .kdiff { background: #E3F4EC; color: #0F5C3D; border-radius: 12px; padding: 10px 12px; margin: 10px 0; font-size: .95rem; }
+  .kdiff.worse { background: #FCE9E7; color: #8A241C; }
+  .kerr { margin-top: 14px; background: #FCE9E7; color: #8A241C; border-radius: 12px; padding: 12px; }
+  .kmeta { font-size: .85rem; color: var(--ink-soft); margin-top: 8px; word-break: break-all; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -523,6 +543,23 @@
     </div>
   </section>
 
+  <!-- PAGE CHECK: read the owner's public page and report what an assistant can find -->
+  <section class="block alt" id="kontrol" data-stage="3" hidden>
+    <div class="wrap">
+      <h2 class="sec-h" data-i18n="kH">Son olarak: sayfanı kontrol et</h2>
+      <p class="sec-p" data-i18n="kP">Menünün ya da web sitenin linkini yapıştır. Öncü sayfayı okur ve bir asistanın orada neleri bulabildiğini söyler. Değişiklik yaptıktan sonra tekrar kontrol et, ilerlemeni gör.</p>
+      <form class="panel kform" id="kForm">
+        <label class="sr-only" for="kUrl" data-i18n="kL">Sayfanın adresi</label>
+        <div class="krow">
+          <input id="kUrl" type="text" inputmode="url" autocapitalize="off" spellcheck="false" autocomplete="url" placeholder="ornek: koseburgerevi.com/menu" />
+          <button class="btn btn-main" type="submit" id="kBtn" data-i18n="kBtn">Kontrol et</button>
+        </div>
+        <p class="honest" data-i18n="kNote">Sadece yapıştırdığın sayfaya bakarız; hiçbir şey kaydetmeyiz. Herkese açık sayfaları okuruz; giriş isteyen, robotları engelleyen ya da “robot değilim” kontrolü olan sayfaları okumayız. Instagram, Facebook ve Google sayfaları otomatik okumaya izin vermediği için kontrol edilemez.</p>
+        <div id="kOut" aria-live="polite"></div>
+      </form>
+    </div>
+  </section>
+
   <!-- SIMULATION -->
   <section class="block" id="simulasyon" hidden>
     <div class="wrap">
@@ -667,7 +704,7 @@ const I18N = {
     buildP: "What you typed in the check is here. Fix your phone, hours and prices. In the steps below you'll copy and paste them.",
     sayRes: "🔊 Listen to the result", vLangL: "Language", vChk: "Checking voice…", vNarr: "Voice narration", vVoice: "Voice", vSpeed: "Speed", vAll: "🔊 Listen to the steps in order",
     gH: "Then: do these steps in order", gP: "All free. The text is ready; just copy and paste. Tick each step when you finish it.",
-    gQ: "Does your business have a website?", gQs: "We'll bring you the solution that fits. Both are easy.", gNo: "No, I don't have one", gYes: "Yes, I have one", gNoS: "No problem. You'll only register on Google and Bing.", gYesS: "On top of the registrations, you'll add one ready-made code to your site.", back1: "← Back to the check", chg: "Change my answer", wz1: "Take the check", wz2: "Website?", wz3: "Apply the fix",
+    gQ: "Does your business have a website?", gQs: "We'll bring you the solution that fits. Both are easy.", gNo: "No, I don't have one", gYes: "Yes, I have one", gNoS: "No problem. You'll only register on Google and Bing.", gYesS: "On top of the registrations, you'll add one ready-made code to your site.", back1: "← Back to the check", kH: "Finally: check your page", kP: "Paste the link to your menu or website. Öncü reads the page and tells you what an assistant can find there. After you make changes, check again and see your progress.", kL: "Page address", kBtn: "Check", kNote: "We look only at the page you paste and save nothing. We read public pages only; we don't read pages that need a login, block robots or show an “I'm not a robot” check. Instagram, Facebook and Google pages don't allow automated reading, so they can't be checked.", chg: "Change my answer", wz1: "Take the check", wz2: "Website?", wz3: "Apply the fix",
     gNote: "Öncü AI sends this information nowhere; it all stays in your browser. You register on Google's and Microsoft's own pages, and you own your profile. There is no guarantee AI assistants will recommend you, but these steps make it much more likely.",
     fixBtn: "Continue: show my solution", s3h: "Get found", navSim: "How it works", navPlans: "Plans",
     heroH: "Can your customer's AI find you?",
@@ -1278,6 +1315,84 @@ function setLang(l) {
 }
 document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
 
+
+
+/* ---------- Page check (Cloudflare Worker reads ONE public page; nothing stored server-side) ---------- */
+const KAPI = "https://oncu-kontrol.erenerdem19777.workers.dev/check?url=";
+const KKEY = "oncu.kontrol";
+const kLoad = () => { try { return JSON.parse(localStorage.getItem(KKEY) || "{}"); } catch (e) { return {}; } };
+const kSave = o => { try { localStorage.setItem(KKEY, JSON.stringify(o)); } catch (e) {} };
+const kNormUrl = u => String(u || "").trim().replace(/^https?:\/\//i, "").replace(/\/+$/, "").toLowerCase();
+function kItems(r) {
+  const en = lang === "en", c = r.checks, site = GS._site === "1";
+  const L = [];
+  // prices & items
+  if (c.prices.found) {
+    const ex = c.prices.examples && c.prices.examples.length ? (en ? " e.g. " : " Örnek: ") + "“" + c.prices.examples[0] + "”" : "";
+    const d = c.prices.count ? (en ? `I found ${c.prices.count} prices on this page.` : `Bu sayfada ${c.prices.count} fiyat buldum.`) + ex : (en ? `Price range in the code: ${c.prices.priceRange || "yes"}.` : `Bilgi kodunda fiyat aralığı var: ${c.prices.priceRange || "evet"}.`);
+    L.push({ k: "prices", st: "ok", t: en ? "Item names and prices" : "Ürün adları ve fiyatlar", d });
+  } else L.push({ k: "prices", st: "no", t: en ? "Item names and prices" : "Ürün adları ve fiyatlar", d: en ? "I couldn't find prices. Write a price (or a price range) next to each item." : "Fiyat bulamadım. Her ürünün yanına fiyatını ya da fiyat aralığını yaz.", fix: en ? "Add prices to your menu" : "Menüne fiyat ekle" });
+  // hours
+  if (c.hours.found) {
+    const d = c.hours.source === "code" ? (en ? "Found in the AI info code." : "Yapay zekâ bilgi kodunda buldum.") : (en ? "Found on the page" : "Sayfada buldum") + (c.hours.sample ? ": “" + c.hours.sample + "”" : ".");
+    L.push({ k: "hours", st: c.hours.withDays ? "ok" : "mid", t: en ? "Opening hours" : "Çalışma saatleri", d: d + (c.hours.withDays ? "" : (en ? " Which days isn't clear; add the days too." : " Hangi günler olduğu belli değil; günleri de yaz.")), fix: c.hours.withDays ? null : (en ? "Add the days to your hours" : "Saatlerine günleri de ekle") });
+  } else L.push({ k: "hours", st: "no", t: en ? "Opening hours" : "Çalışma saatleri", d: en ? "I couldn't find your opening hours on this page." : "Çalışma saatlerini bu sayfada bulamadım.", fix: en ? "Add your opening hours to this page" : "Çalışma saatlerini bu sayfaya yaz" });
+  // phone
+  if (c.phone.found) L.push({ k: "phone", st: "ok", t: en ? "Phone" : "Telefon", d: (en ? "Found." : "Buldum.") + (c.phone.clickable ? "" : (en ? " Tip: make it a tap-to-call link." : " İpucu: dokununca arayan bir link yap.")) + (c.phone.whatsapp ? (en ? " WhatsApp link found too." : " WhatsApp linki de var.") : "") });
+  else L.push({ k: "phone", st: "no", t: en ? "Phone" : "Telefon", d: en ? "I couldn't find a phone number." : "Telefon numarası bulamadım.", fix: en ? "Add your phone number" : "Telefon numaranı ekle" });
+  // address
+  if (c.address.found) L.push({ k: "address", st: "ok", t: en ? "Address" : "Adres", d: (en ? "Found." : "Buldum.") + (c.address.map ? (en ? " Map link found too." : " Harita linki de var.") : "") });
+  else L.push({ k: "address", st: "no", t: en ? "Address" : "Adres", d: en ? "I couldn't find an address." : "Adres bulamadım.", fix: en ? "Add your address" : "Adresini ekle" });
+  // AI info code
+  if (c.code.found) L.push({ k: "code", st: "ok", t: en ? "AI info code" : "Yapay zekâ bilgi kodu", d: (en ? "Found: " : "Buldum: ") + c.code.types.slice(0, 3).join(", ") });
+  else L.push({ k: "code", st: site ? "no" : "mid", t: en ? "AI info code" : "Yapay zekâ bilgi kodu", d: site ? (en ? "Not on this page. Add the code from the “Add the code to your site” step." : "Bu sayfada yok. “Sitene kodu ekle” adımındaki kodu ekle.") : (en ? "Not found. Optional if you don't have your own website." : "Bulamadım. Kendi web siten yoksa şart değil."), fix: site ? (en ? "Add the AI info code to your site" : "Sitene yapay zekâ bilgi kodunu ekle") : null });
+  return L;
+}
+function kRender(r, url) {
+  const en = lang === "en", out = $("kOut");
+  if (!r.ok) { out.innerHTML = `<div class="kerr">${esc(r.message || (en ? "I couldn't check this page." : "Bu sayfayı kontrol edemedim."))}</div>`; return; }
+  const items = kItems(r);
+  const core = items.filter(i => i.k !== "code");
+  const found = core.filter(i => i.st !== "no").length;
+  const missing = items.filter(i => i.fix);
+  const store = kLoad(), key = kNormUrl(url), prev = store[key];
+  let diff = "";
+  if (prev && prev.st) {
+    const better = [], worse = [];
+    items.forEach(i => { const was = prev.st[i.k]; if (was === undefined) return; if (was === "no" && i.st !== "no") better.push(i.t); if (was !== "no" && i.st === "no") worse.push(i.t); });
+    const when = new Date(prev.at).toLocaleString(en ? "en-GB" : "tr-TR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+    if (better.length) diff += `<div class="kdiff">${en ? "Since your last check" : "Geçen kontrole göre"} (${esc(when)}): ${esc(better.join(", "))} ${en ? "now found ✓" : "artık bulunuyor ✓"}</div>`;
+    if (worse.length) diff += `<div class="kdiff worse">${en ? "Since your last check" : "Geçen kontrole göre"}: ${esc(worse.join(", "))} ${en ? "can no longer be found" : "artık bulunamıyor"}</div>`;
+    if (!better.length && !worse.length) diff += `<div class="kdiff">${en ? "No change since your last check" : "Geçen kontrolden bu yana değişiklik yok"} (${esc(when)}).</div>`;
+  }
+  store[key] = { at: r.checkedAt || new Date().toISOString(), st: Object.fromEntries(items.map(i => [i.k, i.st])) };
+  const keys = Object.keys(store); if (keys.length > 20) delete store[keys[0]];
+  kSave(store);
+  const head = en ? `On this page I found ${found} of ${core.length} business details` : `Bu sayfada ${core.length} işletme bilgisinden ${found} tanesini buldum`;
+  const first = missing.length ? (en ? "First job: " : "İlk iş: ") + missing[0].fix + "." : (en ? "Great: everything I look for is on this page." : "Harika: aradığım her şey bu sayfada var.");
+  const js = r.jsOnly ? `<div class="kdiff worse">${en ? "This page loads its content later with code. Many assistants may not be able to read it; a plain text version of your menu helps." : "Bu sayfa içeriğini sonradan kodla yüklüyor. Birçok asistan okuyamayabilir; menünün düz yazı hali yardımcı olur."}</div>` : "";
+  out.innerHTML = `<div class="kres"><h3>${esc(head)}</h3><p class="kfirst">${esc(first)}</p>${diff}${js}
+    <ul class="klist">${items.map(i => `<li class="${i.st}"><span class="ic" aria-hidden="true">${i.st === "ok" ? "✓" : i.st === "mid" ? "!" : "✕"}</span><span><b>${esc(i.t)}</b><span class="d">${esc(i.d)}</span></span></li>`).join("")}</ul>
+    <a class="btn btn-ghost btn-sm" href="${/^https?:\/\//i.test(r.finalUrl) ? esc(r.finalUrl) : "#"}" target="_blank" rel="noopener noreferrer">${en ? "Open the checked page" : "Kontrol edilen sayfayı aç"}</a>
+    <p class="kmeta">${esc(r.finalUrl)}${r.title ? " · " + esc(r.title) : ""}</p>
+    <p class="honest">${en ? "This check looks only at this page. Your Google and Bing listings matter separately. It is not a guarantee that assistants will recommend you." : "Bu kontrol yalnızca bu sayfaya bakar. Google ve Bing kayıtların ayrıca önemlidir. Asistanların seni önereceğinin garantisi değildir."}</p></div>`;
+}
+$("kForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const url = $("kUrl").value.trim(), en = lang === "en";
+  if (!url) { $("kUrl").focus(); return; }
+  const b = $("kBtn"); b.disabled = true; const old = b.textContent; b.textContent = en ? "Checking…" : "Kontrol ediliyor…";
+  $("kOut").innerHTML = "";
+  try {
+    const res = await fetch(KAPI + encodeURIComponent(url), { headers: { Accept: "application/json" } });
+    const r = await res.json();
+    kRender(r, url);
+    try { localStorage.setItem("oncu.kontrol.last", url); } catch (e2) {}
+  } catch (err) {
+    $("kOut").innerHTML = `<div class="kerr">${en ? "The check service didn't answer. Try again in a minute." : "Kontrol servisi cevap vermedi. Bir dakika sonra tekrar dene."}</div>`;
+  } finally { b.disabled = false; b.textContent = old; }
+});
+try { const last = localStorage.getItem("oncu.kontrol.last"); if (last) $("kUrl").value = last; } catch (e) {}
 
 /* ---------- Wizard: 1 test → 2 website? → 3 solution ---------- */
 let STAGE = 1, REACHED = 1;
