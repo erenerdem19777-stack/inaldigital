@@ -342,6 +342,12 @@
   .readsum li.ok::before { content: "✓ "; color: var(--acik); font-weight: 800; }
   .readsum li.no::before { content: "✕ "; color: var(--kapali); font-weight: 800; }
   .q.locked .lockv { color: var(--acik); font-weight: 700; font-size: .92rem; white-space: nowrap; }
+
+  .shotbox { margin-top: 12px; }
+  .shotbtn { width: 100%; justify-content: center; cursor: pointer; }
+  .shotbox .hint { margin-top: 6px; }
+  .ocrbar { height: 8px; background: #E3E8EF; border-radius: 99px; overflow: hidden; margin-top: 8px; }
+  .ocrbar i { display: block; height: 100%; width: 0; background: var(--cini); transition: width .2s; }
 </style>
 </head>
 <body>
@@ -381,6 +387,11 @@
         <label class="sr-only" for="sUrl" data-i18n="kL">Sayfanın adresi</label>
         <input id="sUrl" type="text" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="ornek: koseburgerevi.com" />
         <button type="button" class="btn btn-main" id="sBtn" data-i18n="sBtn">Sayfamı oku</button>
+      </div>
+      <div class="shotbox">
+        <label class="btn btn-ghost shotbtn" for="shotIn"><span aria-hidden="true">📷</span> <span data-i18n="shotBtn">Sitem yok: Google'daki ekran görüntümü yükle</span></label>
+        <input type="file" id="shotIn" accept="image/*" multiple hidden />
+        <p class="hint" data-i18n="shotHint">Google Haritalar'da işletmeni aç ve ekran görüntüsü al. Saatlerin tamamı için saat listesini açıp bir görüntü daha ekleyebilirsin; menü fotoğrafı da olur. Fotoğraf telefonunda okunur, hiçbir yere gönderilmez.</p>
       </div>
       <button type="button" class="linklike" id="noLink" data-i18n="noLink">Linkim yok, sorularla devam et</button>
       <div id="sOut" aria-live="polite"></div>
@@ -724,7 +735,7 @@ const I18N = {
     buildP: "What you typed in the check is here. Fix your phone, hours and prices. In the steps below you'll copy and paste them.",
     sayRes: "🔊 Listen to the result", vLangL: "Language", vChk: "Checking voice…", vNarr: "Voice narration", vVoice: "Voice", vSpeed: "Speed", vAll: "🔊 Listen to the steps in order",
     gH: "Then: do these steps in order", gP: "All free. The text is ready; just copy and paste. Tick each step when you finish it.",
-    gQ: "Does your business have a website?", gQs: "We'll bring you the solution that fits. Both are easy.", gNo: "No, I don't have one", gYes: "Yes, I have one", gNoS: "No problem. You'll only register on Google and Bing.", gYesS: "On top of the registrations, you'll add one ready-made code to your site.", back1: "← Back to the check", startH: "Does your business have a page online?", startSub: "If you have a website or an online menu page, paste the link and we'll read your details from it. If not, we'll start with a few questions.", sBtn: "Read my page", noLink: "I don't have a link, continue with questions", kH: "Finally: check your page", kP: "Paste the link to your menu or website. Öncü reads the page and tells you what an assistant can find there. After you make changes, check again and see your progress.", kL: "Page address", kBtn: "Check", kNote: "We look only at the page you paste and save nothing. We read public pages only; we don't read pages that need a login, block robots or show an “I'm not a robot” check. Instagram, Facebook and Google pages don't allow automated reading, so they can't be checked.", chg: "Change my answer", wz1: "Start", wz2: "Website?", wz3: "Apply the fix",
+    gQ: "Does your business have a website?", gQs: "We'll bring you the solution that fits. Both are easy.", gNo: "No, I don't have one", gYes: "Yes, I have one", gNoS: "No problem. You'll only register on Google and Bing.", gYesS: "On top of the registrations, you'll add one ready-made code to your site.", back1: "← Back to the check", shotBtn: "No website: upload my Google screenshot", shotHint: "Open your business on Google Maps and take a screenshot. For your full hours, open the hours list and add one more; a menu photo works too. The photo is read on your phone and sent nowhere.", startH: "Does your business have a page online?", startSub: "If you have a website or an online menu page, paste the link and we'll read your details from it. If not, we'll start with a few questions.", sBtn: "Read my page", noLink: "I don't have a link, continue with questions", kH: "Finally: check your page", kP: "Paste the link to your menu or website. Öncü reads the page and tells you what an assistant can find there. After you make changes, check again and see your progress.", kL: "Page address", kBtn: "Check", kNote: "We look only at the page you paste and save nothing. We read public pages only; we don't read pages that need a login, block robots or show an “I'm not a robot” check. Instagram, Facebook and Google pages don't allow automated reading, so they can't be checked.", chg: "Change my answer", wz1: "Start", wz2: "Website?", wz3: "Apply the fix",
     gNote: "Öncü AI sends this information nowhere; it all stays in your browser. You register on Google's and Microsoft's own pages, and you own your profile. There is no guarantee AI assistants will recommend you, but these steps make it much more likely.",
     fixBtn: "Continue: show my solution", s3h: "Get found", navSim: "How it works", navPlans: "Plans",
     heroH: "Can your customer's AI find you?",
@@ -870,14 +881,14 @@ function loadCatServices(id) {
 /* ---------- Readiness check ---------- */
 function renderQuestions() {
   const en = lang === "en";
-  const siteQ = state.fromLink ? `
+  const siteQ = state.fromLink || (state.fromShot && GS._site === undefined) ? `
     <div class="q"><span id="ql-_site">${en ? "Is this link your own website (you can add code to it)?" : "Bu link senin kendi web siten mi (koda ekleme yapabiliyor musun)?"}</span>
       <span class="yn" role="group" aria-labelledby="ql-_site">
         <button type="button" class="y" data-q="_site" data-v="1" aria-pressed="${GS._site === "1"}">${t("yes")}</button>
         <button type="button" class="n" data-q="_site" data-v="0" aria-pressed="${GS._site === "0"}">${t("no")}</button>
       </span></div>` : "";
   $("questions").innerHTML = siteQ + QUESTIONS.map(q => state.fromPage && state.fromPage[q.id] ? `
-    <div class="q locked"><span>${esc(en ? q.en : q.tr)}</span><span class="lockv">${q.id === "maps" && !state.fromLink ? (en ? "Google listing found ✓" : "Google kaydın var ✓") : (en ? "Read from your page ✓" : "Sayfandan okundu ✓")}</span></div>` : `
+    <div class="q locked"><span>${esc(en ? q.en : q.tr)}</span><span class="lockv">${q.id === "maps" && state.lockSrc !== "page" ? (en ? "Google listing found ✓" : "Google kaydın var ✓") : state.lockSrc === "shot" ? (en ? "Read from your photo ✓" : "Fotoğraftan okundu ✓") : (en ? "Read from your page ✓" : "Sayfandan okundu ✓")}</span></div>` : `
     <div class="q"><span id="ql-${q.id}">${esc(lang === "en" ? q.en : q.tr)}</span>
       <span class="yn" role="group" aria-labelledby="ql-${q.id}">
         <button type="button" class="y" data-q="${q.id}" data-v="1" aria-pressed="${state.answers[q.id]}">${t("yes")}</button>
@@ -1427,7 +1438,7 @@ try { const last = localStorage.getItem("oncu.kontrol.last"); if (last) { $("kUr
 /* ---------- Link first: read the owner's page and fill everything we can ---------- */
 function showManual(focusEl) { $("manualBox").hidden = false; renderQuestions(); if (focusEl) setTimeout(() => focusEl.focus(), 50); }
 $("noLink").addEventListener("click", () => {
-  state.fromLink = false; state.fromPage = null;
+  state.fromLink = false; state.fromShot = false; state.fromPage = null; state.lockSrc = null;
   $("manualH").textContent = lang === "en" ? "A few quick questions" : "Birkaç kısa soru";
   showManual($("cName"));
 });
@@ -1461,7 +1472,7 @@ async function readPage() {
       const isG = /google\.|goo\.gl|g\.page/i.test(url), isSocial = /instagram\.com|facebook\.com|fb\.com|tiktok\.com/i.test(url);
       if (isG || isSocial) {
         // Google / social links can't be read automatically, but they still tell us something: continue with questions, not a dead end
-        state.fromLink = false;
+        state.fromLink = false; state.lockSrc = "google";
         state.fromPage = isG ? { maps: true } : null;
         if (isG) state.answers.maps = true;
         $("sOut").innerHTML = `<div class="readsum"><b>${isG ? (en ? "Good news: you have a Google listing ✓" : "Güzel haber: Google'da kaydın var ✓") : (en ? "You're on social media ✓" : "Sosyal medyada varsın ✓")}</b><p class="hint">${isG
@@ -1474,7 +1485,7 @@ async function readPage() {
       $("sOut").innerHTML = `<div class="kerr">${esc(r.message || "")} ${en ? "You can continue with questions instead." : "İstersen sorularla devam edebilirsin."}</div>`; return;
     }
     const c = r.checks;
-    state.fromLink = true;
+    state.fromLink = true; state.fromShot = false; state.lockSrc = "page";
     state.fromPage = { hours: c.hours.found, prices: c.prices.found, services: c.items.found };
     Object.keys(state.answers).forEach(k => state.answers[k] = !!state.fromPage[k]);
     if (c.code.found) { GS._site = "1"; gsave(); } else if (GS._site !== undefined) { delete GS._site; gsave(); }
@@ -1497,6 +1508,137 @@ async function readPage() {
 }
 $("sBtn").addEventListener("click", readPage);
 $("sUrl").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); readPage(); } });
+
+
+/* ---------- Photo first (no website): read a Google Maps screenshot on the device itself ---------- */
+const OCR_BASE = new URL("../ocr/", location.href).href;
+let ocrLib = null;
+function loadOcr() {
+  if (ocrLib) return ocrLib;
+  ocrLib = new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = OCR_BASE + "tesseract.min.js"; sc.onload = () => res(window.Tesseract); sc.onerror = rej; document.head.appendChild(sc); });
+  return ocrLib;
+}
+function prepImage(file) {
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = img.width < 1000 ? 2 : img.width > 2200 ? 2200 / img.width : 1;
+      const cv = document.createElement("canvas"); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+      const cx = cv.getContext("2d"); cx.drawImage(img, 0, 0, cv.width, cv.height);
+      const d = cx.getImageData(0, 0, cv.width, cv.height), a = d.data; let sum = 0;
+      for (let i = 0; i < a.length; i += 4) { const g = 0.299 * a[i] + 0.587 * a[i + 1] + 0.114 * a[i + 2]; a[i] = a[i + 1] = a[i + 2] = g; sum += g; }
+      if (sum / (a.length / 4) < 110) for (let i = 0; i < a.length; i += 4) a[i] = a[i + 1] = a[i + 2] = 255 - a[i]; // dark mode → black on white
+      cx.putImageData(d, 0, 0); URL.revokeObjectURL(url); res(cv);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("img")); };
+    img.src = url;
+  });
+}
+const UI_WORDS = /^(genel bakış|menü|yorumlar|hakkında|fotoğraflar|yol tarifi|başlat|kaydet|paylaş|yakındakiler|ara|telefona gönder|overview|menu|reviews|about|directions|start|save|share|nearby|call)$/i;
+const DAYS = [["pazartesi", 1], ["salı", 2], ["çarşamba", 3], ["perşembe", 4], ["cuma", 5], ["cumartesi", 6], ["pazar", 0]];
+function parseShot(lines) {
+  const L = lines.map(l => ({ t: String(l.t || "").replace(/[|]/g, " ").replace(/\s+/g, " ").trim(), h: l.h || 0 })).filter(l => l.t.length > 1);
+  const txt = L.map(l => l.t).join("\n"), out = { items: [] };
+  const rm = txt.match(/\b([1-5][,.]\d)[^\n(]{0,18}\(\s*([\d.,]{1,8})\s*\)/) || txt.match(/\b([1-5][,.]\d)\b[^\n]{0,20}?([\d.]{1,7})\s*(?:yorum|reviews?)/i);
+  if (rm) { out.rating = rm[1].replace(".", ","); out.reviews = rm[2].replace(/[.,]/g, ""); }
+  // OCR often reads "₺" as "6" and "·" as ":" → "Et lokantası : 6200—400"
+  const pr = txt.match(/[₺6]\s?(\d{2,5})\s*[–—-]\s*₺?\s?(\d{2,5})/) || txt.match(/₺\s?(\d{2,5})\s*[–—-]\s*₺?\s?(\d{2,5})/);
+  if (pr) { let a = pr[1]; const b2 = pr[2]; if (a.length === b2.length + 1 && a[0] === "6" && !pr[0].includes("₺")) a = a.slice(1); out.priceRange = `₺${a}–${b2}`; }
+  else { const pl = txt.match(/(?:^|\s)(₺{1,4})(?:\s|$)/m); if (pl) out.priceRange = pl[1]; }
+  // category: the "X · ₺..." line or the line right after the rating
+  const ri = rm ? L.findIndex(l => l.t.includes(rm[1])) : -1;
+  const catLine = L.find(l => /[·•:]/.test(l.t) && /(lokanta|restoran|kafe|cafe|kebap|burger|pide|pastane|fırın|börek|döner|balık|kahve|bar|market|berber|kuaför|eczane|otel|pizza|tatlı|ocakbaşı|köfte|çorba|meyhane|büfe)/i.test(l.t)) || (ri >= 0 && L[ri + 1] && !/\d{2}:\d{2}/.test(L[ri + 1].t) ? L[ri + 1] : null);
+  if (catLine) out.category = catLine.t.split(/\s[·•:]\s|·|•/)[0].trim().slice(0, 40);
+  // name: tallest text line near the top that isn't UI or numbers
+  const top = L.slice(0, Math.max(6, Math.ceil(L.length * 0.5)));
+  const cand = top.filter(l => /[A-Za-zÇĞİÖŞÜçğıöşü]{3}/.test(l.t) && !/\d{1,2}[:.]\d{2}|%|\b[1-5][,.]\d\b|₺/.test(l.t) && !UI_WORDS.test(l.t.toLocaleLowerCase("tr-TR")) && l.t.length <= 60 && (!out.category || l.t.indexOf(out.category) < 0));
+  if (cand.length) out.name = cand.reduce((a, b) => (b.h > a.h * 1.08 ? b : a)).t;
+  const ad = L.find(l => /(mah\.|mahallesi|cad\.|cd\.|caddesi|sok\.|sk\.|sokak|blv\.|bulvar|no\s?:\s?\d|\b\d{5}\b)/i.test(l.t) && l.t.length < 140);
+  if (ad) { const ai = L.indexOf(ad), nx = L[ai + 1];
+    out.address = ad.t + (nx && nx.t.length < 40 && /^[A-ZÇĞİÖŞÜ][a-zçğıöşü]+\s*\/\s*[A-ZÇĞİÖŞÜ][a-zçğıöşü]+$/.test(nx.t) ? " " + nx.t : "");
+    const dc = out.address.match(/([A-ZÇĞİÖŞÜ][a-zçğıöşü]+)\s*\/\s*([A-ZÇĞİÖŞÜ][a-zçğıöşü]+)/); if (dc) { out.district = dc[1]; out.city = dc[2]; } }
+  const ph = txt.match(/(?:\+90\s?)?\(?0?\s?[2-5]\d{2}\)?[\s.-]?\d{3}[\s.-]?\d{2}[\s.-]?\d{2}\b|\b444\s?\d\s?\d{3}\b/); if (ph) out.phone = ph[0].trim();
+  // hours: weekly list or today's open/close
+  const week = {};
+  L.forEach(l => { const low = l.t.toLocaleLowerCase("tr-TR"); for (const [d, n] of DAYS) { if (low.startsWith(d) && !(d === "pazar" && low.startsWith("pazartesi")) && !(d === "cuma" && low.startsWith("cumartesi"))) { const tm = l.t.match(/(\d{1,2})[:.](\d{2})\s*[–—-]\s*(\d{1,2})[:.](\d{2})/); week[n] = /kapal/i.test(low) ? "closed" : tm ? [tm[1].padStart(2, "0") + ":" + tm[2], tm[3].padStart(2, "0") + ":" + tm[4]] : week[n]; break; } } });
+  if (Object.keys(week).length >= 3) out.week = week;
+  const cl = txt.match(/kapan[ıi]ş[:\s]+(\d{1,2})[:.](\d{2})/i), op = txt.match(/açıl[ıi]ş[:\s]+(\d{1,2})[:.](\d{2})/i);
+  if (cl) out.closes = cl[1].padStart(2, "0") + ":" + cl[2]; if (op) out.opens = op[1].padStart(2, "0") + ":" + op[2];
+  if (/7\/24|24 saat açık/i.test(txt)) out.allDay = true;
+  // website
+  const ws = txt.match(/\b((?:www\.)?[a-z0-9-]{2,}\.(?:com\.tr|com|net|org|tr|biz|info|online|site|menu)(?:\/\S*)?)\b/i);
+  if (ws && !/google|goo\.gl|gstatic|maps/i.test(ws[1])) out.website = ws[1];
+  out.noWebsite = /web sitesi ekle|add (a )?website/i.test(txt);
+  // menu photo: item + price lines (not the ₺200–400 range)
+  const pRe = /(\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{1,2})?)\s?(?:₺|TL|tl)|₺\s?(\d{1,3}(?:[.,]\d{3})*)/;
+  L.forEach(l => { if (/[–—]/.test(l.t) && /₺/.test(l.t)) return; const m = l.t.match(pRe); if (!m) return; const n = l.t.replace(m[0], "").replace(/[\s.:·•\-–—|]+$/, "").replace(/^[\s.:·•\-–—|]+/, "").trim(); const v = parseFloat(String(m[1] || m[2]).replace(/[.,](?=\d{3}\b)/g, "").replace(",", ".")); if (n.length >= 3 && n.length <= 40 && /[a-zçğıöşü]{3}/i.test(n) && v > 0 && v < 100000 && !out.items.some(x => x.n === n)) out.items.push({ n, p: v }); });
+  return out;
+}
+function mergeShots(list) {
+  const o = { items: [] };
+  list.forEach(x => { for (const k in x) { if (k === "items") x.items.forEach(it => { if (!o.items.some(y => y.n === it.n)) o.items.push(it); }); else if (k === "week") o.week = Object.assign(o.week || {}, x.week); else if (k === "noWebsite") o.noWebsite = o.noWebsite || x.noWebsite; else if (o[k] == null) o[k] = x[k]; } });
+  return o;
+}
+function applyShot(g) {
+  const ex = { name: g.name, phone: g.phone, district: g.district || "", city: g.city || "", address: g.address || "", items: g.items, hours: { ranges: [], ld: [], spec: [] } };
+  applyExtract(ex);
+  // hours from the weekly list (weekdays / Saturday / Sunday) or from today's open–close
+  const w = g.week || {};
+  const wd = [1, 2, 3, 4, 5].map(d => w[d]).find(v => Array.isArray(v));
+  if (wd) { $("wOpen").value = wd[0]; $("wClose").value = wd[1] === "24:00" ? "23:59" : wd[1]; }
+  else if (g.opens || g.closes) { if (g.opens) $("wOpen").value = g.opens; if (g.closes) $("wClose").value = g.closes; }
+  if (Array.isArray(w[6])) { $("sOpen").value = w[6][0]; $("sClose").value = w[6][1]; } else if (wd || g.closes) { $("sOpen").value = $("wOpen").value; $("sClose").value = $("wClose").value; }
+  if (w[0] === "closed") $("sunClosed").checked = true; else if (Array.isArray(w[0])) $("sunClosed").checked = false;
+  if (g.priceRange && !(g.items && g.items.length)) { const m = g.priceRange.match(/(\d+)\D+(\d+)/); if (m && state.services[0]) { state.services[0].min = +m[1]; state.services[0].max = +m[2]; renderSvcRows(); } }
+  updateAll();
+}
+async function readShots(files) {
+  const en = lang === "en"; if (!files || !files.length) return;
+  const box = $("sOut");
+  box.innerHTML = `<div class="readsum"><b>${en ? "Reading your photo…" : "Fotoğrafın okunuyor…"}</b><p class="hint" id="ocrMsg">${en ? "The first time, the reading tool downloads to your phone (a few MB)." : "İlk seferde okuma aracı telefonuna iniyor (birkaç MB)."}</p><div class="ocrbar"><i id="ocrBar"></i></div></div>`;
+  let worker = null;
+  try {
+    const T = await loadOcr();
+    const nFiles = Math.min(files.length, 4); let done = 0;
+    worker = await T.createWorker("tur", 1, {
+      workerPath: OCR_BASE + "worker.min.js", corePath: OCR_BASE, langPath: OCR_BASE, gzip: true,
+      logger: m => { const bar = $("ocrBar"); if (!bar) return; const p = m.status === "recognizing text" ? (done + m.progress) / nFiles : m.progress * 0.3; bar.style.width = Math.round(Math.min(1, p) * 100) + "%"; }
+    });
+    const parsed = [];
+    for (let i = 0; i < nFiles; i++) {
+      const cv = await prepImage(files[i]);
+      const { data } = await worker.recognize(cv);
+      const lines = (data.lines || []).map(l => ({ t: l.text, h: l.bbox ? l.bbox.y1 - l.bbox.y0 : 0 }));
+      parsed.push(parseShot(lines)); done++;
+    }
+    const g = mergeShots(parsed);
+    const found = [g.name, g.phone, g.address, g.week || g.closes || g.opens, g.rating].filter(Boolean).length;
+    if (!found) { box.innerHTML = `<div class="kerr">${en ? "I couldn't read business details from this photo. Try a sharper screenshot of your Google listing, or continue with questions." : "Bu fotoğraftan işletme bilgisi okuyamadım. Google'daki işletme sayfanın daha net bir ekran görüntüsünü dene ya da sorularla devam et."}</div>`; return; }
+    state.fromShot = true; state.fromLink = false; state.lockSrc = "shot";
+    const hasHours = !!(g.week || g.closes || g.opens || g.allDay), hasPrices = !!(g.priceRange || g.items.length);
+    state.fromPage = { maps: true, hours: hasHours, prices: hasPrices, services: g.items.length >= 2 };
+    Object.keys(state.answers).forEach(k => state.answers[k] = !!state.fromPage[k]);
+    if (g.website) { if (!$("sUrl").value) $("sUrl").value = g.website; delete GS._site; } else { GS._site = "0"; } gsave();
+    applyShot(g);
+    const row = (ok, t) => `<li class="${ok ? "ok" : "no"}">${esc(t)}</li>`;
+    const hoursTxt = g.week ? (en ? "Weekly opening hours" : "Haftalık çalışma saatleri") : g.closes ? (en ? `Today, closes ${g.closes} (only today's hours are visible)` : `Bugün kapanış ${g.closes} (sadece bugünün saati görünüyor)`) : (en ? "Opening hours not found" : "Çalışma saatleri bulunamadı");
+    box.innerHTML = `<div class="readsum"><b>${en ? "What I read from your photo" : "Fotoğraftan okuduklarım"}${g.name ? ": " + esc(g.name) : ""}</b><ul>
+      ${row(true, en ? "Google listing ✓" : "Google kaydı var")}
+      ${row(!!g.rating, g.rating ? (en ? `Rating ${g.rating}${g.reviews ? " (" + g.reviews + " reviews)" : ""}` : `Puan ${g.rating}${g.reviews ? " (" + g.reviews + " yorum)" : ""}`) : (en ? "Rating not found" : "Puan bulunamadı"))}
+      ${g.category ? row(true, (en ? "Category: " : "Kategori: ") + g.category) : ""}
+      ${row(!!g.address, g.address ? (en ? "Address" : "Adres") : (en ? "Address not found" : "Adres bulunamadı"))}
+      ${row(!!g.phone, g.phone ? (en ? "Phone" : "Telefon") : (en ? "Phone not found" : "Telefon bulunamadı"))}
+      ${row(hasHours, hoursTxt)}
+      ${row(hasPrices, g.items.length ? (en ? `Prices (${g.items.length} items)` : `Fiyatlar (${g.items.length} ürün)`) : g.priceRange ? (en ? "Price range " : "Fiyat aralığı ") + g.priceRange : (en ? "Prices not found" : "Fiyat bulunamadı"))}
+      ${row(!!g.website, g.website ? (en ? "Website: " : "Web sitesi: ") + g.website : (en ? "No website (that's fine: Öncü shows you the no-website path)" : "Web sitesi yok (sorun değil: Öncü sana sitesiz yolu gösterecek)"))}
+      </ul><p class="hint" style="margin-top:8px">${en ? "I filled in your details below. Check them and fix anything I misread." : "Bilgilerini aşağıya doldurdum. Bir göz at, yanlış okuduğum bir şey varsa düzelt."}${g.closes && !g.week ? (en ? " Tip: add a screenshot of your full hours list too." : " İpucu: saat listesini açıp onun ekran görüntüsünü de eklersen haftanın tamamını okurum.") : ""}</p></div>`;
+    $("manualH").textContent = en ? "Just a few more questions" : "Kalan birkaç soru";
+    showManual();
+  } catch (err) {
+    box.innerHTML = `<div class="kerr">${en ? "The photo couldn't be read on this device. Continue with questions." : "Fotoğraf bu cihazda okunamadı. Sorularla devam edebilirsin."}</div>`;
+  } finally { if (worker) try { await worker.terminate(); } catch (e) {} $("shotIn").value = ""; }
+}
+$("shotIn").addEventListener("change", e => readShots(e.target.files));
 
 /* ---------- Wizard: 1 test → 2 website? → 3 solution ---------- */
 let STAGE = 1, REACHED = 1;
@@ -1525,7 +1667,7 @@ function go(n, scroll = true) {
   if (scroll) window.scrollTo({ top: 0, behavior: "smooth" });
 }
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b && !b.disabled) go(+b.dataset.go); });
-$("toStep2").addEventListener("click", () => go(state.fromLink && GS._site !== undefined ? 3 : 2));
+$("toStep2").addEventListener("click", () => go((state.fromLink || state.fromShot) && GS._site !== undefined ? 3 : 2));
 /* ---------- Init ---------- */
 fillCats();
 $("bName").value = $("cName").value;
