@@ -877,7 +877,7 @@ function renderQuestions() {
         <button type="button" class="n" data-q="_site" data-v="0" aria-pressed="${GS._site === "0"}">${t("no")}</button>
       </span></div>` : "";
   $("questions").innerHTML = siteQ + QUESTIONS.map(q => state.fromPage && state.fromPage[q.id] ? `
-    <div class="q locked"><span>${esc(en ? q.en : q.tr)}</span><span class="lockv">${en ? "Read from your page ✓" : "Sayfandan okundu ✓"}</span></div>` : `
+    <div class="q locked"><span>${esc(en ? q.en : q.tr)}</span><span class="lockv">${q.id === "maps" && !state.fromLink ? (en ? "Google listing found ✓" : "Google kaydın var ✓") : (en ? "Read from your page ✓" : "Sayfandan okundu ✓")}</span></div>` : `
     <div class="q"><span id="ql-${q.id}">${esc(lang === "en" ? q.en : q.tr)}</span>
       <span class="yn" role="group" aria-labelledby="ql-${q.id}">
         <button type="button" class="y" data-q="${q.id}" data-v="1" aria-pressed="${state.answers[q.id]}">${t("yes")}</button>
@@ -1457,7 +1457,22 @@ async function readPage() {
   $("sOut").innerHTML = "";
   try {
     const r = await (await fetch(KAPI + encodeURIComponent(url), { headers: { Accept: "application/json" } })).json();
-    if (!r.ok) { $("sOut").innerHTML = `<div class="kerr">${esc(r.message || "")} ${en ? "You can continue with questions instead." : "İstersen sorularla devam edebilirsin."}</div>`; return; }
+    if (!r.ok) {
+      const isG = /google\.|goo\.gl|g\.page/i.test(url), isSocial = /instagram\.com|facebook\.com|fb\.com|tiktok\.com/i.test(url);
+      if (isG || isSocial) {
+        // Google / social links can't be read automatically, but they still tell us something: continue with questions, not a dead end
+        state.fromLink = false;
+        state.fromPage = isG ? { maps: true } : null;
+        if (isG) state.answers.maps = true;
+        $("sOut").innerHTML = `<div class="readsum"><b>${isG ? (en ? "Good news: you have a Google listing ✓" : "Güzel haber: Google'da kaydın var ✓") : (en ? "You're on social media ✓" : "Sosyal medyada varsın ✓")}</b><p class="hint">${isG
+          ? (en ? "Google doesn't allow its pages to be read automatically, so I can't read your details from this link. Answer a few questions instead; I marked the map listing as done." : "Google kendi sayfalarının otomatik okunmasına izin vermediği için bilgilerini bu linkten okuyamıyorum. Birkaç soruyla devam edelim; harita kaydını tamam olarak işaretledim.")
+          : (en ? "AI assistants can't read Instagram or Facebook pages well. Answer a few questions; I'll show you how to put your details where assistants can read them." : "Yapay zekâ asistanları Instagram ve Facebook sayfalarını iyi okuyamıyor. Birkaç soruyla devam edelim; bilgilerini asistanların okuyabileceği yerlere nasıl koyacağını göstereceğim.")}</p></div>`;
+        $("manualH").textContent = en ? "A few quick questions" : "Birkaç kısa soru";
+        showManual($("cName"));
+        return;
+      }
+      $("sOut").innerHTML = `<div class="kerr">${esc(r.message || "")} ${en ? "You can continue with questions instead." : "İstersen sorularla devam edebilirsin."}</div>`; return;
+    }
     const c = r.checks;
     state.fromLink = true;
     state.fromPage = { hours: c.hours.found, prices: c.prices.found, services: c.items.found };
