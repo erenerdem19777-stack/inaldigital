@@ -348,6 +348,16 @@
   .shotbox .hint { margin-top: 6px; }
   .ocrbar { height: 8px; background: #E3E8EF; border-radius: 99px; overflow: hidden; margin-top: 8px; }
   .ocrbar i { display: block; height: 100%; width: 0; background: var(--cini); transition: width .2s; }
+
+  .cons { margin-top: 14px; border: 2px solid var(--ink); border-radius: 16px; padding: 14px; background: #fff; }
+  .cons h3 { font-family: var(--display); font-size: 1.15rem; margin-bottom: 2px; }
+  .cons .sub2 { color: var(--ink-soft); font-size: .92rem; margin-bottom: 8px; }
+  .cons ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .cons li { display: grid; grid-template-columns: 24px 1fr; gap: 8px; font-size: .95rem; }
+  .cons li i { font-style: normal; font-weight: 800; }
+  .cons li.ok i { color: var(--acik); } .cons li.no i { color: var(--kapali); } .cons li.tip i { color: #C99A0E; }
+  .cons h4 { font-size: .95rem; margin: 12px 0 6px; }
+  .alsobtn { margin-top: 10px; width: 100%; justify-content: center; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -395,6 +405,7 @@
       </div>
       <button type="button" class="linklike" id="noLink" data-i18n="noLink">Linkim yok, sorularla devam et</button>
       <div id="sOut" aria-live="polite"></div>
+      <div id="consOut" aria-live="polite"></div>
       <div id="manualBox" hidden>
       <h3 class="mh" id="manualH" data-i18n="checkH">Hazırlık testi</h3>
 
@@ -1438,7 +1449,7 @@ try { const last = localStorage.getItem("oncu.kontrol.last"); if (last) { $("kUr
 /* ---------- Link first: read the owner's page and fill everything we can ---------- */
 function showManual(focusEl) { $("manualBox").hidden = false; renderQuestions(); if (focusEl) setTimeout(() => focusEl.focus(), 50); }
 $("noLink").addEventListener("click", () => {
-  state.fromLink = false; state.fromShot = false; state.fromPage = null; state.lockSrc = null;
+  state.fromLink = false; state.fromShot = false; state.fromPage = null; state.lockSrc = null; state.pageEx = null; state.shotEx = null; $("consOut").innerHTML = "";
   $("manualH").textContent = lang === "en" ? "A few quick questions" : "Birkaç kısa soru";
   showManual($("cName"));
 });
@@ -1500,6 +1511,9 @@ async function readPage() {
       </ul><p class="hint" style="margin-top:8px">${en ? "Answer the remaining questions below; I filled in the rest for you." : "Aşağıda sadece kalan soruları cevapla; gerisini senin yerine doldurdum."}</p></div>`;
     $("manualH").textContent = en ? "Just a few more questions" : "Kalan birkaç soru";
     showManual();
+    state.pageEx = Object.assign({}, r.extract || {}, { _site: url, _phoneFound: c.phone.found });
+    if (!state.shotEx) $("sOut").insertAdjacentHTML("beforeend", `<label class="btn btn-ghost alsobtn" for="shotIn">📷 ${en ? "Add your Google screenshot too: I'll check your details match everywhere" : "Google ekran görüntünü de ekle: bilgilerin her yerde aynı mı bakayım"}</label>`);
+    renderCons();
     $("kUrl").value = url; kRender(r, url);
     try { localStorage.setItem("oncu.kontrol.last", url); } catch (e) {}
   } catch (err) {
@@ -1509,6 +1523,56 @@ async function readPage() {
 $("sBtn").addEventListener("click", readPage);
 $("sUrl").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); readPage(); } });
 
+
+
+/* ---------- "Same everywhere?" — compare the website with the Google listing, plus review & profile tips ---------- */
+const digits10 = s => String(s || "").replace(/\D/g, "").slice(-10);
+const nrm = s => String(s || "").toLocaleLowerCase("tr-TR").replace(/[^a-zçğıöşü0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+function pageHours(p) {
+  const h = (p && p.hours) || {}; let t = [];
+  if (h.spec && h.spec.length && h.spec[0].o) t = [h.spec[0].o, h.spec[0].c].map(x => String(x).slice(0, 5));
+  else if (h.ld && h.ld.length) t = hm(h.ld[0]); else if (h.ranges && h.ranges.length) t = hm(h.ranges[0]);
+  return t.length >= 2 ? t : null;
+}
+function shotHours(g) {
+  const w = (g && g.week) || {}; const wd = [1, 2, 3, 4, 5].map(d => w[d]).find(v => Array.isArray(v));
+  if (wd) return wd; if (g && (g.opens || g.closes)) return [g.opens || null, g.closes || null]; return null;
+}
+function renderCons() {
+  const en = lang === "en", p = state.pageEx, g = state.shotEx, out = $("consOut");
+  if (!g && !p) { out.innerHTML = ""; return; }
+  const rows = [], tips = [];
+  const row = (st, t) => rows.push(`<li class="${st}"><i>${st === "ok" ? "✓" : "✕"}</i><span>${esc(t)}</span></li>`);
+  if (p && g) {
+    // name
+    const a = nrm(p.name), b = nrm(g.name);
+    if (a && b) row(a.includes(b) || b.includes(a) ? "ok" : "no", a.includes(b) || b.includes(a) ? (en ? "Business name matches" : "İşletme adın her yerde aynı") : (en ? `Name differs: “${p.name}” on your site, “${g.name}” on Google. Use one name everywhere.` : `Ad farklı: sitende “${p.name}”, Google'da “${g.name}”. Her yerde tek bir ad kullan.`));
+    // phone
+    const pa = digits10(p.phone), pb = digits10(g.phone);
+    if (pa && pb) row(pa === pb ? "ok" : "no", pa === pb ? (en ? "Phone matches" : "Telefonun her yerde aynı") : (en ? `Phone differs: ${p.phone} on your site, ${g.phone} on Google. Fix one of them.` : `Telefon farklı: sitende ${p.phone}, Google'da ${g.phone}. Birini düzelt.`));
+    else if (pa || pb) row("no", pa ? (en ? "Phone is on your site but I couldn't see it on Google: add it to your Google listing." : "Telefon sitende var ama Google'da göremedim: Google kaydına da ekle.") : (en ? "Phone is on Google but not on your site: add it to your site." : "Telefon Google'da var ama sitende yok: sitene de ekle."));
+    // hours
+    const ha = pageHours(p), hb = shotHours(g);
+    if (ha && hb) { const same = (!hb[0] || hb[0] === ha[0]) && (!hb[1] || hb[1] === ha[1]); row(same ? "ok" : "no", same ? (en ? "Opening hours match" : "Çalışma saatlerin her yerde aynı") : (en ? `Hours differ: ${ha.join("–")} on your site, ${hb.filter(Boolean).join("–")} on Google. Update the wrong one.` : `Saatler farklı: sitende ${ha.join("–")}, Google'da ${hb.filter(Boolean).join("–")}. Yanlış olanı güncelle.`)); }
+    else if (ha || hb) row("no", ha ? (en ? "Hours are on your site but not visible on Google: add them to Google." : "Saatler sitende var ama Google'da görünmüyor: Google'a da ekle.") : (en ? "Hours are on Google but not on your site: add them to your site." : "Saatler Google'da var ama sitende yok: sitene de ekle."));
+    // address
+    const ca = nrm(p.city || p.address), cb = nrm(g.city || g.address);
+    if (ca && cb) { const ta = new Set(nrm(p.address).split(" ").filter(w => w.length > 3)), tb = nrm(g.address).split(" ").filter(w => w.length > 3); const hit = tb.some(w => ta.has(w)) || (g.city && ca.includes(nrm(g.city))); row(hit ? "ok" : "no", hit ? (en ? "Address matches" : "Adresin her yerde aynı") : (en ? "Address looks different on your site and on Google. Check both." : "Adres sitende ve Google'da farklı görünüyor. İkisini de kontrol et.")); }
+    // website link on Google
+    if (g.noWebsite) row("no", en ? "Your Google listing has no website link: add your site to Google." : "Google kaydında web siten ekli değil: siteni Google'a ekle.");
+  }
+  if (g) {
+    const rt = parseFloat(String(g.rating || "").replace(",", ".")), rv = parseInt(g.reviews || "0", 10);
+    if (rt) tips.push(rt >= 4.3 ? `<li class="ok"><i>✓</i><span>${en ? `Your rating is ${g.rating}: research shows assistants tend to recommend businesses rated around 4.3 and above.` : `Puanın ${g.rating}: araştırmalara göre asistanlar genelde 4,3 ve üstü puanlı işletmeleri öneriyor.`}</span></li>` : `<li class="tip"><i>!</i><span>${en ? `Your rating is ${g.rating}. Assistants tend to recommend businesses rated around 4.3 and above: ask happy customers for a review and reply to complaints.` : `Puanın ${g.rating}. Asistanlar genelde 4,3 ve üstü puanlıları öneriyor: memnun müşterilerinden yorum iste, şikâyetlere cevap ver.`}</span></li>`);
+    if (rv && rv < 50) tips.push(`<li class="tip"><i>!</i><span>${en ? `Only ${rv} reviews. New reviews every week help more than old ones.` : `Yorum sayın ${rv}. Her hafta gelen yeni yorumlar, eski yorumlardan daha çok işe yarar.`}</span></li>`);
+  }
+  tips.push(`<li class="tip"><i>!</i><span>${en ? "Write the same name, address, phone and website link in your Instagram and Facebook bio. Assistants read profile pages more than posts." : "Instagram ve Facebook profil açıklamana aynı adı, adresi, telefonu ve site linkini yaz. Asistanlar paylaşımlardan çok profil sayfasını okuyor."}</span></li>`);
+  tips.push(`<li class="tip"><i>!</i><span>${en ? "Use exactly the same details on Bing Places and Apple Maps too." : "Bing Places ve Apple Haritalar'da da birebir aynı bilgileri kullan."}</span></li>`);
+  const diff = rows.filter(r => r.includes('class="no"')).length;
+  const head = p && g ? (diff ? (en ? `Same everywhere? ${diff} difference${diff > 1 ? "s" : ""} found` : `Her yerde aynı mısın? ${diff} fark buldum`) : (en ? "Same everywhere? Yes ✓" : "Her yerde aynı mısın? Evet ✓")) : (en ? "Tips for being found everywhere" : "Her yerde bulunman için ipuçları");
+  const sub = p && g ? (en ? "Assistants compare your details across sources; differences make them hesitate." : "Asistanlar bilgilerini farklı kaynaklarda karşılaştırıyor; farklar onları tereddüte düşürür.") : (en ? (p ? "Add your Google screenshot above and I'll compare it with your site." : "Read your website above and I'll compare it with Google.") : (p ? "Yukarıdan Google ekran görüntünü eklersen sitenle karşılaştırırım." : g && g.website ? "Yukarıdan siteni de okutursan Google'la karşılaştırırım." : "Bu bilgiler asistanların seni doğru tanımasına yardım eder."));
+  out.innerHTML = `<div class="cons"><h3>${esc(head)}</h3><p class="sub2">${esc(sub)}</p>${rows.length ? `<ul>${rows.join("")}</ul>` : ""}<h4>${en ? "Also" : "Ayrıca"}</h4><ul>${tips.join("")}</ul></div>`;
+}
 
 /* ---------- Photo first (no website): read a Google Maps screenshot on the device itself ---------- */
 const OCR_BASE = new URL("../ocr/", location.href).href;
@@ -1614,12 +1678,24 @@ async function readShots(files) {
     const g = mergeShots(parsed);
     const found = [g.name, g.phone, g.address, g.week || g.closes || g.opens, g.rating].filter(Boolean).length;
     if (!found) { box.innerHTML = `<div class="kerr">${en ? "I couldn't read business details from this photo. Try a sharper screenshot of your Google listing, or continue with questions." : "Bu fotoğraftan işletme bilgisi okuyamadım. Google'daki işletme sayfanın daha net bir ekran görüntüsünü dene ya da sorularla devam et."}</div>`; return; }
-    state.fromShot = true; state.fromLink = false; state.lockSrc = "shot";
     const hasHours = !!(g.week || g.closes || g.opens || g.allDay), hasPrices = !!(g.priceRange || g.items.length);
-    state.fromPage = { maps: true, hours: hasHours, prices: hasPrices, services: g.items.length >= 2 };
-    Object.keys(state.answers).forEach(k => state.answers[k] = !!state.fromPage[k]);
-    if (g.website) { if (!$("sUrl").value) $("sUrl").value = g.website; delete GS._site; } else { GS._site = "0"; } gsave();
-    applyShot(g);
+    state.shotEx = g;
+    if (state.pageEx) {
+      // both: the website stays the main source; the photo adds the Google listing and fills only what the page lacked
+      state.fromShot = true;
+      const fp = state.fromPage || {}; state.fromPage = { maps: true, hours: fp.hours || hasHours, prices: fp.prices || hasPrices, services: fp.services || g.items.length >= 2 };
+      Object.keys(state.answers).forEach(k => { if (state.fromPage[k]) state.answers[k] = true; });
+      if (!state.pageEx._phoneFound && g.phone) $("bPhone").value = g.phone;
+      if (!(state.pageEx.hours && (state.pageEx.hours.ranges.length || state.pageEx.hours.ld.length || state.pageEx.hours.spec.length))) applyShot(Object.assign({}, g, { name: null, items: [], phone: null }));
+      if (!$("cCity").value && g.city) { $("cCity").value = [g.district, g.city].filter(Boolean).join(", "); $("bDistrict").value = g.district || ""; $("bCity").value = g.city; }
+      updateAll();
+    } else {
+      state.fromShot = true; state.fromLink = false; state.lockSrc = "shot";
+      state.fromPage = { maps: true, hours: hasHours, prices: hasPrices, services: g.items.length >= 2 };
+      Object.keys(state.answers).forEach(k => state.answers[k] = !!state.fromPage[k]);
+      if (g.website) { if (!$("sUrl").value) $("sUrl").value = g.website; delete GS._site; } else { GS._site = "0"; } gsave();
+      applyShot(g);
+    }
     const row = (ok, t) => `<li class="${ok ? "ok" : "no"}">${esc(t)}</li>`;
     const hoursTxt = g.week ? (en ? "Weekly opening hours" : "Haftalık çalışma saatleri") : g.closes ? (en ? `Today, closes ${g.closes} (only today's hours are visible)` : `Bugün kapanış ${g.closes} (sadece bugünün saati görünüyor)`) : (en ? "Opening hours not found" : "Çalışma saatleri bulunamadı");
     box.innerHTML = `<div class="readsum"><b>${en ? "What I read from your photo" : "Fotoğraftan okuduklarım"}${g.name ? ": " + esc(g.name) : ""}</b><ul>
@@ -1630,8 +1706,11 @@ async function readShots(files) {
       ${row(!!g.phone, g.phone ? (en ? "Phone" : "Telefon") : (en ? "Phone not found" : "Telefon bulunamadı"))}
       ${row(hasHours, hoursTxt)}
       ${row(hasPrices, g.items.length ? (en ? `Prices (${g.items.length} items)` : `Fiyatlar (${g.items.length} ürün)`) : g.priceRange ? (en ? "Price range " : "Fiyat aralığı ") + g.priceRange : (en ? "Prices not found" : "Fiyat bulunamadı"))}
-      ${row(!!g.website, g.website ? (en ? "Website: " : "Web sitesi: ") + g.website : (en ? "No website (that's fine: Öncü shows you the no-website path)" : "Web sitesi yok (sorun değil: Öncü sana sitesiz yolu gösterecek)"))}
+      ${row(!!g.website, g.website ? (en ? "Website: " : "Web sitesi: ") + g.website : (state.pageEx ? (en ? "No website link on your Google listing" : "Google kaydında web sitesi linki yok") : (en ? "No website (that's fine: Öncü shows you the no-website path)" : "Web sitesi yok (sorun değil: Öncü sana sitesiz yolu gösterecek)")))}
       </ul><p class="hint" style="margin-top:8px">${en ? "I filled in your details below. Check them and fix anything I misread." : "Bilgilerini aşağıya doldurdum. Bir göz at, yanlış okuduğum bir şey varsa düzelt."}${g.closes && !g.week ? (en ? " Tip: add a screenshot of your full hours list too." : " İpucu: saat listesini açıp onun ekran görüntüsünü de eklersen haftanın tamamını okurum.") : ""}</p></div>`;
+    if (g.website && !state.pageEx) box.insertAdjacentHTML("beforeend", `<button type="button" class="btn btn-ghost alsobtn" id="alsoSite">🌐 ${en ? "Read your website too: I'll check your details match everywhere" : "Siteni de oku: bilgilerin her yerde aynı mı bakayım"}</button>`);
+    const as = $("alsoSite"); if (as) as.addEventListener("click", () => { $("sUrl").value = g.website; readPage(); });
+    renderCons();
     $("manualH").textContent = en ? "Just a few more questions" : "Kalan birkaç soru";
     showManual();
   } catch (err) {
