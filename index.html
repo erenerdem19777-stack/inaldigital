@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>İNAL Digital</title>
+<title>İNAL Digital · Ücretsiz dijital asistanlar</title>
 <meta name="description" content="İNAL Digital, Veteriner Hekim Serkan İnal’ın kurduğu dijital teknoloji platformu: tarım, gıda, futbol ve küçük işletmeler için ücretsiz dijital asistanlar.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="İNAL Digital">
@@ -20,122 +20,220 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="favicon.png">
 <link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="site.css?v=20261201j">
+<style>
+:root{
+  --night:#07111d; --navy:#0b1f35; --ink:#0f2238; --soft:#4b5b70; --paper:#eef2f6; --card:#ffffff; --line:#d6dee8;
+  --coral:#ff5a3c; --coral-ink:#c23a20; --ok:#17885c;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font:400 17px/1.55 Barlow,system-ui,sans-serif;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+img,video{display:block;max-width:100%}
+:focus-visible{outline:3px solid var(--coral);outline-offset:3px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+
+/* header + hero share the night band */
+.top{background:var(--night);color:#fff}
+.nav{display:flex;align-items:center;gap:20px;height:68px}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;margin-right:auto}
+.brand svg{width:38px;height:38px}
+.brand b{font:700 27px/1 "Barlow Condensed";letter-spacing:1px}
+.brand small{display:block;font:600 10px/1 Barlow;letter-spacing:6px;color:#8fa3bb;margin-top:3px}
+.nav nav{display:flex;gap:22px}
+.nav nav a{text-decoration:none;color:#c7d3e1;font-weight:500;font-size:15px}
+.nav nav a:hover{color:#fff}
+.lang{font:600 14px Barlow;color:#fff;background:transparent;border:1.5px solid #2c4562;border-radius:999px;padding:6px 14px;cursor:pointer}
+@media (max-width:640px){.nav nav{display:none}}
+
+.hero{padding-top:34px;padding-bottom:46px}
+.hero h1{font:700 clamp(46px,9vw,92px)/.92 "Barlow Condensed";letter-spacing:-.5px}
+.hero h1 em{font-style:normal;color:var(--coral);display:block}
+.hero .sub{margin-top:18px;font-size:clamp(18px,2.4vw,22px);line-height:1.4;color:#d4deea;max-width:34ch}
+.promise{list-style:none;display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:22px}
+.promise li{display:flex;align-items:center;gap:7px;font-weight:600;font-size:15px;color:#e8eef5}
+.promise svg{width:16px;height:16px;flex:none;color:var(--coral)}
+
+/* apps */
+.apps{padding-top:40px;padding-bottom:18px}
+.apps h2{font:700 clamp(30px,5vw,44px)/1 "Barlow Condensed";color:var(--navy)}
+.apps .intro{color:var(--soft);margin-top:8px;max-width:52ch}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
+@media (min-width:760px){.grid{gap:22px}}
+.card{background:var(--card);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 0 var(--line),0 10px 28px -18px rgba(11,31,53,.45)}
+.media{position:relative;aspect-ratio:4/3;background:var(--tint);overflow:hidden}
+.media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 4%}
+.media.fill video{object-position:50% 50%}
+.media::after{content:"";position:absolute;inset:auto 0 0 0;height:30%;background:linear-gradient(to top,var(--tint),transparent);pointer-events:none}
+.media.fill::after{display:none}
+.badge{position:absolute;top:10px;left:10px;z-index:2;font:700 12px/1 Barlow;letter-spacing:.3px;padding:6px 9px;border-radius:999px;background:var(--coral);color:#fff}
+.badge.quiet{background:rgba(255,255,255,.92);color:var(--navy)}
+.body{padding:14px 14px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.aud{font-size:13px;font-weight:600;color:var(--soft)}
+.card h3{font:700 clamp(21px,3.4vw,30px)/1 "Barlow Condensed";color:var(--navy)}
+.card h3 a{text-decoration:none}
+.card h3 a:hover{text-decoration:underline;text-underline-offset:3px}
+.card p{font-size:15px;line-height:1.4;color:var(--soft)}
+.cta{margin-top:auto;padding-top:8px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 14px;border-radius:12px;background:var(--navy);color:#fff;font:600 16px/1.15 Barlow;text-decoration:none;text-align:center}
+.btn:hover{background:#163252}
+.more{display:block;text-align:center;font-size:14px;color:var(--soft);margin-top:8px}
+@media (max-width:520px){
+  .body{padding:11px 11px 13px}
+  .aud{font-size:12px}
+  .card p{font-size:13.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .btn{font-size:14.5px;padding:9px 8px;min-height:42px}
+  .more{font-size:13px}
+}
+
+/* founder / trust */
+.trust{padding-top:34px;padding-bottom:46px}
+.founder{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;border-left:4px solid var(--coral);padding-left:16px}
+.founder img{width:76px;height:76px;border-radius:50%;object-fit:cover;background:#dfe6ee}
+.founder b{display:block;font:700 26px/1 "Barlow Condensed";color:var(--navy)}
+.founder span{color:var(--soft);font-weight:500}
+.quote{margin-top:16px;font-size:clamp(18px,2.4vw,21px);line-height:1.45;color:var(--navy);max-width:46ch}
+.about{margin-top:16px;color:var(--soft);max-width:68ch;font-size:16px}
+.about b{color:var(--navy)}
+.tl{list-style:none;display:grid;gap:8px;margin-top:18px;max-width:68ch}
+.tl li{display:grid;grid-template-columns:70px 1fr;gap:10px;font-size:15px;color:var(--soft)}
+.tl b{color:var(--navy);font-weight:700}
+
+/* contact */
+.contact{background:var(--night);color:#fff;padding:42px 0}
+.contact h2{font:700 clamp(28px,4.6vw,40px)/1.05 "Barlow Condensed";max-width:22ch}
+.contact p{color:#c7d3e1;margin-top:10px;max-width:56ch}
+.contact .btn{display:inline-flex;margin-top:18px;background:var(--coral);color:#fff}
+.contact .btn:hover{background:#ff7158}
+footer{background:var(--night);color:#8fa3bb;border-top:1px solid #16283d;padding:22px 0 30px;font-size:14px}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 18px;margin-bottom:10px}
+footer a{text-decoration:none;color:#c7d3e1}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e3a5f"/><stop offset="1" stop-color="#0d1b2e"/></linearGradient>
 <symbol id="mark" viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="26" fill="url(#lg)" stroke="#2b4d78" stroke-width="1.5"/><path d="M43 40V64Q43 72 51 70L74 52" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="43" cy="24" r="8" fill="#ff5a3c"/></symbol>
+<symbol id="ck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </defs></svg>
 
-<header class="nav"><div class="wrap">
-  <a class="brand" href="#top" aria-label="İNAL Digital ana sayfa"><svg aria-hidden="true"><use href="#mark"/></svg><span><b>İNAL</b><small>DIGITAL</small></span></a>
-  <nav class="links" aria-label="Bölümler"><a href="#urunler" data-en="Products">Ürünler</a><a href="#hikaye" data-en="About us">Hakkımızda</a><a href="#iletisim" data-en="Contact us">Bize ulaş</a></nav>
-  <button class="lang" id="lang" type="button" aria-label="Dili değiştir">EN</button>
-</div></header>
 
-<main id="top">
-<section class="hero"><div class="wrap">
-  <a class="kick" href="oncu/"><i></i><span data-en="New: Öncü AI gets small businesses ready for the AI era">Yeni: Esnafı yapay zekâ çağına hazırlayan Öncü AI</span></a>
-  <h1 data-en-html="Free <em>your time.</em>">Dijital hayat. <em>Özgür zaman.</em></h1>
-  <div class="together" data-en="together">birlikte</div>
-  <p class="sub" data-en="Digital assistants that give back the time lost to paperwork, forms and bureaucracy. Built on more than 20 years of field experience.">Kâğıtla, formla ve bürokrasiyle geçen zamanı geri veren dijital asistanlar. Sahada edinilen 20 yılı aşkın deneyimle.</p>
-      <div class="stats">
-        <div><b>116</b><span data-en="item HACCP audit checklist">maddelik HACCP denetim listesi</span></div>
-    <div><b>100+</b><span data-en="Google Play downloads">Google Play indirmesi</span></div>
-    <div><b>57</b><span data-en="tactics in 3D with voice narration">taktik, 3B ve sesli anlatımla</span></div>
-    <div><b>20+</b><span data-en="years in food and retail">yıl gıda ve perakende deneyimi</span></div>
+<div class="top" id="top">
+  <header class="wrap nav">
+    <a class="brand" href="#top" aria-label="İNAL Digital"><svg aria-hidden="true"><use href="#mark"/></svg><span><b>İNAL</b><small>DIGITAL</small></span></a>
+    <nav aria-label="Bölümler"><a href="#uygulamalar" data-en="Apps">Uygulamalar</a><a href="#hakkimizda" data-en="About us">Hakkımızda</a><a href="#iletisim" data-en="Contact">Bize ulaş</a></nav>
+    <button class="lang" id="lang" type="button">EN</button>
+  </header>
+  <section class="wrap hero">
+    <h1 data-en-html="Free <em>your time.</em>">Dijital hayat. <em>Özgür zaman.</em></h1>
+    <p class="sub" data-en="Free digital assistants for small businesses, farmers, food businesses and football coaches.">Esnafa, çiftçiye, gıda işletmelerine ve antrenörlere ücretsiz dijital asistanlar.</p>
+    <ul class="promise">
+      <li><svg aria-hidden="true"><use href="#ck"/></svg><span data-en="Free">Ücretsiz</span></li>
+      <li><svg aria-hidden="true"><use href="#ck"/></svg><span data-en="No sign-up">Kayıt gerekmez</span></li>
+      <li><svg aria-hidden="true"><use href="#ck"/></svg><span data-en="We don't collect your data">Verini toplamıyoruz</span></li>
+      <li><svg aria-hidden="true"><use href="#ck"/></svg><span>Türkçe / English</span></li>
+    </ul>
+  </section>
+</div>
+
+<main>
+<section class="wrap apps" id="uygulamalar"><span id="urunler"></span>
+  <h2 data-en="What do you need help with?">Hangi işin için?</h2>
+  <p class="intro" data-en="Each assistant does one job for you. Try it right away; no sign-up needed.">Her asistan senin yerine tek bir işi halleder. Hemen dene, üye olmana gerek yok.</p>
+
+  <div class="grid">
+    <article class="card">
+      <div class="media" style="--tint:#2a1b05">
+        <span class="badge" data-en="New">Yeni</span>
+        <video muted loop playsinline preload="none" poster="media/v-oncu.jpg" aria-hidden="true"><source src="media/v-oncu.mp4" type="video/mp4"></video>
+      </div>
+      <div class="body">
+        <span class="aud" data-en="Shops and restaurants">Esnaf ve restoran</span>
+        <h3><a href="oncu/">Öncü AI</a></h3>
+        <p data-en="Get found by AI assistants, even without a website.">Yapay zekâ asistanlarında görünür ol, web siten olmasa bile.</p>
+        <div class="cta"><a class="btn" href="oncu/app/" data-en="Take the readiness check">Hazırlık testini yap</a></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="media" style="--tint:#2b0d0b">
+        <video muted loop playsinline preload="none" poster="media/v-quality.jpg" aria-hidden="true"><source src="media/v-quality.mp4" type="video/mp4"></video>
+      </div>
+      <div class="body">
+        <span class="aud" data-en="Food businesses">Gıda işletmesi</span>
+        <h3><a href="quality/">Quality Pro</a></h3>
+        <p data-en="Temperatures, critical control points and the audit report on one screen.">Sıcaklıklar, kritik kontrol noktaları ve denetim raporu tek ekranda.</p>
+        <div class="cta"><a class="btn" href="denetim-testi/" data-en="Take the audit test">Denetim testini yap</a></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="media" style="--tint:#0b2414">
+        <span class="badge quiet">Google Play · Beta</span>
+        <video muted loop playsinline preload="none" poster="media/v-tarim.jpg" aria-hidden="true"><source src="media/v-tarim.mp4" type="video/mp4"></video>
+      </div>
+      <div class="body">
+        <span class="aud" data-en="Farmers and producers">Çiftçi ve üretici</span>
+        <h3><a href="tarim/">Tarım Dilekçem</a></h3>
+        <p data-en="Answer a few questions and get a petition ready to sign.">Birkaç soruyu yanıtla, imzaya hazır dilekçeni al.</p>
+        <div class="cta"><a class="btn" href="tarim/#film" data-en="Watch how it works">Nasıl çalıştığını izle</a></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="media fill" style="--tint:#0c2a18">
+        <video muted loop playsinline preload="none" poster="media/v-coach.jpg" aria-hidden="true"><source src="media/v-coach.mp4" type="video/mp4"></video>
+      </div>
+      <div class="body">
+        <span class="aud" data-en="Football coaches">Futbol antrenörü</span>
+        <h3><a href="coach/">Coach Board Pro</a></h3>
+        <p data-en="Draw the plan and watch your team play it on a 3D pitch.">Planı çiz, takımının onu 3B sahada oynadığını izle.</p>
+        <div class="cta"><a class="btn" href="app/" data-en="Open the tactics board">Taktik tahtasını aç</a></div>
+      </div>
+    </article>
   </div>
-</div></section>
+</section>
 
-<section class="band" id="urunler"><div class="wrap">
-  <div class="eyebrow" data-en="Our apps">Uygulamalarımız</div>
-  <h2 data-en="Four assistants, one promise: your time back.">Dört asistan, tek söz: zamanını sana geri vermek.</h2>
-
-  <div class="apps4">
-    <a class="win rv" href="quality/" style="--tint:#3a1210" data-vid="quality-launch.mp4" data-t="6">
-      <img src="win-quality.jpg" alt="" loading="lazy">
-      <span class="st chip biz"><span data-en="New · For businesses">Yeni · İşletmelere özel</span></span>
-      <div class="wt"><div class="wh"><img src="quality-icon.png" alt=""><div><small data-en="I run a food business">Gıda işletmem var</small><b>Quality Pro</b></div></div>
-        <p data-en="Food safety, made digital: temperatures, CCPs, corrective actions and a one-tap audit report.">Gıda güvenliği artık dijital: sıcaklıklar, kritik kontrol noktaları, düzeltici faaliyet ve tek dokunuşla denetim raporu.</p><span class="go" data-en="Explore">Keşfet</span></div>
-    </a>
-    <a class="win rv" href="tarim/" style="--tint:#0f3a1f" data-vid="tarim-launch.mp4" data-t="6">
-      <img src="win-tarim.jpg" alt="" loading="lazy">
-      <span class="st chip beta">Google Play · Beta</span>
-      <div class="wt"><div class="wh"><img src="tarim-icon.png" alt=""><div><small data-en="I'm a farmer or producer">Çiftçiyim, üreticiyim</small><b>Tarım Dilekçem</b></div></div>
-        <p data-en="Pick the application, answer a few questions and print a ready-to-sign petition.">Başvuruyu seç, birkaç soruyu yanıtla, imzaya hazır dilekçeni çıktı al.</p><span class="go" data-en="Explore">Keşfet</span></div>
-    </a>
-    <a class="win rv" href="coach/" style="--tint:#0f3a24" data-vid="launch.mp4" data-t="10">
-      <img src="screen-tactics-3d.jpg" alt="" loading="lazy">
-      <span class="st chip ok"><span data-en="Free · Live on the web">Ücretsiz · Web’de yayında</span></span>
-      <div class="wt"><div class="wh"><img src="coach-icon.png" alt=""><div><small data-en="I'm a football coach">Futbol antrenörüyüm</small><b>Coach Board Pro</b></div></div>
-        <p data-en="Draw the plan and watch your team run it in 3D, with voice narration. 57 tactics, 69 drills.">Planı çiz, takımının onu 3B sahada sesli anlatımla oynadığını izle. 57 taktik, 69 egzersiz.</p><span class="go" data-en="Explore">Keşfet</span></div>
-    </a>
-    <a class="win rv" href="oncu/" style="--tint:#3a2808" data-vid="oncu-launch.mp4" data-t="13.5">
-      <img src="win-oncu.jpg" alt="" loading="lazy">
-      <span class="st chip biz"><span data-en="New · For small businesses">Yeni · Esnaf için</span></span>
-      <div class="wt"><div class="wh"><img src="oncu-icon.png" alt=""><div><small data-en="I run a shop or restaurant">Dükkânım, restoranım var</small><b>Öncü AI</b></div></div>
-        <p data-en="Get your business ready for the AI era: plain steps for Google, Bing and your website, with everything ready to copy and paste.">İşletmeni yapay zekâ çağına hazırla: Google’a, Bing’e ve web sitene nasıl ekleneceğini sade adımlarla gösterir, yazacağın her şeyi hazırlar.</p><span class="go" data-en="Explore">Keşfet</span></div>
-    </a>
+<section class="wrap trust" id="hakkimizda"><span id="hikaye"></span><span id="vizyon"></span>
+  <div class="founder">
+    <img src="founder.png" alt="Serkan İnal" width="76" height="76">
+    <div><b>Serkan İnal</b><span data-en="Veterinarian, founder">Veteriner hekim, kurucu</span></div>
   </div>
+  <p class="quote" data-en="“People lose hours to paperwork, forms and procedures. I want to give that time back to them.”">“İnsanlar saatlerini kâğıda, forma, prosedüre veriyor. Ben o zamanı onlara geri vermek istiyorum.”</p>
+  <p class="about" data-en-html="<b>inaldigital</b> is a digital technology platform founded by veterinarian Serkan İnal, drawing on many years of corporate experience. Alongside its areas of expertise such as agriculture, food and football coaching, it offers free digital assistants that make everyday work easier for everyone, in any sector.">
+    <b>inaldigital</b>, uzun yıllara dayanan kurumsal tecrübesiyle Veteriner Hekim Serkan İnal tarafından kurulmuş bir dijital teknoloji platformudur. Tarım, gıda ve futbol antrenörlüğü gibi uzmanlık alanlarının yanı sıra, herhangi bir sektör sınırı koymadan tüm kullanıcılara günlük işlerini kolaylaştıran ücretsiz dijital asistanlar sunar.</p>
+  <ol class="tl">
+    <li><b>1999</b><span data-en="Graduated from Istanbul University, Faculty of Veterinary Medicine.">İstanbul Üniversitesi Veteriner Fakültesi’nden mezun oldu.</span></li>
+    <li><b>20+ <span data-en="yrs">yıl</span></b><span data-en="Meat category sales manager and head of production at the Metro C&amp;C central store in Türkiye.">Metro C&amp;C merkez mağazasında et kategori satış müdürü ve üretimden sorumlu yönetici.</span></li>
+    <li><b data-en="Today">Bugün</b><span data-en="Turns what he learned in the field into digital assistants.">Sahada öğrendiklerini dijital asistanlara dönüştürüyor.</span></li>
+  </ol>
+</section>
 
-  <div class="next rv"><div class="plus">+</div><div><h3 data-en="More assistants are on the way.">Yeni asistanlar yolda.</h3><p data-en="Every İNAL Digital app does one job and does it for you.">Her İNAL Digital uygulaması tek bir işi üstlenir ve senin yerine halleder.</p></div></div>
-</div></section>
-
-
-<section class="band vision" id="vizyon"><div class="wrap">
-  <div class="eyebrow" data-en="Our vision">Vizyonumuz</div>
-  <p class="quote rv" data-en-html="Technology should give you time, <em>not take it.</em>">Teknoloji zaman almamalı, <em>zaman kazandırmalı.</em></p>
-  <div class="pillars">
-    <div class="pill rv"><div class="n"><svg viewBox="0 0 24 24" fill="none" stroke="#ff5a3c" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h3 data-en="It saves time">Zaman kazandırır</h3><p data-en="Work that takes hours becomes minutes: a tactic, a training plan, a petition, a HACCP record.">Saatler süren işler dakikalara iner: bir taktik, bir antrenman planı, bir dilekçe, bir HACCP kaydı.</p></div>
-    <div class="pill rv"><div class="n"><svg viewBox="0 0 24 24" fill="none" stroke="#ff5a3c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div><h3 data-en="Easy for everyone">Herkes için kolay</h3><p data-en="No manuals. If you can use a phone, you can use our apps.">Kılavuz gerekmez. Telefon kullanan herkes uygulamalarımızı kullanabilir.</p></div>
-    <div class="pill rv"><div class="n"><svg viewBox="0 0 24 24" fill="none" stroke="#ff5a3c" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg></div><h3 data-en="From Türkiye to the world">Türkiye’den dünyaya</h3><p data-en="Built in Türkiye, made for people everywhere.">Türkiye’de geliştirildi, her yerdeki insanlar için tasarlandı.</p></div>
-  </div>
-</div></section>
-
-<section class="band story" id="hikaye"><div class="wrap">
-  <div class="eyebrow" data-en="About us">Hakkımızda</div>
-  <h2 data-en="Built in the field, not in a lab.">Laboratuvarda değil, sahada doğdu.</h2>
-  <p class="lead about" data-en-html="<b>inaldigital</b> is a digital technology platform founded by veterinarian Serkan İnal, drawing on many years of corporate experience. Alongside its areas of expertise such as agriculture, food and football coaching, it offers free digital assistants that make everyday work easier for everyone, in any sector. By combining technical know-how with practical digital tools, inaldigital helps people analyse quickly and reach digital solutions easily. Its apps: Quality Pro (food safety and quality records), Tarım Dilekçem (farming and livestock applications), Coach Board Pro (football tactics board) and Öncü AI (introducing small businesses to AI assistants)."><b>inaldigital</b>, uzun yıllara dayanan kurumsal tecrübesiyle Veteriner Hekim Serkan İnal tarafından kurulmuş bir dijital teknoloji platformudur. Platform; tarım, gıda ve futbol antrenörlüğü gibi uzmanlık alanlarının yanı sıra herhangi bir sektör sınırı koymadan tüm kullanıcılara günlük işlerini kolaylaştıran ücretsiz dijital asistanlar sunar. Teknik bilgi birikimini pratik dijital araçlarla birleştiren inaldigital, kullanıcıların hızlı analiz yapmasına ve dijital çözümlere kolayca ulaşmasına yardımcı olur. Uygulamaları: Quality Pro (gıda güvenliği ve kalite kayıtları), Tarım Dilekçem (tarım ve hayvancılık başvuruları), Coach Board Pro (futbol taktik tahtası) ve Öncü AI (küçük işletmeleri yapay zekâ asistanlarına tanıtma).</p>
-  <div class="sgrid">
-    <div class="founder rv">
-      <div class="fhead"><img class="ava" src="founder.png" alt="Serkan İnal" width="96" height="96"><div><b>Serkan İnal</b><span data-en="Founder · Veterinarian">Kurucu · Veteriner Hekim</span></div></div>
-      <ol class="tl">
-        <li><b>1999</b><span data-en="Graduated from Istanbul University, Faculty of Veterinary Medicine.">İstanbul Üniversitesi Veteriner Fakültesi’nden mezun oldu.</span></li>
-        <li><b>20+ <span data-en="years">yıl</span></b><span data-en="Meat category sales manager and head of production at the Metro C&amp;C central store in Türkiye.">Metro C&amp;C merkez mağazasında et kategori satış müdürü ve üretimden sorumlu yönetici olarak çalıştı.</span></li>
-        <li><b data-en="Today">Bugün</b><span data-en="Turns what he learned in the field into digital assistants at İNAL Digital.">Sahada öğrendiklerini İNAL Digital’de dijital asistanlara dönüştürüyor.</span></li>
-      </ol>
-      <blockquote data-en="“People lose hours to paperwork, forms and procedures. I want to give that time back to them.”">“İnsanlar saatlerini kâğıda, forma, prosedüre veriyor. Ben o zamanı onlara geri vermek istiyorum.”</blockquote>
-    </div>
-    <div class="whys">
-      <a class="why rv" href="quality/"><img src="quality-icon.png" alt=""><div><b data-en="20 years of food safety, now digital">20 yılın gıda güvenliği tecrübesi, artık dijital</b><span data-en="Quality Pro was born from two decades of running meat production and quality systems. It is already in use at a burger chain.">Quality Pro, yıllarca et üretimi ve kalite sistemlerini yönetmenin birikimiyle doğdu. Bugün bir hamburger zincirinde sahada kullanılıyor.</span></div></a>
-      <a class="why rv" href="tarim/"><img src="tarim-icon.png" alt=""><div><b data-en="Time back for farmers">Üreticiye zaman</b><span data-en="We work in farming and livestock ourselves. Tarım Dilekçem speeds up applications and takes the guesswork out of bureaucracy, so producers can spend their time on their own work.">Tarım ve hayvancılığın içindeyiz. Tarım Dilekçem başvuruları hızlandırır, bilinmeyen bürokratik adımları kolaylaştırır; üretici zamanını kendi işine ayırır.</span></div></a>
-      <a class="why rv" href="coach/"><img src="coach-icon.png" alt=""><div><b data-en="Out of a love of the game">Spora olan sevgiden</b><span data-en="Coach Board Pro is a tactics ecosystem for young coaches at football schools and clubs: easy for them to use and easy for young players to understand.">Coach Board Pro, futbol okullarındaki ve kulüplerdeki genç antrenörler için bir taktik ekosistemi: onların rahatça kullanacağı, genç sporcuların kolayca anlayacağı.</span></div></a>
-      <a class="why rv" href="oncu/"><img src="oncu-icon.png" alt=""><div><b data-en="Visibility for the neighbourhood shop">Mahalle esnafına görünürlük</b><span data-en="People now ask AI where to eat or whom to call, and tomorrow AI will place the order. Öncü AI makes sure small businesses are not left out.">İnsanlar artık nerede yiyeceğini, kimi arayacağını yapay zekâya soruyor; yarın siparişi de yapay zekâ verecek. Öncü AI, küçük işletmelerin bu cevabın dışında kalmamasını sağlar.</span></div></a>
-    </div>
-  </div>
-</div></section>
-<section class="band contact" id="iletisim"><div class="wrap">
-  <div class="eyebrow" data-en="Contact us">Bize ulaş</div>
+<section class="contact" id="iletisim"><div class="wrap">
   <h2 data-en="Have an idea, a business or a question? Write to us.">Bir fikrin, bir işletmen ya da bir sorun mu var? Bize yaz.</h2>
-  <p class="lead" data-en="Request a Quality Pro demo or ask about Öncü AI for your business, share feedback on our apps, or tell us which job you want a digital assistant for.">İşletmen için Quality Pro demosu iste ya da Öncü AI hakkında sor, uygulamalarımız hakkında görüşünü paylaş ya da hangi işin için dijital bir asistan istediğini anlat.</p>
-  <div class="ctas" style="justify-content:flex-start"><a class="btn pri" href="mailto:inaldigitaltr@gmail.com" aria-label="E-posta: inaldigitaltr@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span data-en="Write to us">Bize yaz</span></a><a class="btn" href="mailto:inaldigitaltr@gmail.com?subject=Quality%20Pro%20demo" data-en="Request a Quality Pro demo">Quality Pro demosu iste</a></div>
-  <p class="mailline"><span data-en="Every message is read and answered personally by our founder.">Her mesajı kurucumuz bizzat okur ve yanıtlar.</span> <a href="mailto:inaldigitaltr@gmail.com">inaldigitaltr@gmail.com</a></p>
+  <p data-en="Every message is read and answered personally by our founder.">Her mesajı kurucumuz bizzat okur ve yanıtlar.</p>
+  <a class="btn" href="mailto:inaldigitaltr@gmail.com">inaldigitaltr@gmail.com</a>
 </div></section>
 </main>
 
 <footer><div class="wrap">
-  <a class="brand" href="#top"><svg aria-hidden="true"><use href="#mark"/></svg><span><b>İNAL</b><small>DIGITAL</small></span></a>
-  <nav aria-label="Alt menü"><a href="quality/">Quality Pro</a><a href="tarim/">Tarım Dilekçem</a><a href="coach/">Coach Board Pro</a><a href="oncu/">Öncü AI</a><a href="gizlilik/" data-en="Privacy">Gizlilik</a><a href="mailto:inaldigitaltr@gmail.com">inaldigitaltr@gmail.com</a></nav>
+  <nav aria-label="Alt menü"><a href="oncu/">Öncü AI</a><a href="quality/">Quality Pro</a><a href="tarim/">Tarım Dilekçem</a><a href="coach/">Coach Board Pro</a><a href="gizlilik/" data-en="Privacy">Gizlilik</a></nav>
   <span data-en="© 2026 İNAL Digital · Free your time. Together.">© 2026 İNAL Digital · Dijital hayat. Özgür zaman. Birlikte.</span>
 </div></footer>
 
 <script src="site.js?v=20261201b" defer></script>
 <script>
-document.addEventListener('DOMContentLoaded',()=>{if(!matchMedia('(hover:hover)').matches||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-document.querySelectorAll('.win[data-vid]').forEach(w=>{let v=null;
-w.addEventListener('mouseenter',()=>{if(!v){v=document.createElement('video');v.muted=true;v.loop=true;v.playsInline=true;v.preload='auto';v.src=w.dataset.vid;v.className='wv';w.insertBefore(v,w.children[1]);v.addEventListener('loadedmetadata',()=>{v.currentTime=+w.dataset.t||0},{once:true})}w.classList.add('playing');v.play().catch(()=>{})});
-w.addEventListener('mouseleave',()=>{w.classList.remove('playing');if(v)v.pause()})})});
+// Play each card's short silent clip only while it is on screen; respect reduced motion and data saver.
+(function(){
+  var vids=[].slice.call(document.querySelectorAll('.media video'));
+  var calm=matchMedia('(prefers-reduced-motion: reduce)').matches||(navigator.connection&&navigator.connection.saveData);
+  if(calm||!('IntersectionObserver' in window))return;
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;
+    if(e.isIntersecting){if(v.preload==='none')v.preload='auto';var p=v.play();if(p&&p.catch)p.catch(function(){});}
+    else v.pause();});},{threshold:.5});
+  vids.forEach(function(v){io.observe(v)});
+})();
 </script>
 <script data-goatcounter="https://inaldigital.goatcounter.com/count" async src="/gc/count.js"></script>
 </body>
