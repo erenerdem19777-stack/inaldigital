@@ -112,6 +112,7 @@
   .gauge { width: 84px; height: 84px; flex-shrink: 0; }
   .gauge text { font-family: var(--display); font-weight: 800; }
   .verdict { font-family: var(--display); font-weight: 700; font-size: 1.2rem; line-height: 1.2; }
+  #verdictSub { font-weight: 700; color: var(--ink); margin-top: 4px; }
   .agent-says { margin-top: 14px; background: #F3F5F8; border-left: 4px solid var(--cini); border-radius: 4px 12px 12px 4px; padding: 12px 14px; font-size: 0.95rem; }
   .agent-says b { display: block; font-size: 0.82rem; color: var(--cini); margin-bottom: 3px; }
   .fixes { margin: 12px 0 0 18px; font-size: 0.92rem; color: var(--ink-soft); }
@@ -376,9 +377,10 @@
           <div>
             <div class="verdict" id="verdict"></div>
             <div class="sub" id="verdictSub"></div>
+            <div class="sub" id="verdictScore" style="font-size:.85rem;opacity:.8"></div>
           </div>
         </div>
-        <div class="agent-says"><b data-i18n="agentSays">Bir asistanın vereceği muhtemel cevap</b><span id="agentText"></span></div>
+        <div class="agent-says"><b data-i18n="agentSays">Örnek: bu bilgilerle bir asistan şöyle cevap verebilir</b><span id="agentText"></span></div>
         <ul class="fixes" id="fixes"></ul>
         <button type="button" class="btn btn-ghost btn-sm" id="sayResult" style="margin-top:10px" data-i18n="sayRes">🔊 Sonucu dinle</button>
         <button type="button" class="btn btn-sign full" id="toStep2" data-i18n="fixBtn">Devam et: çözümünü göster</button>
@@ -635,21 +637,27 @@ const CATS = [
 const QUESTIONS = [
   { id: "hours",  w: 20, tr: "Çalışma saatlerin internette güncel mi?", en: "Are your opening hours up to date online?",
     fixTr: "Çalışma saatlerini makinenin okuyacağı biçimde yayınla.", fixEn: "Publish your hours in a machine-readable format.",
+    doTr: "Çalışma saatlerini güncelle", doEn: "Update your opening hours",
     missTr: "saatlerinden emin olamıyorum", missEn: "I can't confirm their hours" },
   { id: "prices", w: 22, tr: "Fiyatların ya da fiyat aralığın yazılı mı?", en: "Are your prices or price ranges listed?",
     fixTr: "Her hizmet için en azından bir fiyat aralığı yaz.", fixEn: "List at least a price range for each service.",
+    doTr: "Menüne fiyat aralığı ekle", doEn: "Add a price range to your menu",
     missTr: "fiyat bilgisi yok", missEn: "there's no price information" },
   { id: "services", w: 14, tr: "Hangi işleri yaptığın tek tek listelenmiş mi?", en: "Are your services listed one by one?",
     fixTr: "Hizmetlerini tek tek, müşterinin kullandığı kelimelerle yaz.", fixEn: "List each service in your customers' words.",
+    doTr: "Ürünlerini tek tek yaz", doEn: "List your items one by one",
     missTr: "bu işi yapıp yapmadıklarını bilmiyorum", missEn: "I don't know if they offer this" },
   { id: "booking", w: 18, tr: "İşletmenin güncel fotoğrafları internette var mı?", en: "Are there recent photos of your business online?",
     fixTr: "Dükkânının ve ürünlerinin birkaç güncel fotoğrafını Google profiline ekle.", fixEn: "Add a few recent photos of your shop and products to your Google profile.",
+    doTr: "Güncel fotoğraf ekle", doEn: "Add recent photos",
     missTr: "işletmeyi tanıyamıyorum", missEn: "I can't recognise the business" },
   { id: "maps",   w: 12, tr: "Harita uygulamalarında kaydın var mı?", en: "Are you listed on map apps?",
     fixTr: "Harita kaydını doğrula, adresini tutarlı yaz.", fixEn: "Verify your map listing and keep the address consistent.",
+    doTr: "Harita kaydını doğrula", doEn: "Verify your map listing",
     missTr: "konumunu doğrulayamıyorum", missEn: "I can't verify the location" },
   { id: "live",   w: 14, tr: "Bing / Microsoft haritalarında da kaydın var mı?", en: "Are you also listed on Bing / Microsoft maps?",
     fixTr: "Google profilini Bing Places'e tek tuşla aktar.", fixEn: "Copy your Google profile to Bing Places in one click.",
+    doTr: "Bing Places kaydını tamamla", doEn: "Complete your Bing Places listing",
     missTr: "Microsoft'un asistanında hiç görünmüyorsun", missEn: "you don't appear in Microsoft's assistant at all" }
 ];
 
@@ -667,7 +675,7 @@ const I18N = {
     promptLabel: "A customer types this to their assistant today:",
     checkH: "Readiness check", checkSub: "In one minute, see how well AI assistants can read your business.",
     fName: "Business name", fCat: "What do you do?", fArea: "Area / city", checkBtn: "Measure my readiness",
-    agentSays: "What an assistant would likely answer", fixBtn: "Continue: show my solution",
+    agentSays: "Example: with this information an assistant might answer", fixBtn: "Continue: show my solution",
     honest: "This check is calculated from your answers; it doesn't query a live AI. The criteria are the facts assistants need before recommending a business.",
     buildH: "First: are your details right?",
     buildP_old: "Fill in the form. Two things appear on the right: the storefront customers see and the machine language assistants read. The sign flips by itself with your opening hours; you don't have to do anything.",
@@ -828,15 +836,20 @@ function scoreIt() {
   arc.style.strokeDashoffset = 226.2 * (1 - score / 100);
   arc.setAttribute("stroke", score >= 75 ? "#17885C" : score >= 45 ? "#C99A0E" : "#C4372C");
   $("gNum").textContent = score;
-  $("verdict").textContent = score >= 75 ? t("v1") : score >= 45 ? t("v2") : t("v3");
-  $("verdictSub").textContent = t("vSub");
+  missing.sort((a, b) => b.w - a.w);
+  const nm = missing.length;
+  $("verdict").textContent = !nm ? (lang === "en" ? "Based on your answers, your key details are complete" : "Cevaplarına göre temel bilgilerin tamam")
+    : (lang === "en" ? `Based on your answers, ${nm} business detail${nm > 1 ? "s are" : " is"} missing` : `Cevaplarına göre ${nm} işletme bilgin eksik`);
+  $("verdictScore").textContent = (lang === "en" ? "Readiness score: " : "Hazırlık puanı: ") + score + "/100";
+  $("verdictSub").textContent = !nm ? (lang === "en" ? "Next: keep them up to date." : "Sıradaki iş: bilgilerini güncel tut.")
+    : (lang === "en" ? "First job: " + missing[0].doEn + "." : "İlk iş: " + missing[0].doTr + ".");
 
   let say;
   if (!missing.length) say = t("agentOk")(name, area);
   else if (score >= 30) say = t("agentPartial")(name, area, missing.slice(0, 2).map(q => lang === "en" ? q.missEn : q.missTr).join(lang === "en" ? " and " : " ve "));
   else say = t("agentNone")(name, area);
   $("agentText").textContent = " " + say;
-  $("fixes").innerHTML = missing.map(q => `<li>${esc(lang === "en" ? q.fixEn : q.fixTr)}</li>`).join("");
+  $("fixes").innerHTML = missing.map(q => `<li><b>${esc(lang === "en" ? q.doEn : q.doTr)}.</b> ${esc(lang === "en" ? q.fixEn : q.fixTr)}</li>`).join("");
   $("result").classList.add("show");
 }
 
