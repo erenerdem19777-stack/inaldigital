@@ -76,10 +76,10 @@
   <div class="live3d" id="live3d"><img src="../screen-tactics-3d2.jpg" alt="" loading="lazy"><button type="button" class="lplay" id="lplay"><i>▶</i><span data-en="Watch live in 3D">Canlı 3B izle</span></button></div>
   <p class="lnote" data-en="Loads about 1 MB the first time. Open the full app for all 57 tactics.">İlk açılışta yaklaşık 1 MB yüklenir. 57 taktiğin tamamı için uygulamayı aç.</p>
 </div></section>
-<section class="band" id="film3b"><div class="wrap">
-  <div class="eyebrow" data-en="New · 3D film">Yeni · 3B tanıtım filmi</div>
-  <h2 data-en="Every tactic, from every angle.">Her taktik, her açıdan.</h2>
-  <div class="vid rv"><video controls playsinline preload="none" poster="../coach-3b.jpg" data-narr="coach3b"><source src="../coach-3b.mp4" type="video/mp4"></video></div>
+<section class="band" id="lansman"><div class="wrap">
+  <div class="eyebrow" data-en="New · launch film">Yeni · lansman filmi</div>
+  <h2 data-en="All of Coach Board Pro in 86 seconds.">Coach Board Pro’nun tamamı 86 saniyede.</h2>
+  <div class="vid rv"><video controls playsinline preload="none" poster="../coach-lansman.jpg" data-narr="coachfull"><source src="../coach-lansman.mp4" type="video/mp4"></video></div>
 </div></section>
 <section class="band" id="film"><div class="wrap">
   <div class="eyebrow" data-en="Launch film">Lansman filmi</div>
@@ -97,7 +97,7 @@
   <span data-en="© 2026 İNAL Digital · Free your time. Together.">© 2026 İNAL Digital · Dijital hayat. Özgür zaman. Birlikte.</span>
 </div></footer>
 <script src="../site.js?v=20261201b" defer></script>
-<script src="../narr.js?v=9" defer></script>
+<script src="../narr.js?v=10" defer></script>
 <script>(()=>{const box=document.getElementById('live3d'),chips=[...document.querySelectorAll('.lchips button')];let cur='korner',on=false;
 function load(){box.innerHTML='<iframe title="Coach Board Pro canlı 3B" allow="autoplay; fullscreen" src="../app/index.html?embed=1#s='+cur+'"></iframe>';on=true;try{window.goatcounter&&goatcounter.count({path:'/coach/canli-'+cur,event:true})}catch(e){}}
 document.getElementById('lplay').onclick=load;chips.forEach(b=>b.onclick=()=>{chips.forEach(x=>x.classList.toggle('on',x===b));cur=b.dataset.t;load()})})();</script>
