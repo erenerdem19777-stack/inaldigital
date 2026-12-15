@@ -62,6 +62,8 @@ img,video{display:block;max-width:100%}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
 @media (min-width:760px){.grid{gap:22px}}
 .card{background:var(--card);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 0 var(--line),0 10px 28px -18px rgba(11,31,53,.45)}
+.card.wide{grid-column:1/-1}
+@media (min-width:760px){.card.wide{flex-direction:row}.card.wide .media{flex:0 0 52%;aspect-ratio:auto;min-height:320px}.card.wide .body{padding:28px 30px;justify-content:center;gap:10px}.card.wide p{-webkit-line-clamp:4;font-size:16px}}
 .media{position:relative;aspect-ratio:4/3;background:var(--tint);overflow:hidden}
 .media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 4%}
 .media.fill video{object-position:50% 50%}
@@ -218,6 +220,20 @@ footer a{text-decoration:none;color:#c7d3e1}
   <p class="intro" data-en="Each assistant does one job for you. Try it right away; no sign-up needed.">Her asistan senin yerine tek bir işi halleder. Hemen dene, üye olmana gerek yok.</p>
 
   <div class="grid">
+    <article class="card wide">
+      <div class="media fill" style="--tint:#0d1b2e">
+        <span class="badge" data-en="New">Yeni</span>
+        <video muted loop playsinline preload="none" poster="media/v-macgozu.jpg" aria-hidden="true"><source src="media/v-macgozu.mp4" type="video/mp4"></video>
+      </div>
+      <div class="body">
+        <span class="aud" data-en="Football clubs and coaches">Futbol kulübü ve antrenör</span>
+        <h3><a href="mac-gozu/">Maç Gözü</a></h3>
+        <p data-en="Upload the match video; AI tracks every player and gives you heat maps, pass networks and tactical replays.">Maç videosunu yükle; yapay zekâ her oyuncuyu takip etsin, ısı haritası, pas ağı ve taktik tekrarı çıkarsın.</p>
+        <div class="cta"><a class="btn" href="https://mac-gozu-inal-analiz.cheekyjade64.chatgpt.site" target="_blank" rel="noopener" data-en="Analyse a match for free">Ücretsiz Maç Analizi Yap</a>
+        <a class="more" href="mac-gozu/#film" data-en="▶ Watch the launch film">▶ Lansman filmini izle</a></div>
+      </div>
+    </article>
+
     <article class="card">
       <div class="media" style="--tint:#2a1b05">
         <span class="badge" data-en="New">Yeni</span>
@@ -385,7 +401,7 @@ footer a{text-decoration:none;color:#c7d3e1}
 </main>
 
 <footer><div class="wrap">
-  <nav aria-label="Alt menü"><a href="oncu/">Öncü AI</a><a href="quality/">Quality Pro</a><a href="tarim/">Tarım Dilekçem</a><a href="coach/">Coach Board Pro</a><a href="#mac-gozu">Maç Gözü</a><a href="gizlilik/" data-en="Privacy">Gizlilik</a></nav>
+  <nav aria-label="Alt menü"><a href="oncu/">Öncü AI</a><a href="mac-gozu/">Maç Gözü</a><a href="quality/">Quality Pro</a><a href="tarim/">Tarım Dilekçem</a><a href="coach/">Coach Board Pro</a><a href="#mac-gozu">Maç Gözü</a><a href="gizlilik/" data-en="Privacy">Gizlilik</a></nav>
   <span data-en="© 2026 İNAL Digital · Free your time. Together.">© 2026 İNAL Digital · Dijital hayat. Özgür zaman. Birlikte.</span>
 </div></footer>
 
